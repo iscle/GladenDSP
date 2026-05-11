@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Stylised silhouette of a DSP front panel — chassis, channel level meters,
+  and a rotary knob. Monochrome with layered alpha so it tints cleanly via
+  ColorFilter.tint() from Compose. Swap in real product art per-model once
+  it's available; until then this acts as a consistent thumbnail.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Chassis fill (subtle background) -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.12"
+        android:pathData="M6,12 L42,12 Q44,12 44,14 L44,34 Q44,36 42,36 L6,36 Q4,36 4,34 L4,14 Q4,12 6,12 Z" />
+
+    <!-- Chassis outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#000000"
+        android:strokeAlpha="0.85"
+        android:strokeWidth="1.5"
+        android:strokeLineJoin="round"
+        android:pathData="M6,12 L42,12 Q44,12 44,14 L44,34 Q44,36 42,36 L6,36 Q4,36 4,34 L4,14 Q4,12 6,12 Z" />
+
+    <!-- Channel level meters — heights vary so it reads as audio activity -->
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M9,30 V22 H11 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M13,30 V24 H15 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M17,30 V18 H19 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M21,30 V21 H23 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M25,30 V19 H27 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M29,30 V23 H31 V30 Z" />
+    <path android:fillColor="#000000" android:fillAlpha="0.9" android:pathData="M33,30 V20 H35 V30 Z" />
+
+    <!-- Rotary knob -->
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.35"
+        android:pathData="M40,24 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.85"
+        android:pathData="M40,22.5 V24.2" />
+
+</vector>
