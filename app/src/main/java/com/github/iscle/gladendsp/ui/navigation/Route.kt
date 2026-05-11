@@ -14,11 +14,9 @@ sealed interface Route {
     @Serializable data object Mixer : Route
     @Serializable data object Delay : Route
     @Serializable data object Levels : Route
-    @Serializable data object Phase : Route
+    @Serializable data object ChannelInspector : Route
     @Serializable data object Chart : Route
-    @Serializable data object TimeAlign : Route
     @Serializable data object Firmware : Route
     @Serializable data object Terminal : Route
-    @Serializable data object CrossoverWizard : Route
     @Serializable data object PickModel : Route
 }

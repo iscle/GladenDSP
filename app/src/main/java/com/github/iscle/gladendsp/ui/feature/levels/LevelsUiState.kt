@@ -5,12 +5,14 @@ import com.github.iscle.gladendsp.domain.connection.activeModel
 import com.github.iscle.gladendsp.domain.connection.isEditable
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.LevelSettings
+import com.github.iscle.gladendsp.domain.model.PhaseSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 data class LevelsUiState(
     val connection: ConnectionState = ConnectionState.Disconnected,
     val activePreset: PresetSlot = PresetSlot.Preset1,
     val levels: LevelSettings = LevelSettings(),
+    val phase: PhaseSettings = PhaseSettings(),
     /** Model-specific channel set; we hide channels the connected model doesn't expose. */
     val visibleChannels: List<Int> = (0 until LevelSettings.CHANNEL_COUNT).toList(),
     val isBusy: Boolean = false,

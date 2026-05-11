@@ -7,6 +7,7 @@ import com.github.iscle.gladendsp.domain.connection.activeModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.LevelsRepository
+import com.github.iscle.gladendsp.domain.repository.PhaseRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,6 +23,7 @@ import javax.inject.Inject
 class LevelsViewModel @Inject constructor(
     private val connectionRepo: ConnectionRepository,
     private val levelsRepo: LevelsRepository,
+    private val phaseRepo: PhaseRepository,
 ) : ViewModel() {
 
     private val transientState = MutableStateFlow(LevelsUiState())
@@ -31,12 +33,14 @@ class LevelsViewModel @Inject constructor(
             connectionRepo.state,
             connectionRepo.activePreset,
             levelsRepo.levels,
+            phaseRepo.phase,
             transientState,
-        ) { conn, preset, levels, transient ->
+        ) { conn, preset, levels, phase, transient ->
             transient.copy(
                 connection = conn,
                 activePreset = preset,
                 levels = levels,
+                phase = phase,
                 visibleChannels = LevelsUiState.visibleChannelsFor(conn.activeModel),
             )
         }.stateIn(
@@ -55,6 +59,10 @@ class LevelsViewModel @Inject constructor(
 
     fun setMuted(channel: Int, muted: Boolean) {
         levelsRepo.setMuted(channel, muted)
+    }
+
+    fun setInverted(channel: Int, inverted: Boolean) {
+        phaseRepo.setInverted(channel, inverted)
     }
 
     fun setPreset(preset: PresetSlot) = viewModelScope.launch {

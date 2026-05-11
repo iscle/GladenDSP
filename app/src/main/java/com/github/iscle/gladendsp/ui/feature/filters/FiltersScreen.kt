@@ -9,14 +9,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoFixHigh
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -25,7 +35,9 @@ import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
 import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
 import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
 import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -38,10 +50,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
+import com.github.iscle.gladendsp.domain.usecase.CrossoverTemplate
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun FiltersScreen(
     onBack: () -> Unit,
@@ -50,11 +63,23 @@ fun FiltersScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
     val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    var showTemplates by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.templateToast) {
+        val toast = state.templateToast ?: return@LaunchedEffect
+        scope.launch { snackbar.showSnackbar(toast); viewModel.dismissTemplateToast() }
+    }
 
     FeatureScaffold(
         title = "Filters",
         subtitle = "Five crossover slots per channel",
         onBack = onBack,
+        actions = {
+            IconButton(onClick = { showTemplates = true }, enabled = state.isEditable) {
+                Icon(Icons.Default.AutoFixHigh, contentDescription = "Crossover templates")
+            }
+        },
     ) { innerPadding ->
         Box(Modifier.fillMaxSize().padding(innerPadding)) {
             if (!state.isEditable) {
@@ -96,6 +121,70 @@ fun FiltersScreen(
                         }
                     },
                 )
+            }
+            SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter))
+        }
+    }
+
+    if (showTemplates) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showTemplates = false },
+            sheetState = sheetState,
+        ) {
+            TemplatesSheet(
+                templates = state.templates,
+                isConnected = state.isConnected,
+                busy = state.isApplyingTemplate,
+                onApply = { template ->
+                    viewModel.applyTemplate(template)
+                    showTemplates = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun TemplatesSheet(
+    templates: List<CrossoverTemplate>,
+    isConnected: Boolean,
+    busy: Boolean,
+    onApply: (CrossoverTemplate) -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Crossover templates", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Picking one rewrites the filter slots on the active preset; other settings " +
+                "(levels, delays, EQ, mixer) stay as you left them.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (!isConnected) {
+            Text(
+                "Not connected — applying will save locally and sync on next connect.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        templates.forEach { template ->
+            TemplateCard(template = template, busy = busy, onApply = { onApply(template) })
+        }
+    }
+}
+
+@Composable
+private fun TemplateCard(template: CrossoverTemplate, busy: Boolean, onApply: () -> Unit) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(template.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(template.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+                if (busy) CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
+                Button(onClick = onApply, enabled = !busy) { Text("Apply") }
             }
         }
     }

@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -37,12 +36,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.PresetRepository
+import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun PresetsScreen(viewModel: PresetsViewModel = hiltViewModel()) {
+fun PresetsScreen(
+    onBack: () -> Unit,
+    viewModel: PresetsViewModel = hiltViewModel(),
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -75,16 +78,15 @@ fun PresetsScreen(viewModel: PresetsViewModel = hiltViewModel()) {
         scope.launch { snackbar.showSnackbar(toast); viewModel.dismissToast() }
     }
 
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Presets", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
-            Text(
-                "Four memory banks on the device. Dirty slots have local edits that will sync" +
-                    " the next time you connect.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
+    FeatureScaffold(
+        title = "Presets",
+        subtitle = "Four memory banks on the device. Dirty slots have local edits that will sync the next time you connect.",
+        onBack = onBack,
+    ) { innerPadding ->
+        Column(
+            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     openLauncher.launch(arrayOf("application/json", "application/xml", "text/xml", "*/*"))

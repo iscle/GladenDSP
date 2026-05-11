@@ -3,29 +3,29 @@ package com.github.iscle.gladendsp.ui.feature.levels
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,12 +33,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
@@ -71,13 +69,15 @@ fun LevelsScreen(
             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
             if (state.isEditable) {
-                LevelsContent(
+                LevelsList(
                     state = state,
                     onLevelChange = viewModel::setLevel,
                     onMuteToggle = viewModel::setMuted,
+                    onInvertToggle = viewModel::setInverted,
+                    modifier = Modifier.weight(1f),
                 )
             } else {
-                DisconnectedContent()
+                DisconnectedContent(modifier = Modifier.weight(1f))
             }
 
             SnackbarHost(snackbarState, modifier = Modifier.padding(8.dp))
@@ -128,8 +128,8 @@ private fun PresetRow(active: PresetSlot, onSelect: (PresetSlot) -> Unit, enable
 }
 
 @Composable
-private fun DisconnectedContent() {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun DisconnectedContent(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             "Connect a DSP from the Devices screen, or pick a model to edit offline.",
             style = MaterialTheme.typography.titleMedium,
@@ -138,104 +138,117 @@ private fun DisconnectedContent() {
 }
 
 @Composable
-private fun LevelsContent(
+private fun LevelsList(
     state: LevelsUiState,
     onLevelChange: (Int, Int) -> Unit,
     onMuteToggle: (Int, Boolean) -> Unit,
+    onInvertToggle: (Int, Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val sizeClass = currentWindowAdaptiveInfo().windowSizeClass
-    val singleRow = sizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)
-    val channels = state.visibleChannels
-
-    if (singleRow) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            channels.forEach { ch ->
-                ChannelStrip(
-                    channel = ch,
-                    raw = state.levels.rawLevels[ch],
-                    muted = state.levels.mutes[ch],
-                    onLevelChange = { onLevelChange(ch, it) },
-                    onMuteToggle = { onMuteToggle(ch, it) },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
-            }
-        }
-    } else {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            channels.chunked(4).forEach { row ->
-                Row(
-                    Modifier.fillMaxWidth().weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    row.forEach { ch ->
-                        ChannelStrip(
-                            channel = ch,
-                            raw = state.levels.rawLevels[ch],
-                            muted = state.levels.mutes[ch],
-                            onLevelChange = { onLevelChange(ch, it) },
-                            onMuteToggle = { onMuteToggle(ch, it) },
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                        )
-                    }
-                }
-            }
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        items(state.visibleChannels, key = { it }) { ch ->
+            ChannelRow(
+                channel = ch,
+                raw = state.levels.rawLevels[ch],
+                muted = state.levels.mutes[ch],
+                inverted = state.phase.isInverted(ch),
+                onLevelChange = { onLevelChange(ch, it) },
+                onMuteToggle = { onMuteToggle(ch, it) },
+                onInvertToggle = { onInvertToggle(ch, it) },
+            )
         }
     }
 }
 
 @Composable
-private fun ChannelStrip(
+private fun ChannelRow(
     channel: Int,
     raw: Int,
     muted: Boolean,
+    inverted: Boolean,
     onLevelChange: (Int) -> Unit,
     onMuteToggle: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
+    onInvertToggle: (Boolean) -> Unit,
 ) {
-    Card(modifier = modifier) {
+    Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text("Ch ${channel + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            AssistChip(
-                onClick = {},
-                enabled = false,
-                label = { Text(displayDb(raw)) },
-                colors = AssistChipDefaults.assistChipColors(
-                    disabledLabelColor = MaterialTheme.colorScheme.onSurface,
-                    disabledContainerColor = Color.Transparent,
-                ),
-            )
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    "Channel ${channel + 1}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (muted) "Muted" else displayDb(raw),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
 
             Slider(
                 value = raw.toFloat(),
                 onValueChange = { onLevelChange(it.toInt()) },
                 valueRange = 0f..MAX_RAW.toFloat(),
                 steps = MAX_RAW - 1,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                enabled = !muted,
+                modifier = Modifier.fillMaxWidth(),
             )
 
-            IconButton(onClick = { onMuteToggle(!muted) }) {
-                Icon(
-                    imageVector = if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    contentDescription = if (muted) "Unmute" else "Mute",
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ToggleControl(
+                    label = if (muted) "Muted" else "Mute",
+                    icon = {
+                        Icon(
+                            imageVector = if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                            contentDescription = null,
+                        )
+                    },
+                    checked = muted,
+                    onCheckedChange = onMuteToggle,
+                    modifier = Modifier.weight(1f),
+                )
+                ToggleControl(
+                    label = if (inverted) "Inverted 180°" else "Invert",
+                    icon = { Icon(Icons.Default.SwapVert, contentDescription = null) },
+                    checked = inverted,
+                    onCheckedChange = onInvertToggle,
+                    modifier = Modifier.weight(1f),
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ToggleControl(
+    label: String,
+    icon: @Composable () -> Unit,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        icon()
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

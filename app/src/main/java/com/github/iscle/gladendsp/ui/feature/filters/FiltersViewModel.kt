@@ -14,6 +14,8 @@ import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.PresetRepository
+import com.github.iscle.gladendsp.domain.usecase.CrossoverTemplate
+import com.github.iscle.gladendsp.domain.usecase.SyncDirtyPresetsUseCase
 import com.github.iscle.gladendsp.data.protocol.DataExchanger
 import com.github.iscle.gladendsp.data.repository.ConnectionRepositoryImpl
 import com.github.iscle.gladendsp.di.IoDispatcher
@@ -40,6 +42,9 @@ data class FiltersUiState(
     val visiblePairs: List<Int> = (0 until Preset.FilterBank.PAIR_COUNT).toList(),
     val selectedPair: Int = 0,
     val selectedChannel: Int = 0,
+    val templates: List<CrossoverTemplate> = CrossoverTemplate.ALL,
+    val isApplyingTemplate: Boolean = false,
+    val templateToast: String? = null,
 ) {
     val isConnected: Boolean get() = connection is ConnectionState.Connected
     val isEditable: Boolean get() = connection.isEditable
@@ -49,15 +54,22 @@ data class FiltersUiState(
         } ?: emptyList()
 }
 
+private data class TemplateState(
+    val isApplying: Boolean = false,
+    val toast: String? = null,
+)
+
 @HiltViewModel
 class FiltersViewModel @Inject constructor(
     private val connectionRepo: ConnectionRepository,
     private val presetRepo: PresetRepository,
     private val connectionImpl: ConnectionRepositoryImpl,
+    private val sync: SyncDirtyPresetsUseCase,
     @IoDispatcher private val io: CoroutineDispatcher,
 ) : ViewModel() {
 
     private val selection = MutableStateFlow(0 to 0) // pair, channel
+    private val template = MutableStateFlow(TemplateState())
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<FiltersUiState> = combine(
@@ -68,7 +80,8 @@ class FiltersViewModel @Inject constructor(
             if (address == null) emptyFlow() else presetRepo.observeSlots(address)
         },
         selection,
-    ) { conn, active, slots, sel ->
+        template,
+    ) { conn, active, slots, sel, tpl ->
         val current = slots.firstOrNull { it.slot == active }?.preset ?: Preset()
         FiltersUiState(
             connection = conn,
@@ -77,6 +90,8 @@ class FiltersViewModel @Inject constructor(
             selectedPair = sel.first,
             selectedChannel = sel.second,
             visiblePairs = visiblePairsFor(conn.activeModel),
+            isApplyingTemplate = tpl.isApplying,
+            templateToast = tpl.toast,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FiltersUiState())
 
@@ -112,6 +127,30 @@ class FiltersViewModel @Inject constructor(
             }
         }
     }
+
+    fun applyTemplate(t: CrossoverTemplate) = viewModelScope.launch {
+        val state = uiState.value
+        if (!state.isEditable) {
+            template.update { it.copy(toast = "Pick a device or model first") }
+            return@launch
+        }
+        val address = state.connection.editorAddress ?: return@launch
+
+        template.update { it.copy(isApplying = true, toast = null) }
+        val newPreset = t.applyTo(state.preset)
+        presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
+
+        val message = if (state.connection.isOnDevice) {
+            val report = sync(address)
+            if (state.activePreset in report.slotsSynced) "Applied ${t.displayName}"
+            else "Saved locally — couldn't push every section to the device"
+        } else {
+            "Saved ${t.displayName} (offline)"
+        }
+        template.update { it.copy(isApplying = false, toast = message) }
+    }
+
+    fun dismissTemplateToast() { template.update { it.copy(toast = null) } }
 
     private fun visiblePairsFor(model: DspModel?): List<Int> {
         if (model == null) return (0 until Preset.FilterBank.PAIR_COUNT).toList()

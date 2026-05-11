@@ -18,6 +18,8 @@ import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Button
@@ -25,10 +27,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,19 +48,16 @@ import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 /**
- * Landing screen. The status card up top tells the user what session they're in
- * (connected, offline-editing, or nothing). Below it: preset switcher (active
- * only when there's a workspace), then the editor tiles, then advanced tools.
- *
- * Top-level routes (Devices, Presets, Settings) live in the navigation rail —
- * Home doesn't duplicate them as tiles.
+ * Landing screen reached after the user picks a device or offline mode on the
+ * Devices screen. Status card up top, then preset switcher when a workspace is
+ * active, then tune/manage/advanced tiles — all navigation happens by tapping
+ * a tile, there is no nav bar or rail.
  */
 @Composable
 fun HomeScreen(
     onOpenLevels: () -> Unit,
-    onOpenPhase: () -> Unit,
+    onOpenChannel: () -> Unit,
     onOpenDelay: () -> Unit,
-    onOpenTimeAlign: () -> Unit,
     onOpenEq: () -> Unit,
     onOpenFilters: () -> Unit,
     onOpenMixer: () -> Unit,
@@ -63,68 +65,100 @@ fun HomeScreen(
     onOpenFirmware: () -> Unit,
     onOpenTerminal: () -> Unit,
     onOpenDevices: () -> Unit,
+    onOpenPresets: () -> Unit,
+    onOpenSettings: () -> Unit,
     onOpenPickModel: () -> Unit,
-    onOpenWizard: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        item {
-            Text(
-                "Gladen DSP",
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-        }
-
-        item {
-            StatusCard(
-                state = state.connection,
-                onConnect = onOpenDevices,
-                onPickModel = onOpenPickModel,
-                onDisconnect = viewModel::disconnect,
-            )
-        }
-
-        if (state.connection is ConnectionState.Connected ||
-            state.connection is ConnectionState.OfflineEditing
+    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
-                PresetCard(active = state.activePreset, onSelect = viewModel::setPreset)
+                Text(
+                    "Gladen DSP",
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+
+            item {
+                StatusCard(
+                    state = state.connection,
+                    onConnect = onOpenDevices,
+                    onPickModel = onOpenPickModel,
+                    onDisconnect = viewModel::disconnect,
+                )
+            }
+
+            if (state.connection is ConnectionState.Connected ||
+                state.connection is ConnectionState.OfflineEditing
+            ) {
+                item {
+                    PresetCard(active = state.activePreset, onSelect = viewModel::setPreset)
+                }
+            }
+
+            item {
+                SectionLabel("Tune")
+            }
+            item {
+                EditorGrid(
+                    onOpenChannel = onOpenChannel,
+                    onOpenLevels = onOpenLevels,
+                    onOpenDelay = onOpenDelay,
+                    onOpenEq = onOpenEq,
+                    onOpenFilters = onOpenFilters,
+                    onOpenMixer = onOpenMixer,
+                    onOpenChart = onOpenChart,
+                )
+            }
+
+            item {
+                SectionLabel("Manage")
+            }
+            item {
+                ManageGrid(
+                    onOpenDevices = onOpenDevices,
+                    onOpenPresets = onOpenPresets,
+                    onOpenSettings = onOpenSettings,
+                )
+            }
+
+            item {
+                SectionLabel("Advanced")
+            }
+            item {
+                AdvancedCard(
+                    onOpenFirmware = onOpenFirmware,
+                    onOpenTerminal = onOpenTerminal,
+                )
             }
         }
+    }
+}
 
-        item {
-            SectionLabel("Tune")
-        }
-        item {
-            EditorGrid(
-                onOpenLevels = onOpenLevels,
-                onOpenDelay = onOpenDelay,
-                onOpenPhase = onOpenPhase,
-                onOpenEq = onOpenEq,
-                onOpenFilters = onOpenFilters,
-                onOpenMixer = onOpenMixer,
-                onOpenChart = onOpenChart,
-                onOpenTimeAlign = onOpenTimeAlign,
-                onOpenWizard = onOpenWizard,
-            )
-        }
-
-        item {
-            SectionLabel("Advanced")
-        }
-        item {
-            AdvancedCard(
-                onOpenFirmware = onOpenFirmware,
-                onOpenTerminal = onOpenTerminal,
-            )
-        }
+@Composable
+private fun ManageGrid(
+    onOpenDevices: () -> Unit,
+    onOpenPresets: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val tiles = listOf(
+        EditorTile("Devices", "Connect or switch", Icons.Default.Bluetooth, onOpenDevices),
+        EditorTile("Presets", "Saved tunings", Icons.Default.GraphicEq, onOpenPresets),
+        EditorTile("Settings", "App preferences", Icons.Default.Settings, onOpenSettings),
+    )
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        tiles.forEach { tile -> EditorTileCard(tile) }
     }
 }
 
@@ -220,13 +254,13 @@ private fun PresetCard(active: PresetSlot, onSelect: (PresetSlot) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Active preset", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PresetSlot.entries.forEach { slot ->
-                    FilterChip(
+            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                PresetSlot.entries.forEachIndexed { index, slot ->
+                    SegmentedButton(
                         selected = slot == active,
                         onClick = { onSelect(slot) },
-                        label = { Text("Preset ${slot.ordinal + 1}") },
-                    )
+                        shape = SegmentedButtonDefaults.itemShape(index, PresetSlot.entries.size),
+                    ) { Text("${slot.ordinal + 1}") }
                 }
             }
         }
@@ -245,26 +279,22 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun EditorGrid(
+    onOpenChannel: () -> Unit,
     onOpenLevels: () -> Unit,
     onOpenDelay: () -> Unit,
-    onOpenPhase: () -> Unit,
     onOpenEq: () -> Unit,
     onOpenFilters: () -> Unit,
     onOpenMixer: () -> Unit,
     onOpenChart: () -> Unit,
-    onOpenTimeAlign: () -> Unit,
-    onOpenWizard: () -> Unit,
 ) {
     val tiles = listOf(
-        EditorTile("Levels", "Per-channel gain & mute", Icons.Default.Build, onOpenLevels),
-        EditorTile("Delay", "Per-channel time delay", Icons.Default.Build, onOpenDelay),
-        EditorTile("Phase", "Flip polarity", Icons.Default.Build, onOpenPhase),
+        EditorTile("Channel", "Tune one speaker — gain, mute, polarity, delay", Icons.Default.Build, onOpenChannel),
+        EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Build, onOpenLevels),
+        EditorTile("Delay", "Time delay & distance calc", Icons.Default.Build, onOpenDelay),
         EditorTile("EQ", "Parametric bands", Icons.Default.Build, onOpenEq),
-        EditorTile("Filters", "Crossovers per channel", Icons.Default.Build, onOpenFilters),
+        EditorTile("Filters", "Crossovers & templates", Icons.Default.Build, onOpenFilters),
         EditorTile("Mixer", "Routing & thresholds", Icons.Default.Build, onOpenMixer),
         EditorTile("Chart", "Frequency response", Icons.Default.Build, onOpenChart),
-        EditorTile("Time alignment", "Distance → delay", Icons.Default.Build, onOpenTimeAlign),
-        EditorTile("Wizard", "Crossover templates", Icons.Default.Build, onOpenWizard),
     )
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
