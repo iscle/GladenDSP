@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventTimeoutCancellationException
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -31,10 +32,11 @@ import kotlinx.coroutines.withTimeout
  * fires its normal handler; long-press intercepts the gesture and shows the
  * hint instead.
  *
- * The pointer input runs in parallel with the inner control's own click
- * detection. On long press it fires haptic feedback, opens the sheet, and
- * consumes the upcoming up event so the inner clickable's onClick / Switch's
- * onCheckedChange / FilterChip's onClick doesn't also fire.
+ * On long press it fires haptic feedback, opens the sheet, then consumes every
+ * remaining event of the gesture in [PointerEventPass.Initial]. The inner
+ * clickable (IconButton / Switch / FilterChip) sees those events as consumed
+ * in [PointerEventPass.Main] and treats the gesture as canceled — so its
+ * onClick / onCheckedChange never fires.
  *
  * Use this for icon buttons, switches, chips, and other controls whose
  * function isn't obvious from the icon or label alone.
@@ -50,15 +52,19 @@ fun LongPressHint(
     Box(
         modifier = Modifier.pointerInput(text) {
             awaitEachGesture {
-                awaitFirstDown(requireUnconsumed = false)
+                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 try {
                     withTimeout(viewConfiguration.longPressTimeoutMillis) {
-                        waitForUpOrCancellation()
+                        waitForUpOrCancellation(pass = PointerEventPass.Initial)
                     }
                 } catch (_: PointerEventTimeoutCancellationException) {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     showSheet = true
-                    waitForUpOrCancellation()?.consume()
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        event.changes.forEach { it.consume() }
+                        if (event.changes.all { !it.pressed }) break
+                    }
                 }
             }
         },
