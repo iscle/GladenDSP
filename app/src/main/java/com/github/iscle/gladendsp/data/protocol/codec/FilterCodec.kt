@@ -36,8 +36,7 @@ object FilterCodec {
     ): Frame {
         val calc = BiQuadCalculator(sampleRateHz)
         val coefficients = calc.encodeBiQuad(
-            type = BiQuadCalculator.resolveCalculatorType(filter.type, filter.slewRate)
-                ?: BiQuadCalculator.FilterType.Peak,
+            type = BiQuadCalculator.resolveCalculatorType(filter.type, filter.slewRate),
             gainDb = filter.gainDb,
             frequencyHz = filter.frequencyHz.toDouble(),
             q = filter.q,
@@ -89,7 +88,10 @@ object FilterCodec {
             4 -> BiQuadFilter.FilterType.HighShelf
             5 -> BiQuadFilter.FilterType.LowShelf
             6 -> BiQuadFilter.FilterType.EQ
-            else -> BiQuadFilter.FilterType.None
+            // The device sometimes sends an "unset" type byte (e.g. 0x7F from
+            // the PC app's disabled state). Fall back to a sensible default so
+            // the slot can be enabled and edited without showing an empty type.
+            else -> BiQuadFilter.FilterType.HighPass
         }
         val slew = when (data[1].toInt() and 0xFF) {
             0 -> BiQuadFilter.SlewRate.SR6dB
@@ -131,7 +133,6 @@ object FilterCodec {
         BiQuadFilter.FilterType.HighShelf -> 4
         BiQuadFilter.FilterType.LowShelf -> 5
         BiQuadFilter.FilterType.EQ -> 6
-        BiQuadFilter.FilterType.None -> 0x7F
     }
 
     private fun BiQuadFilter.SlewRate.wireOrdinal(): Int = when (this) {

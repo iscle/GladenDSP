@@ -64,11 +64,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -77,6 +80,7 @@ import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
+import com.github.iscle.gladendsp.ui.designsystem.drawChartAxisLabels
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -94,6 +98,18 @@ private const val CURVE_SAMPLES = 512
 // 0.1 dB increments over the ±12 dB gain range — count of intermediate
 // slider stops, exclusive of the endpoints. Needs to land exactly on 0.
 private const val GAIN_STEPS = 239
+
+private const val CHART_LEFT_MARGIN_DP = 28
+private const val CHART_BOTTOM_MARGIN_DP = 14
+
+internal val AXIS_FREQ_LABELS: List<Pair<Int, String>> = listOf(
+    50 to "50",
+    100 to "100",
+    500 to "500",
+    1000 to "1k",
+    5000 to "5k",
+    10000 to "10k",
+)
 
 @Composable
 fun EqScreen(
@@ -614,22 +630,28 @@ private fun EqChart(
     val markerSelectedColor = MaterialTheme.colorScheme.tertiary
     val disabledColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
     val markerInnerColor = MaterialTheme.colorScheme.onPrimary
+    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val textMeasurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
 
     Canvas(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(surface)
             .pointerInput(Unit) {
+                val leftMarginPx = CHART_LEFT_MARGIN_DP.dp.toPx()
+                val bottomMarginPx = CHART_BOTTOM_MARGIN_DP.dp.toPx()
                 detectDragGestures(
                     onDragStart = { offset ->
-                        val w = size.width.toFloat()
-                        val h = size.height.toFloat()
+                        val chartW = size.width.toFloat() - leftMarginPx
+                        val chartH = size.height.toFloat() - bottomMarginPx
+                        if (chartW <= 0f || chartH <= 0f) return@detectDragGestures
                         val tolPx = 32.dp.toPx()
                         var bestIdx = -1
                         var bestDist = tolPx
                         bandsLatest.forEachIndexed { i, b ->
-                            val mx = freqToX(b.frequencyHz.toFloat(), w)
-                            val my = gainToY(b.gainDb, h)
+                            val mx = leftMarginPx + freqToX(b.frequencyHz.toFloat(), chartW)
+                            val my = gainToY(b.gainDb, chartH)
                             val dx = mx - offset.x
                             val dy = my - offset.y
                             val d = sqrt(dx * dx + dy * dy)
@@ -646,12 +668,15 @@ private fun EqChart(
                     onDrag = { change, _ ->
                         val current = drag ?: return@detectDragGestures
                         change.consume()
-                        val w = size.width.toFloat()
-                        val h = size.height.toFloat()
+                        val chartW = size.width.toFloat() - leftMarginPx
+                        val chartH = size.height.toFloat() - bottomMarginPx
+                        if (chartW <= 0f || chartH <= 0f) return@detectDragGestures
                         val pos = change.position
-                        val newFreq = xToFreq(pos.x.coerceIn(0f, w), w)
+                        val touchX = (pos.x - leftMarginPx).coerceIn(0f, chartW)
+                        val touchY = pos.y.coerceIn(0f, chartH)
+                        val newFreq = xToFreq(touchX, chartW)
                             .roundToInt().coerceIn(20, 20_000)
-                        val newGain = yToGain(pos.y.coerceIn(0f, h), h)
+                        val newGain = yToGain(touchY, chartH)
                             .coerceIn(G_MIN, G_MAX)
                         drag = current.first to current.second.copy(
                             frequencyHz = newFreq,
@@ -667,8 +692,10 @@ private fun EqChart(
                 )
             }
     ) {
-        val w = size.width
-        val h = size.height
+        val leftMargin = CHART_LEFT_MARGIN_DP.dp.toPx()
+        val bottomMargin = CHART_BOTTOM_MARGIN_DP.dp.toPx()
+        val chartW = size.width - leftMargin
+        val chartH = size.height - bottomMargin
         val gridStroke = 1.dp.toPx()
         val zeroStroke = 1.5.dp.toPx()
         val curveStroke = 2.5.dp.toPx()
@@ -678,15 +705,15 @@ private fun EqChart(
 
         val freqGridHz = listOf(50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0)
         freqGridHz.forEach { f ->
-            val x = freqToX(f.toFloat(), w)
-            drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = gridStroke)
+            val x = leftMargin + freqToX(f.toFloat(), chartW)
+            drawLine(gridColor, Offset(x, 0f), Offset(x, chartH), strokeWidth = gridStroke)
         }
         listOf(-12f, -6f, 6f, 12f).forEach { g ->
-            val y = gainToY(g, h)
-            drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = gridStroke)
+            val y = gainToY(g, chartH)
+            drawLine(gridColor, Offset(leftMargin, y), Offset(size.width, y), strokeWidth = gridStroke)
         }
-        val zeroY = gainToY(0f, h)
-        drawLine(zeroLineColor, Offset(0f, zeroY), Offset(w, zeroY), strokeWidth = zeroStroke)
+        val zeroY = gainToY(0f, chartH)
+        drawLine(zeroLineColor, Offset(leftMargin, zeroY), Offset(size.width, zeroY), strokeWidth = zeroStroke)
 
         if (shadowBands.isNotEmpty()) {
             val shadowPath = Path()
@@ -694,8 +721,8 @@ private fun EqChart(
                 val t = i.toDouble() / CURVE_SAMPLES
                 val f = F_MIN * (F_MAX / F_MIN).pow(t)
                 val dB = totalResponseDb(f, shadowBands).toFloat()
-                val x = (t * w).toFloat()
-                val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), h)
+                val x = leftMargin + (t * chartW).toFloat()
+                val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), chartH)
                 if (i == 0) shadowPath.moveTo(x, y) else shadowPath.lineTo(x, y)
             }
             drawPath(
@@ -710,8 +737,8 @@ private fun EqChart(
             val t = i.toDouble() / CURVE_SAMPLES
             val f = F_MIN * (F_MAX / F_MIN).pow(t)
             val dB = totalResponseDb(f, effectiveBands).toFloat()
-            val x = (t * w).toFloat()
-            val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), h)
+            val x = leftMargin + (t * chartW).toFloat()
+            val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), chartH)
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         drawPath(
@@ -721,8 +748,8 @@ private fun EqChart(
         )
 
         effectiveBands.forEachIndexed { i, b ->
-            val mx = freqToX(b.frequencyHz.toFloat(), w)
-            val my = gainToY(b.gainDb, h)
+            val mx = leftMargin + freqToX(b.frequencyHz.toFloat(), chartW)
+            val my = gainToY(b.gainDb, chartH)
             val isSelected = i == selectedLatest
             val color = when {
                 !b.enabled -> disabledColor
@@ -739,6 +766,18 @@ private fun EqChart(
                 )
             }
         }
+
+        drawChartAxisLabels(
+            textMeasurer = textMeasurer,
+            labelStyle = labelStyle,
+            leftMargin = leftMargin,
+            chartH = chartH,
+            canvasWidth = size.width,
+            freqLabels = AXIS_FREQ_LABELS,
+            gainLabels = listOf(12 to "+12", 6 to "+6", 0 to "0", -6 to "-6", -12 to "-12"),
+            gainToY = { db -> gainToY(db.toFloat(), chartH) },
+            freqToX = { hz -> freqToX(hz.toFloat(), chartW) },
+        )
     }
 }
 

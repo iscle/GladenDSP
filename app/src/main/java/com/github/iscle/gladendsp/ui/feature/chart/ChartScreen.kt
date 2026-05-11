@@ -4,7 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,10 +20,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.drawChartAxisLabels
 import kotlin.math.log10
 
 @Composable
@@ -54,7 +56,11 @@ fun ChartScreen(
                     )
                 }
             } else {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
                     state.visibleChannels.forEach { ch ->
                         FilterChip(
                             selected = ch in state.selectedChannels,
@@ -67,23 +73,66 @@ fun ChartScreen(
                 Card(modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f)) {
+                    val gridColor = MaterialTheme.colorScheme.outlineVariant
+                    val zeroLineColor = MaterialTheme.colorScheme.outline
+                    val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+                    val textMeasurer = rememberTextMeasurer()
+                    val labelStyle = MaterialTheme.typography.labelSmall.copy(color = labelColor)
                     Box(Modifier
                         .fillMaxSize()
                         .padding(8.dp)) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val yMin = -30f
                             val yMax = 18f
-                            val w = size.width
-                            val h = size.height
+                            val leftMargin = 28.dp.toPx()
+                            val bottomMargin = 14.dp.toPx()
+                            val chartW = size.width - leftMargin
+                            val chartH = size.height - bottomMargin
+                            if (chartW <= 0f || chartH <= 0f) return@Canvas
 
-                            val gridColor = Color.Gray.copy(alpha = 0.3f)
-                            val zeroDbY = h * (1 - (0f - yMin) / (yMax - yMin))
-                            drawLine(gridColor, Offset(0f, zeroDbY), Offset(w, zeroDbY), 1f)
+                            val gainToY = { db: Float ->
+                                chartH * (1 - (db - yMin) / (yMax - yMin))
+                            }
+
+                            // Horizontal grid lines at major dB values.
+                            listOf(12f, 6f, -6f, -12f, -18f, -24f).forEach { db ->
+                                val y = gainToY(db)
+                                drawLine(
+                                    gridColor,
+                                    Offset(leftMargin, y),
+                                    Offset(size.width, y),
+                                    strokeWidth = 1f,
+                                )
+                            }
+                            val zeroDbY = gainToY(0f)
+                            drawLine(
+                                zeroLineColor,
+                                Offset(leftMargin, zeroDbY),
+                                Offset(size.width, zeroDbY),
+                                strokeWidth = 1.5.dp.toPx(),
+                            )
 
                             val freqAxis = state.frequencyAxisHz
                             if (freqAxis.isEmpty()) return@Canvas
                             val xMin = log10(freqAxis.first())
                             val xMax = log10(freqAxis.last())
+                            val freqToX = { hz: Double ->
+                                (((log10(hz) - xMin) / (xMax - xMin)) * chartW)
+                                    .toFloat()
+                                    .coerceIn(0f, chartW)
+                            }
+
+                            // Vertical grid lines at decade / half-decade frequencies.
+                            listOf(50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0)
+                                .forEach { hz ->
+                                    val x = leftMargin + freqToX(hz)
+                                    drawLine(
+                                        gridColor,
+                                        Offset(x, 0f),
+                                        Offset(x, chartH),
+                                        strokeWidth = 1f,
+                                    )
+                                }
 
                             val palette = listOf(
                                 Color(0xFFEF5350),
@@ -102,14 +151,39 @@ fun ChartScreen(
                                 val path = Path()
                                 for (i in curve.indices) {
                                     val freq = freqAxis[i]
-                                    val xRatio = ((log10(freq) - xMin) / (xMax - xMin)).toFloat()
-                                    val yRatio = 1f - ((curve[i] - yMin) / (yMax - yMin)).toFloat()
-                                    val x = xRatio.coerceIn(0f, 1f) * w
-                                    val y = yRatio.coerceIn(0f, 1f) * h
+                                    val x = leftMargin + freqToX(freq)
+                                    val y = gainToY(curve[i].toFloat().coerceIn(yMin, yMax))
                                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                                 }
                                 drawPath(path, color = color, style = Stroke(width = 3f))
                             }
+
+                            drawChartAxisLabels(
+                                textMeasurer = textMeasurer,
+                                labelStyle = labelStyle,
+                                leftMargin = leftMargin,
+                                chartH = chartH,
+                                canvasWidth = size.width,
+                                freqLabels = listOf(
+                                    50 to "50",
+                                    100 to "100",
+                                    500 to "500",
+                                    1000 to "1k",
+                                    5000 to "5k",
+                                    10000 to "10k",
+                                ),
+                                gainLabels = listOf(
+                                    12 to "+12",
+                                    6 to "+6",
+                                    0 to "0",
+                                    -6 to "-6",
+                                    -12 to "-12",
+                                    -18 to "-18",
+                                    -24 to "-24",
+                                ),
+                                gainToY = { db -> gainToY(db.toFloat()) },
+                                freqToX = { hz -> freqToX(hz.toDouble()) },
+                            )
                         }
                     }
                 }

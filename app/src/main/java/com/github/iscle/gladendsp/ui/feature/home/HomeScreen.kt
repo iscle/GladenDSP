@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.connection.activeModel
+import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 /**
@@ -117,6 +119,7 @@ fun HomeScreen(
             }
             item {
                 EditorGrid(
+                    capabilities = state.connection.activeModel?.capabilities,
                     onOpenChannel = onOpenChannel,
                     onOpenLevels = onOpenLevels,
                     onOpenDelay = onOpenDelay,
@@ -314,6 +317,7 @@ private fun SectionLabel(text: String) {
 
 @Composable
 private fun EditorGrid(
+    capabilities: DspModel.Capabilities?,
     onOpenChannel: () -> Unit,
     onOpenLevels: () -> Unit,
     onOpenDelay: () -> Unit,
@@ -322,22 +326,29 @@ private fun EditorGrid(
     onOpenMixer: () -> Unit,
     onOpenChart: () -> Unit,
 ) {
-    TileListCard(
-        listOf(
+    // When no model is active yet (e.g. before the user picks one) we show
+    // every tile so they can poke around offline. Once a model is active,
+    // tiles for unsupported features are dropped entirely rather than being
+    // shown with an in-screen "not supported" placeholder.
+    val tiles = buildList {
+        add(
             EditorTile(
                 "Channel",
                 "Tune one speaker — gain, mute, polarity, delay",
                 Icons.Default.Speaker,
-                onOpenChannel
-            ),
-            EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Tune, onOpenLevels),
-            EditorTile("Delay", "Time delay & distance calc", Icons.Default.Timer, onOpenDelay),
-            EditorTile("EQ", "Parametric bands", Icons.Default.GraphicEq, onOpenEq),
-            EditorTile("Filters", "Crossovers & templates", Icons.Default.FilterAlt, onOpenFilters),
-            EditorTile("Mixer", "Routing & thresholds", Icons.Default.Hub, onOpenMixer),
-            EditorTile("Chart", "Frequency response", Icons.AutoMirrored.Filled.ShowChart, onOpenChart),
+                onOpenChannel,
+            )
         )
-    )
+        add(EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Tune, onOpenLevels))
+        add(EditorTile("Delay", "Time delay & distance calc", Icons.Default.Timer, onOpenDelay))
+        add(EditorTile("EQ", "Parametric bands", Icons.Default.GraphicEq, onOpenEq))
+        add(EditorTile("Filters", "Crossovers & templates", Icons.Default.FilterAlt, onOpenFilters))
+        if (capabilities == null || capabilities.supportsMixer) {
+            add(EditorTile("Mixer", "Routing & thresholds", Icons.Default.Hub, onOpenMixer))
+        }
+        add(EditorTile("Chart", "Frequency response", Icons.AutoMirrored.Filled.ShowChart, onOpenChart))
+    }
+    TileListCard(tiles)
 }
 
 private data class EditorTile(

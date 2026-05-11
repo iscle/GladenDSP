@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.github.iscle.gladendsp.data.repository.ConnectionRepositoryImpl
 import com.github.iscle.gladendsp.di.IoDispatcher
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
-import com.github.iscle.gladendsp.domain.connection.activeModel
 import com.github.iscle.gladendsp.domain.connection.editorAddress
 import com.github.iscle.gladendsp.domain.connection.isEditable
 import com.github.iscle.gladendsp.domain.connection.isOnDevice
@@ -34,7 +33,6 @@ data class MixerUiState(
     val activePreset: PresetSlot = PresetSlot.Preset1,
     val mixer: MixerSettings = MixerSettings(),
     val selectedInput: Int = 0,
-    val mixerSupported: Boolean = true,
 ) {
     val isConnected: Boolean get() = connection is ConnectionState.Connected
     val isEditable: Boolean get() = connection.isEditable
@@ -61,13 +59,11 @@ class MixerViewModel @Inject constructor(
         selectedInput,
     ) { conn, active, slots, input ->
         val preset = slots.firstOrNull { it.slot == active }?.preset ?: Preset()
-        val supported = conn.activeModel?.capabilities?.supportsMixer ?: true
         MixerUiState(
             connection = conn,
             activePreset = active,
             mixer = preset.mixer,
             selectedInput = input,
-            mixerSupported = supported,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MixerUiState())
 

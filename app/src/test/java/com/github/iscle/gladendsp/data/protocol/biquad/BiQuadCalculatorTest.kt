@@ -3,7 +3,6 @@ package com.github.iscle.gladendsp.data.protocol.biquad
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
@@ -113,12 +112,6 @@ class BiQuadCalculatorTest {
             BiQuadCalculator.FilterType.Peak,
             BiQuadCalculator.resolveCalculatorType(
                 BiQuadFilter.FilterType.EQ,
-                BiQuadFilter.SlewRate.Undefined,
-            ),
-        )
-        assertNull(
-            BiQuadCalculator.resolveCalculatorType(
-                BiQuadFilter.FilterType.None,
                 BiQuadFilter.SlewRate.Undefined,
             ),
         )

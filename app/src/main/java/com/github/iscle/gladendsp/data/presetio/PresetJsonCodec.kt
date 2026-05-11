@@ -38,6 +38,10 @@ class PresetJsonCodec @Inject constructor() {
         ignoreUnknownKeys = false
         encodeDefaults = true
         explicitNulls = false
+        // Older presets may still contain enum values that have since been
+        // removed (e.g. `FilterType.None`). Coerce those back to the field's
+        // default so loading doesn't fail outright.
+        coerceInputValues = true
     }
 
     fun encode(file: PresetFile): String = json.encodeToString(file)

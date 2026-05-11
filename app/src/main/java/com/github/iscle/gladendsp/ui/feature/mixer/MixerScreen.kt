@@ -49,7 +49,6 @@ fun MixerScreen(
         ) {
             when {
                 !state.isEditable -> NotReadyMessage("Connect a DSP or pick a model to edit offline.")
-                !state.mixerSupported -> NotReadyMessage("This DSP variant does not expose a mixer.")
                 else -> MixerContent(state = state, viewModel = viewModel)
             }
         }

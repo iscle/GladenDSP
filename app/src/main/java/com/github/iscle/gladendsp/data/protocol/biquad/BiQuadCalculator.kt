@@ -322,7 +322,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
         fun resolveCalculatorType(
             userType: com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType,
             slewRate: com.github.iscle.gladendsp.domain.model.BiQuadFilter.SlewRate,
-        ): FilterType? = when (userType) {
+        ): FilterType = when (userType) {
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.HighPass ->
                 if (slewRate == com.github.iscle.gladendsp.domain.model.BiQuadFilter.SlewRate.SR6dB)
                     FilterType.Highpass6dB else FilterType.Highpass
@@ -336,7 +336,6 @@ class BiQuadCalculator(val sampleRateHz: Double) {
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.HighShelf -> FilterType.Highshelf
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.LowShelf -> FilterType.Lowshelf
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.EQ -> FilterType.Peak
-            com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.None -> null
         }
     }
 }

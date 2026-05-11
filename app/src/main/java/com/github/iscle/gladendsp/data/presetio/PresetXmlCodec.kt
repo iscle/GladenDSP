@@ -227,7 +227,7 @@ class PresetXmlCodec @Inject constructor() {
 
     private fun parseFilter(node: Element): BiQuadFilter = BiQuadFilter(
         enabled = node.boolAttr("Enabled"),
-        type = node.enumAttr("Type", BiQuadFilter.FilterType.None),
+        type = node.enumAttr("Type", BiQuadFilter.FilterType.HighPass),
         slewRate = node.enumAttr("SlewRate", BiQuadFilter.SlewRate.Undefined),
         qSelection = node.enumAttr("QSelection", BiQuadFilter.QSelection.Undefined),
         frequencyHz = node.intAttr("FilterFrequence", default = 1000),

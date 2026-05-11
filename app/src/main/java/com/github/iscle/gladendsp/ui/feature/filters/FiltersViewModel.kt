@@ -35,6 +35,22 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import javax.inject.Inject
 
+/**
+ * Reset target for a filter slot — a disabled 12 dB/oct high-pass at 1 kHz.
+ * The PC app uses "None" as the placeholder type, but we don't expose None
+ * in the UI, so reset lands on a real type that the user can immediately
+ * tweak by flipping the Switch on.
+ */
+internal val FilterSlotDefault = BiQuadFilter(
+    enabled = false,
+    type = BiQuadFilter.FilterType.HighPass,
+    slewRate = BiQuadFilter.SlewRate.SR12dB,
+    frequencyHz = 1_000,
+    q = 0.707,
+    gainDb = 0f,
+    qSelection = BiQuadFilter.QSelection.Undefined,
+)
+
 data class FiltersUiState(
     val connection: ConnectionState = ConnectionState.Disconnected,
     val activePreset: PresetSlot = PresetSlot.Preset1,
@@ -42,16 +58,43 @@ data class FiltersUiState(
     val visiblePairs: List<Int> = (0 until Preset.FilterBank.PAIR_COUNT).toList(),
     val selectedPair: Int = 0,
     val selectedChannel: Int = 0,
+    val linkedPairs: Set<Int> = emptySet(),
     val templates: List<CrossoverTemplate> = CrossoverTemplate.ALL,
     val isApplyingTemplate: Boolean = false,
     val templateToast: String? = null,
 ) {
     val isConnected: Boolean get() = connection is ConnectionState.Connected
     val isEditable: Boolean get() = connection.isEditable
+
+    /** Number of filter slots actually addressable on the device for the current pair. */
+    val filtersPerSelection: Int =
+        FilterComponentIndex.filtersPerChannel(selectedPair.coerceAtMost(3))
+
     val filtersForSelection: List<BiQuadFilter>
         get() = preset.filters.pairs.getOrNull(selectedPair)?.let {
             if (selectedChannel == 0) it.channelA else it.channelB
-        } ?: emptyList()
+        }?.take(filtersPerSelection) ?: emptyList()
+
+    /** Filter slots of the channel NOT currently selected — used for shadow rendering when linked. */
+    val otherChannelFilters: List<BiQuadFilter>
+        get() = preset.filters.pairs.getOrNull(selectedPair)?.let {
+            if (selectedChannel == 0) it.channelB else it.channelA
+        }?.take(filtersPerSelection) ?: emptyList()
+
+    val isCurrentPairLinked: Boolean
+        get() = selectedPair in linkedPairs
+
+    /**
+     * True when the pair is linked but A and B aren't actually identical.
+     * Existing differences aren't auto-resolved on link toggle — only future
+     * edits mirror — so the UI should surface the divergence.
+     */
+    val isCurrentPairOutOfSync: Boolean
+        get() = isCurrentPairLinked && filtersForSelection != otherChannelFilters
+
+    /** True when any slot on the current pair (either channel) is enabled. */
+    val isFiltersOnForCurrentPair: Boolean
+        get() = filtersForSelection.any { it.enabled } || otherChannelFilters.any { it.enabled }
 }
 
 private data class TemplateState(
@@ -69,6 +112,7 @@ class FiltersViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val selection = MutableStateFlow(0 to 0) // pair, channel
+    private val linkedPairs = MutableStateFlow(emptySet<Int>())
     private val template = MutableStateFlow(TemplateState())
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -79,9 +123,10 @@ class FiltersViewModel @Inject constructor(
             val address = state.editorAddress
             if (address == null) emptyFlow() else presetRepo.observeSlots(address)
         },
-        selection,
+        combine(selection, linkedPairs, ::Pair),
         template,
-    ) { conn, active, slots, sel, tpl ->
+    ) { conn, active, slots, selAndLinks, tpl ->
+        val (sel, links) = selAndLinks
         val current = slots.firstOrNull { it.slot == active }?.preset ?: Preset()
         FiltersUiState(
             connection = conn,
@@ -89,6 +134,7 @@ class FiltersViewModel @Inject constructor(
             preset = current,
             selectedPair = sel.first,
             selectedChannel = sel.second,
+            linkedPairs = links,
             visiblePairs = visiblePairsFor(conn.activeModel),
             isApplyingTemplate = tpl.isApplying,
             templateToast = tpl.toast,
@@ -103,32 +149,179 @@ class FiltersViewModel @Inject constructor(
         selection.update { it.first to channel }
     }
 
+    fun setLinked(pair: Int, linked: Boolean) {
+        if (pair !in 0..3) return
+        linkedPairs.update { current ->
+            if (linked) current + pair else current - pair
+        }
+    }
+
     fun updateFilter(index: Int, filter: BiQuadFilter) = viewModelScope.launch {
         val state = uiState.value
         if (!state.isEditable) return@launch
         val address = state.connection.editorAddress ?: return@launch
         val pair = state.selectedPair
         val channel = state.selectedChannel
+        val mirror = pair in state.linkedPairs
 
-        // Build the updated preset and persist locally first.
         val updatedPair = state.preset.filters.pairs[pair].let { p ->
-            val list = (if (channel == 0) p.channelA else p.channelB).toMutableList()
-            list[index] = filter
-            if (channel == 0) p.copy(channelA = list) else p.copy(channelB = list)
+            if (mirror) {
+                val listA = p.channelA.toMutableList().also { it[index] = filter }
+                val listB = p.channelB.toMutableList().also { it[index] = filter }
+                p.copy(channelA = listA, channelB = listB)
+            } else {
+                val list = (if (channel == 0) p.channelA else p.channelB).toMutableList()
+                list[index] = filter
+                if (channel == 0) p.copy(channelA = list) else p.copy(channelB = list)
+            }
         }
         val newPairs = state.preset.filters.pairs.toMutableList().also { it[pair] = updatedPair }
         val newPreset = state.preset.copy(filters = state.preset.filters.copy(pairs = newPairs))
         presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
 
-        // Only push to the device when we actually have one connected. Offline edits
-        // stay marked dirty and get replayed on next connect.
         if (state.connection.isOnDevice) {
             withContext(io) {
-                val componentIndex = FilterComponentIndex.forFilter(pair, channel, index)
-                val exchanger: DataExchanger = connectionImpl.exchanger()
-                val result = exchanger.writeFilter(state.activePreset, componentIndex, filter)
-                result.onFailure { Timber.tag("FiltersVM").w(it, "writeFilter failed") }
-                result.onSuccess { presetRepo.markSynced(address, state.activePreset) }
+                val channels = if (mirror) listOf(0, 1) else listOf(channel)
+                for (ch in channels) {
+                    writeFilter(state.activePreset, pair, ch, index, filter, address)
+                }
+            }
+        }
+    }
+
+    /**
+     * One-shot copy of [fromChannel] → [toChannel] within [pair]. Overwrites every
+     * filter slot on the destination, persists once, then issues a wire write per slot.
+     */
+    fun copyChannel(pair: Int, fromChannel: Int, toChannel: Int) = viewModelScope.launch {
+        if (pair !in 0..3 || fromChannel == toChannel) return@launch
+        if (fromChannel !in 0..1 || toChannel !in 0..1) return@launch
+        val state = uiState.value
+        if (!state.isEditable) return@launch
+        val address = state.connection.editorAddress ?: return@launch
+
+        val current = state.preset.filters.pairs[pair]
+        val source = if (fromChannel == 0) current.channelA else current.channelB
+        val updatedPair = if (toChannel == 0) {
+            current.copy(channelA = source.toList())
+        } else {
+            current.copy(channelB = source.toList())
+        }
+        val newPairs = state.preset.filters.pairs.toMutableList().also { it[pair] = updatedPair }
+        val newPreset = state.preset.copy(filters = state.preset.filters.copy(pairs = newPairs))
+        presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
+
+        if (state.connection.isOnDevice) {
+            withContext(io) {
+                val slotCount = FilterComponentIndex.filtersPerChannel(pair)
+                for (i in 0 until slotCount) {
+                    writeFilter(state.activePreset, pair, toChannel, i, source[i], address)
+                }
+            }
+        }
+    }
+
+    /**
+     * Reset a single filter slot to the blank-slot default. Mirrors to both
+     * channels when the pair is linked.
+     */
+    fun resetFilter(index: Int) = viewModelScope.launch {
+        val state = uiState.value
+        if (!state.isEditable) return@launch
+        val address = state.connection.editorAddress ?: return@launch
+        val pair = state.selectedPair
+        val channel = state.selectedChannel
+        val mirror = pair in state.linkedPairs
+
+        val updatedPair = state.preset.filters.pairs[pair].let { p ->
+            if (mirror) {
+                val listA = p.channelA.toMutableList().also { it[index] = FilterSlotDefault }
+                val listB = p.channelB.toMutableList().also { it[index] = FilterSlotDefault }
+                p.copy(channelA = listA, channelB = listB)
+            } else {
+                val list = (if (channel == 0) p.channelA else p.channelB).toMutableList()
+                list[index] = FilterSlotDefault
+                if (channel == 0) p.copy(channelA = list) else p.copy(channelB = list)
+            }
+        }
+        val newPairs = state.preset.filters.pairs.toMutableList().also { it[pair] = updatedPair }
+        val newPreset = state.preset.copy(filters = state.preset.filters.copy(pairs = newPairs))
+        presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
+
+        if (state.connection.isOnDevice) {
+            withContext(io) {
+                val channels = if (mirror) listOf(0, 1) else listOf(channel)
+                for (ch in channels) {
+                    writeFilter(state.activePreset, pair, ch, index, FilterSlotDefault, address)
+                }
+            }
+        }
+    }
+
+    /** Reset every addressable slot on the current pair (both channels). */
+    fun resetAllFilters() = viewModelScope.launch {
+        val state = uiState.value
+        if (!state.isEditable) return@launch
+        val address = state.connection.editorAddress ?: return@launch
+        val pair = state.selectedPair
+        val slotCount = FilterComponentIndex.filtersPerChannel(pair.coerceAtMost(3))
+
+        val updatedPair = state.preset.filters.pairs[pair].let { p ->
+            val newA = p.channelA.mapIndexed { i, f ->
+                if (i < slotCount) FilterSlotDefault else f
+            }
+            val newB = p.channelB.mapIndexed { i, f ->
+                if (i < slotCount) FilterSlotDefault else f
+            }
+            p.copy(channelA = newA, channelB = newB)
+        }
+        val newPairs = state.preset.filters.pairs.toMutableList().also { it[pair] = updatedPair }
+        val newPreset = state.preset.copy(filters = state.preset.filters.copy(pairs = newPairs))
+        presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
+
+        if (state.connection.isOnDevice) {
+            withContext(io) {
+                for (ch in 0..1) {
+                    for (i in 0 until slotCount) {
+                        writeFilter(state.activePreset, pair, ch, i, FilterSlotDefault, address)
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Master crossover on/off for the current pair — flips every slot's enabled
+     * flag. Affects both channels.
+     */
+    fun setFiltersEnabledForCurrentPair(enabled: Boolean) = viewModelScope.launch {
+        val state = uiState.value
+        if (!state.isEditable) return@launch
+        val address = state.connection.editorAddress ?: return@launch
+        val pair = state.selectedPair
+        val slotCount = FilterComponentIndex.filtersPerChannel(pair.coerceAtMost(3))
+
+        val updatedPair = state.preset.filters.pairs[pair].let { p ->
+            val newA = p.channelA.mapIndexed { i, f ->
+                if (i < slotCount) f.copy(enabled = enabled) else f
+            }
+            val newB = p.channelB.mapIndexed { i, f ->
+                if (i < slotCount) f.copy(enabled = enabled) else f
+            }
+            p.copy(channelA = newA, channelB = newB)
+        }
+        val newPairs = state.preset.filters.pairs.toMutableList().also { it[pair] = updatedPair }
+        val newPreset = state.preset.copy(filters = state.preset.filters.copy(pairs = newPairs))
+        presetRepo.saveSlot(address, state.activePreset, newPreset, markDirty = true)
+
+        if (state.connection.isOnDevice) {
+            withContext(io) {
+                for (ch in 0..1) {
+                    val list = if (ch == 0) updatedPair.channelA else updatedPair.channelB
+                    for (i in 0 until slotCount) {
+                        writeFilter(state.activePreset, pair, ch, i, list[i], address)
+                    }
+                }
             }
         }
     }
@@ -157,6 +350,21 @@ class FiltersViewModel @Inject constructor(
 
     fun dismissTemplateToast() {
         template.update { it.copy(toast = null) }
+    }
+
+    private suspend fun writeFilter(
+        preset: PresetSlot,
+        pair: Int,
+        channel: Int,
+        index: Int,
+        filter: BiQuadFilter,
+        address: String,
+    ) {
+        val componentIndex = FilterComponentIndex.forFilter(pair, channel, index)
+        val exchanger: DataExchanger = connectionImpl.exchanger()
+        val result = exchanger.writeFilter(preset, componentIndex, filter)
+        result.onFailure { Timber.tag("FiltersVM").w(it, "writeFilter failed") }
+        result.onSuccess { presetRepo.markSynced(address, preset) }
     }
 
     private fun visiblePairsFor(model: DspModel?): List<Int> {
