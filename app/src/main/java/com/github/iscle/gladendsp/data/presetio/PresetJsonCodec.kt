@@ -3,7 +3,6 @@ package com.github.iscle.gladendsp.data.presetio
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 

@@ -23,20 +23,21 @@ class DeviceRepositoryImpl @Inject constructor(
     override fun observeSavedDevices(): Flow<List<SavedDevice>> =
         dao.observeAll().map { list -> list.mapNotNull { it.toDomain() } }
 
-    override suspend fun remember(address: String, alias: String?, info: DeviceInfo) = withContext(io) {
-        dao.upsert(
-            DeviceEntity(
-                btAddress = address,
-                alias = alias,
-                modelKey = info.model.key,
-                lastConnectedAt = System.currentTimeMillis(),
-                firmwareVersion = info.firmwareVersion,
-                sampleRateHz = info.sampleRateHz,
-                is8VVersion = info.is8VVersion,
-                guid = info.guid,
-            ),
-        )
-    }
+    override suspend fun remember(address: String, alias: String?, info: DeviceInfo) =
+        withContext(io) {
+            dao.upsert(
+                DeviceEntity(
+                    btAddress = address,
+                    alias = alias,
+                    modelKey = info.model.key,
+                    lastConnectedAt = System.currentTimeMillis(),
+                    firmwareVersion = info.firmwareVersion,
+                    sampleRateHz = info.sampleRateHz,
+                    is8VVersion = info.is8VVersion,
+                    guid = info.guid,
+                ),
+            )
+        }
 
     override suspend fun rename(address: String, alias: String?) = withContext(io) {
         dao.rename(address, alias)

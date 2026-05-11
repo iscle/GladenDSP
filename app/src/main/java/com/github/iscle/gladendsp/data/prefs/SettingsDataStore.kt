@@ -50,9 +50,12 @@ class SettingsDataStore @Inject constructor(
         Snapshot(
             themeMode = ThemeMode.entries.getOrNull(prefs[KEY_THEME] ?: 0) ?: ThemeMode.SYSTEM,
             dynamicColor = prefs[KEY_DYNAMIC_COLOR] ?: true,
-            frequencyUnit = FrequencyUnit.entries.getOrNull(prefs[KEY_FREQ_UNIT] ?: 0) ?: FrequencyUnit.HZ,
-            delayUnit = DelayDisplayUnit.entries.getOrNull(prefs[KEY_DELAY_UNIT] ?: 0) ?: DelayDisplayUnit.MS,
-            levelUnit = LevelDisplayUnit.entries.getOrNull(prefs[KEY_LEVEL_UNIT] ?: 0) ?: LevelDisplayUnit.DB,
+            frequencyUnit = FrequencyUnit.entries.getOrNull(prefs[KEY_FREQ_UNIT] ?: 0)
+                ?: FrequencyUnit.HZ,
+            delayUnit = DelayDisplayUnit.entries.getOrNull(prefs[KEY_DELAY_UNIT] ?: 0)
+                ?: DelayDisplayUnit.MS,
+            levelUnit = LevelDisplayUnit.entries.getOrNull(prefs[KEY_LEVEL_UNIT] ?: 0)
+                ?: LevelDisplayUnit.DB,
             advancedUnlocked = prefs[KEY_ADVANCED] ?: false,
             verboseProtocolLog = prefs[KEY_VERBOSE_LOG] ?: false,
             lastDeviceAddress = prefs[KEY_LAST_DEVICE],

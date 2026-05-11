@@ -5,10 +5,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -28,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,25 +57,39 @@ fun FirmwareScreen(
         onBack = onBack,
     ) { innerPadding ->
         Column(
-            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 "Streams a firmware image to the connected DSP over opcode 0xB0.\n" +
-                    "Treat this as risky: keep the device powered and the Bluetooth link" +
-                    " in range until the upload completes.",
+                        "Treat this as risky: keep the device powered and the Bluetooth link" +
+                        " in range until the upload completes.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text("Image", style = MaterialTheme.typography.titleMedium)
                     if (state.pickedUri == null) {
                         Text("No file selected", style = MaterialTheme.typography.bodyMedium)
                     } else {
-                        Text(state.pickedName ?: "(unknown name)", style = MaterialTheme.typography.bodyLarge)
-                        Text("${state.pickedSize} bytes", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            state.pickedName ?: "(unknown name)",
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Text(
+                            "${state.pickedSize} bytes",
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { picker.launch(arrayOf("*/*")) }) {
@@ -94,7 +105,12 @@ fun FirmwareScreen(
 
             if (state.isUploading || state.isDone) {
                 Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         Text("Progress", style = MaterialTheme.typography.titleMedium)
                         LinearProgressIndicator(
                             progress = { state.progressFraction.coerceIn(0f, 1f) },
@@ -120,9 +136,9 @@ fun FirmwareScreen(
             text = {
                 Text(
                     "This will overwrite the firmware on the connected DSP." +
-                        " Make sure the device is powered and the link will stay" +
-                        " stable for the next few minutes. A failed update can" +
-                        " require manual recovery.",
+                            " Make sure the device is powered and the link will stay" +
+                            " stable for the next few minutes. A failed update can" +
+                            " require manual recovery.",
                 )
             },
             confirmButton = {

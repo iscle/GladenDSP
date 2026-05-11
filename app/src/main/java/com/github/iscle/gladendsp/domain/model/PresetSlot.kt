@@ -18,6 +18,7 @@ enum class PresetSlot(val wireValue: Int) {
     fun next(): PresetSlot = entries[(ordinal + 1) % entries.size]
 
     companion object {
-        fun fromWire(value: Int): PresetSlot? = entries.firstOrNull { it.wireValue == (value and 0x3) }
+        fun fromWire(value: Int): PresetSlot? =
+            entries.firstOrNull { it.wireValue == (value and 0x3) }
     }
 }

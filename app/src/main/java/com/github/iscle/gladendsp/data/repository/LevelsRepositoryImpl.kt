@@ -5,7 +5,6 @@ import com.github.iscle.gladendsp.di.IoDispatcher
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
-import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.LevelsRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

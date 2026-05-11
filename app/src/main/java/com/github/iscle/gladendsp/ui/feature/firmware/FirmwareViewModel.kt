@@ -67,17 +67,31 @@ class FirmwareViewModel @Inject constructor(
     fun upload() = viewModelScope.launch {
         val state = transient.value
         val uri = state.pickedUri ?: return@launch
-        transient.update { it.copy(isUploading = true, isDone = false, errorMessage = null, sentBytes = 0L) }
+        transient.update {
+            it.copy(
+                isUploading = true,
+                isDone = false,
+                errorMessage = null,
+                sentBytes = 0L
+            )
+        }
         val stream = context.contentResolver.openInputStream(uri) ?: run {
-            transient.update { it.copy(isUploading = false, errorMessage = "Couldn't open the firmware file") }
+            transient.update {
+                it.copy(
+                    isUploading = false,
+                    errorMessage = "Couldn't open the firmware file"
+                )
+            }
             return@launch
         }
         updateFirmware.upload(stream, state.pickedSize).collect { event ->
             when (event) {
                 is UpdateFirmwareUseCase.Event.Progress ->
                     transient.update { it.copy(sentBytes = event.sent) }
+
                 UpdateFirmwareUseCase.Event.Done ->
                     transient.update { it.copy(isUploading = false, isDone = true) }
+
                 is UpdateFirmwareUseCase.Event.Failed -> {
                     Timber.tag("FirmwareVM").w("upload failed: %s", event.message)
                     transient.update { it.copy(isUploading = false, errorMessage = event.message) }
@@ -86,7 +100,9 @@ class FirmwareViewModel @Inject constructor(
         }
     }
 
-    fun dismissError() { transient.update { it.copy(errorMessage = null) } }
+    fun dismissError() {
+        transient.update { it.copy(errorMessage = null) }
+    }
 
     private fun readMetadata(uri: Uri, resolver: ContentResolver): Pair<String?, Long> {
         var name: String? = null

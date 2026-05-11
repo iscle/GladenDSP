@@ -27,21 +27,27 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryBindsModule {
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindConnectionRepository(impl: ConnectionRepositoryImpl): ConnectionRepository
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindLevelsRepository(impl: LevelsRepositoryImpl): LevelsRepository
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindPhaseRepository(impl: PhaseRepositoryImpl): PhaseRepository
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindDelayRepository(impl: DelayRepositoryImpl): DelayRepository
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindDeviceRepository(impl: DeviceRepositoryImpl): DeviceRepository
 
-    @Binds @Singleton
+    @Binds
+    @Singleton
     abstract fun bindPresetRepository(impl: PresetRepositoryImpl): PresetRepository
 }

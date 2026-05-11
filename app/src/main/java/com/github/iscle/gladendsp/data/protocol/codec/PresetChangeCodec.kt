@@ -27,7 +27,13 @@ object PresetChangeCodec {
 
     fun decodeAck(reply: Frame): Result<PresetSlot> {
         if (reply.cmd != Opcodes.PRESET_CHANGE_RX) {
-            return Result.failure(IllegalArgumentException("expected 0xD0, got 0x${reply.cmd.toUByte().toString(16)}"))
+            return Result.failure(
+                IllegalArgumentException(
+                    "expected 0xD0, got 0x${
+                        reply.cmd.toUByte().toString(16)
+                    }"
+                )
+            )
         }
         if (reply.payload.isEmpty()) {
             return Result.failure(IllegalStateException("empty payload"))

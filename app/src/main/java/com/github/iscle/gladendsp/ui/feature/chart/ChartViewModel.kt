@@ -34,12 +34,12 @@ data class ChartUiState(
     val isEditable: Boolean get() = connection.isEditable
 
     override fun equals(other: Any?): Boolean = other is ChartUiState &&
-        connection == other.connection &&
-        curves.keys == other.curves.keys &&
-        curves.all { (k, v) -> other.curves[k]?.contentEquals(v) == true } &&
-        frequencyAxisHz.contentEquals(other.frequencyAxisHz) &&
-        visibleChannels == other.visibleChannels &&
-        selectedChannels == other.selectedChannels
+            connection == other.connection &&
+            curves.keys == other.curves.keys &&
+            curves.all { (k, v) -> other.curves[k]?.contentEquals(v) == true } &&
+            frequencyAxisHz.contentEquals(other.frequencyAxisHz) &&
+            visibleChannels == other.visibleChannels &&
+            selectedChannels == other.selectedChannels
 
     override fun hashCode(): Int = connection.hashCode()
 }

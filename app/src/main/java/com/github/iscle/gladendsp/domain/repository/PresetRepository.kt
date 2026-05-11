@@ -28,7 +28,13 @@ interface PresetRepository {
     fun observeSlots(deviceAddress: String): Flow<List<SlotSnapshot>>
 
     suspend fun readSlot(deviceAddress: String, slot: PresetSlot): SlotSnapshot?
-    suspend fun saveSlot(deviceAddress: String, slot: PresetSlot, preset: Preset, markDirty: Boolean = true)
+    suspend fun saveSlot(
+        deviceAddress: String,
+        slot: PresetSlot,
+        preset: Preset,
+        markDirty: Boolean = true
+    )
+
     suspend fun copySlot(deviceAddress: String, from: PresetSlot, to: PresetSlot)
     suspend fun markSynced(deviceAddress: String, slot: PresetSlot)
     suspend fun deleteSlot(deviceAddress: String, slot: PresetSlot)

@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -72,7 +71,9 @@ class MixerViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MixerUiState())
 
-    fun selectInput(input: Int) { selectedInput.value = input }
+    fun selectInput(input: Int) {
+        selectedInput.value = input
+    }
 
     fun setMatrixCell(input: Int, cell: Int, value: Int) = updateMatrix(input) { it[cell] = value }
 
@@ -81,7 +82,8 @@ class MixerViewModel @Inject constructor(
         val newPreset = preset.copy(mixer = preset.mixer.copy(volumeAdaption = enabled))
         presetRepo.saveSlot(address, uiState.value.activePreset, newPreset, markDirty = true)
         if (uiState.value.connection.isOnDevice) withContext(io) {
-            val result = connectionImpl.exchanger().writeVolumeAdaption(uiState.value.activePreset, enabled)
+            val result =
+                connectionImpl.exchanger().writeVolumeAdaption(uiState.value.activePreset, enabled)
             result.onFailure { Timber.tag("MixerVM").w(it, "vol-adaption write failed") }
         }
     }
@@ -110,13 +112,17 @@ class MixerViewModel @Inject constructor(
         val (preset, address) = currentPresetWithAddress() ?: return@launch
         val target = preset.mixer.inputs[input]
         val updated = target.matrix.copyOf().also { mutate(it) }
-        val newInputs = preset.mixer.inputs.toMutableList().also { it[input] = target.copy(matrix = updated) }
+        val newInputs =
+            preset.mixer.inputs.toMutableList().also { it[input] = target.copy(matrix = updated) }
         val newPreset = preset.copy(mixer = preset.mixer.copy(inputs = newInputs))
         presetRepo.saveSlot(address, uiState.value.activePreset, newPreset, markDirty = true)
         if (uiState.value.connection.isOnDevice) withContext(io) {
             val bytes = ByteArray(MixerSettings.MATRIX_BYTES) { updated[it].toByte() }
-            val result = connectionImpl.exchanger().writeMixerMatrix(uiState.value.activePreset, input + 1, bytes)
-            result.onFailure { Timber.tag("MixerVM").w(it, "matrix write failed for input ${input + 1}") }
+            val result = connectionImpl.exchanger()
+                .writeMixerMatrix(uiState.value.activePreset, input + 1, bytes)
+            result.onFailure {
+                Timber.tag("MixerVM").w(it, "matrix write failed for input ${input + 1}")
+            }
             result.onSuccess { presetRepo.markSynced(address, uiState.value.activePreset) }
         }
     }
@@ -124,7 +130,8 @@ class MixerViewModel @Inject constructor(
     private suspend fun flushThresholds(mixer: MixerSettings) = withContext(io) {
         val thresholds = IntArray(4) { mixer.inputs[it].threshold }
         val enabled = BooleanArray(4) { mixer.inputs[it].enabled }
-        val result = connectionImpl.exchanger().writeMixerThreshold(uiState.value.activePreset, mixer.delay, thresholds, enabled)
+        val result = connectionImpl.exchanger()
+            .writeMixerThreshold(uiState.value.activePreset, mixer.delay, thresholds, enabled)
         result.onFailure { Timber.tag("MixerVM").w(it, "threshold write failed") }
     }
 

@@ -17,11 +17,15 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
 
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun provideDatabase(@ApplicationContext context: Context): GladenDatabase =
         Room.databaseBuilder(context, GladenDatabase::class.java, GladenDatabase.NAME).build()
 
-    @Provides fun deviceDao(db: GladenDatabase): DeviceDao = db.deviceDao()
-    @Provides fun presetDao(db: GladenDatabase): PresetDao = db.presetDao()
-    @Provides fun eventLogDao(db: GladenDatabase): EventLogDao = db.eventLogDao()
+    @Provides
+    fun deviceDao(db: GladenDatabase): DeviceDao = db.deviceDao()
+    @Provides
+    fun presetDao(db: GladenDatabase): PresetDao = db.presetDao()
+    @Provides
+    fun eventLogDao(db: GladenDatabase): EventLogDao = db.eventLogDao()
 }

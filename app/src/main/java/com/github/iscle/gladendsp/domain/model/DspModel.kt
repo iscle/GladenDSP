@@ -24,7 +24,8 @@ sealed class DspModel(
     val capabilities: Capabilities,
 ) {
 
-    @Serializable data object Mode4to6 : DspModel(
+    @Serializable
+    data object Mode4to6 : DspModel(
         key = "4to6",
         displayName = "4to6",
         identTx = "4to6",
@@ -33,7 +34,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
     )
 
-    @Serializable data object Mode6to8 : DspModel(
+    @Serializable
+    data object Mode6to8 : DspModel(
         key = "6to8",
         displayName = "6to8",
         identTx = "6to8",
@@ -42,7 +44,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
     )
 
-    @Serializable data object Mode6to8V8 : DspModel(
+    @Serializable
+    data object Mode6to8V8 : DspModel(
         key = "6to8v8",
         displayName = "6to8 (8V)",
         identTx = "6to8",
@@ -51,7 +54,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = true, is8V = true, channelsToHide = emptySet()),
     )
 
-    @Serializable data object ModeD24 : DspModel(
+    @Serializable
+    data object ModeD24 : DspModel(
         key = "d24",
         displayName = "D2 4ch",
         identTx = "D2-4",
@@ -61,7 +65,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = false, channelsToHide = setOf(4, 5)),
     )
 
-    @Serializable data object ModeD26 : DspModel(
+    @Serializable
+    data object ModeD26 : DspModel(
         key = "d26",
         displayName = "D2 6ch",
         identTx = "D2T",
@@ -71,7 +76,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = false, channelsToHide = emptySet()),
     )
 
-    @Serializable data object ModeD21304 : DspModel(
+    @Serializable
+    data object ModeD21304 : DspModel(
         key = "d21304",
         displayName = "D2 13.04",
         identTx = "1304",
@@ -80,7 +86,8 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = false, channelsToHide = emptySet()),
     )
 
-    @Serializable data object ModeD608 : DspModel(
+    @Serializable
+    data object ModeD608 : DspModel(
         key = "d608",
         displayName = "D6 08",
         identTx = "60-8",
@@ -89,13 +96,18 @@ sealed class DspModel(
         capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
     )
 
-    @Serializable data object Mode6to8Pro : DspModel(
+    @Serializable
+    data object Mode6to8Pro : DspModel(
         key = "6t8p",
         displayName = "6to8 Pro",
         identTx = "6t8P",
         outputChannels = 8,
         inputChannels = 6,
-        capabilities = Capabilities(supportsMixer = true, isPro = true, channelsToHide = emptySet()),
+        capabilities = Capabilities(
+            supportsMixer = true,
+            isPro = true,
+            channelsToHide = emptySet()
+        ),
     )
 
     @Serializable

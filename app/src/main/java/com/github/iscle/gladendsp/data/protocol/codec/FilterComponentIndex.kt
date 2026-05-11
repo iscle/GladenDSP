@@ -1,5 +1,10 @@
 package com.github.iscle.gladendsp.data.protocol.codec
 
+import com.github.iscle.gladendsp.data.protocol.codec.FilterComponentIndex.forEqBand
+import com.github.iscle.gladendsp.data.protocol.codec.FilterComponentIndex.forFilter
+import com.github.iscle.gladendsp.data.protocol.codec.FilterComponentIndex.forInputEqBand
+
+
 /**
  * The 0x62 filter opcode addresses each filter / EQ band by a flat "component
  * index" — a single byte that uniquely identifies a slot across all channel
@@ -96,7 +101,13 @@ object FilterComponentIndex {
         in 97..146 -> describeEq(componentIndex, pair = 1, base = 97)
         in 147..164 -> describeEq(componentIndex, pair = 2, base = 147)
         in 165..182 -> describeEq(componentIndex, pair = 3, base = 165)
-        in 183..191 -> Description(Kind.InputEqBand, pair = 4, pairSelection = 0, slot = componentIndex - 183)
+        in 183..191 -> Description(
+            Kind.InputEqBand,
+            pair = 4,
+            pairSelection = 0,
+            slot = componentIndex - 183
+        )
+
         else -> null
     }
 

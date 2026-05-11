@@ -81,7 +81,9 @@ fun FiltersScreen(
             }
         },
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        Box(Modifier
+            .fillMaxSize()
+            .padding(innerPadding)) {
             if (!state.isEditable) {
                 NotReadyMessage()
             } else {
@@ -95,7 +97,10 @@ fun FiltersScreen(
                                 onSelectChannel = viewModel::selectChannel,
                                 onSelectFilter = { index ->
                                     scope.launch {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, contentKey = index)
+                                        navigator.navigateTo(
+                                            ListDetailPaneScaffoldRole.Detail,
+                                            contentKey = index
+                                        )
                                     }
                                 },
                                 selectedFilter = navigator.currentDestination?.contentKey,
@@ -115,7 +120,10 @@ fun FiltersScreen(
                                 )
                             } else {
                                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text("Pick a filter slot", style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        "Pick a filter slot",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
                                 }
                             }
                         }
@@ -153,13 +161,19 @@ private fun TemplatesSheet(
     onApply: (CrossoverTemplate) -> Unit,
 ) {
     Column(
-        Modifier.fillMaxWidth().padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Crossover templates", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Crossover templates",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold
+        )
         Text(
             "Picking one rewrites the filter slots on the active preset; other settings " +
-                "(levels, delays, EQ, mixer) stay as you left them.",
+                    "(levels, delays, EQ, mixer) stay as you left them.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -179,10 +193,27 @@ private fun TemplatesSheet(
 @Composable
 private fun TemplateCard(template: CrossoverTemplate, busy: Boolean, onApply: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(template.displayName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(template.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                template.displayName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                template.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 if (busy) CircularProgressIndicator(modifier = Modifier.padding(end = 12.dp))
                 Button(onClick = onApply, enabled = !busy) { Text("Apply") }
             }
@@ -209,7 +240,12 @@ private fun FiltersList(
     onSelectFilter: (Int) -> Unit,
     selectedFilter: Int?,
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             state.visiblePairs.forEach { pair ->
                 FilterChip(
@@ -229,7 +265,10 @@ private fun FiltersList(
             }
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             itemsIndexed(state.filtersForSelection) { index, filter ->
                 FilterListRow(
                     index = index,
@@ -243,20 +282,32 @@ private fun FiltersList(
 }
 
 @Composable
-private fun FilterListRow(index: Int, filter: BiQuadFilter, selected: Boolean, onClick: () -> Unit) {
-    val container = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+private fun FilterListRow(
+    index: Int,
+    filter: BiQuadFilter,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val container =
+        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = container),
         onClick = onClick,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Slot ${index + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Slot ${index + 1}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
                     text = if (!filter.enabled) "disabled"
                     else "${filter.type.label()} • ${filter.frequencyHz} Hz • ${filter.slewRate.label()}",
@@ -279,8 +330,16 @@ private fun FilterDetail(
     var typeMenuOpen by remember { mutableStateOf(false) }
     var slewMenuOpen by remember { mutableStateOf(false) }
 
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (showBack) {
                 OutlinedButton(onClick = onBack) { Text("Back") }
             }
@@ -290,7 +349,9 @@ private fun FilterDetail(
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = filter.enabled, onCheckedChange = { onChange(filter.copy(enabled = it)) })
+            Switch(
+                checked = filter.enabled,
+                onCheckedChange = { onChange(filter.copy(enabled = it)) })
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -34,12 +34,18 @@ object MixerThresholdCodec {
      * mirroring the four mixer inputs; index 0 is ignored on the wire (input 0
      * is always enabled and its slot carries the master delay).
      */
-    fun encodeWrite(preset: PresetSlot, delay: Int, channelThresholds: IntArray, channelEnabled: BooleanArray): Frame {
+    fun encodeWrite(
+        preset: PresetSlot,
+        delay: Int,
+        channelThresholds: IntArray,
+        channelEnabled: BooleanArray
+    ): Frame {
         require(channelThresholds.size == 4 && channelEnabled.size == 4)
         val payload = ByteArray(PAYLOAD_BYTES)
         payload[0] = (delay and 0xFF).toByte()
         for (i in 1 until 4) {
-            payload[i] = if (channelEnabled[i]) (channelThresholds[i] and 0xFF).toByte() else 0xFF.toByte()
+            payload[i] =
+                if (channelEnabled[i]) (channelThresholds[i] and 0xFF).toByte() else 0xFF.toByte()
         }
         return Frame(
             cmd = Opcodes.MIXER_THRESHOLD_TX,
@@ -55,12 +61,12 @@ object MixerThresholdCodec {
         val channelEnabled: BooleanArray,
     ) {
         override fun equals(other: Any?): Boolean = other is Decoded &&
-            delay == other.delay &&
-            channelThresholds.contentEquals(other.channelThresholds) &&
-            channelEnabled.contentEquals(other.channelEnabled)
+                delay == other.delay &&
+                channelThresholds.contentEquals(other.channelThresholds) &&
+                channelEnabled.contentEquals(other.channelEnabled)
 
         override fun hashCode(): Int = (delay * 31 + channelThresholds.contentHashCode()) * 31 +
-            channelEnabled.contentHashCode()
+                channelEnabled.contentHashCode()
     }
 
     fun decodeRead(reply: Frame): Decoded? {

@@ -51,11 +51,12 @@ class PhaseRepositoryImpl @Inject constructor(
     }
 
     private suspend fun writeNow(): Result<Unit> {
-        val preset = if (connection.state.value is ConnectionState.Connected) connection.activePreset.value
-        else run {
-            Timber.tag(TAG).d("skip write — not connected")
-            return Result.failure(IllegalStateException("not connected"))
-        }
+        val preset =
+            if (connection.state.value is ConnectionState.Connected) connection.activePreset.value
+            else run {
+                Timber.tag(TAG).d("skip write — not connected")
+                return Result.failure(IllegalStateException("not connected"))
+            }
         return connection.exchanger().writePhase(preset, _phase.value)
     }
 

@@ -15,7 +15,9 @@ import kotlinx.serialization.Serializable
 data class TimeDelaySettings(
     val unitsPerChannel: IntArray = IntArray(CHANNEL_COUNT),
 ) {
-    init { require(unitsPerChannel.size == CHANNEL_COUNT) { "Expected $CHANNEL_COUNT channels" } }
+    init {
+        require(unitsPerChannel.size == CHANNEL_COUNT) { "Expected $CHANNEL_COUNT channels" }
+    }
 
     fun withChannel(channel: Int, units: Int): TimeDelaySettings =
         copy(unitsPerChannel = unitsPerChannel.copyOf().also { it[channel] = units })

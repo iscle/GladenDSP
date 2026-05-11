@@ -109,7 +109,8 @@ object FilterCodec {
         val freq = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
         // q and gain use 1.10 fixed-point; the sample rate doesn't affect decoding.
         val helper = BiQuadCalculator(48_000.0)
-        val q = helper.decodeFixed1p10(byteArrayOf(data[5], data[6]), supportsNegative = false).toDouble()
+        val q = helper.decodeFixed1p10(byteArrayOf(data[5], data[6]), supportsNegative = false)
+            .toDouble()
         val gain = helper.decodeFixed1p10(byteArrayOf(data[7], data[8]), supportsNegative = true)
         return BiQuadFilter(
             enabled = enabled,
@@ -153,6 +154,7 @@ object FilterCodec {
     const val COEFFICIENT_BYTES = 20
     const val REAL_VALUES_BYTES = 9
     const val WRITE_PAYLOAD_BYTES = COEFFICIENT_BYTES + REAL_VALUES_BYTES // 29
+
     /** Total bytes in a read reply — payload is 12 bytes, only first 9 used. */
     const val READ_REPLY_BYTES = 12
 }

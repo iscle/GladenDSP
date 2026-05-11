@@ -26,7 +26,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -98,11 +97,16 @@ class PresetsViewModel @Inject constructor(
     fun openFileForImport(uri: Uri, displayName: String?) = viewModelScope.launch {
         val result = readAndParse(uri)
         result
-            .onSuccess { pendingImport.value = PendingImport(displayName ?: uri.toString(), it.first, it.second) }
+            .onSuccess {
+                pendingImport.value =
+                    PendingImport(displayName ?: uri.toString(), it.first, it.second)
+            }
             .onFailure { flash("Couldn't read preset: ${it.message}") }
     }
 
-    fun cancelImport() { pendingImport.value = null }
+    fun cancelImport() {
+        pendingImport.value = null
+    }
 
     fun confirmImport(slot: PresetSlot) = viewModelScope.launch {
         val pending = pendingImport.value ?: return@launch
@@ -119,36 +123,49 @@ class PresetsViewModel @Inject constructor(
         val address = currentAddress() ?: return@launch flash("Connect to a device first")
         val snapshot = presetRepo.readSlot(address, slot)
             ?: PresetRepository.SlotSnapshot(slot, Preset(), false, 0L, 0L)
-        val model = (connectionRepo.state.value as? ConnectionState.Connected)?.device?.model ?: DspModel.Mode6to8
+        val model = (connectionRepo.state.value as? ConnectionState.Connected)?.device?.model
+            ?: DspModel.Mode6to8
 
         val text = when (format) {
             ExportFormat.Json -> jsonCodec.encode(
-                jsonCodec.wrap(snapshot.preset, "Preset ${slot.ordinal + 1}", model, BuildConfigVersion),
+                jsonCodec.wrap(
+                    snapshot.preset,
+                    "Preset ${slot.ordinal + 1}",
+                    model,
+                    BuildConfigVersion
+                ),
             )
+
             ExportFormat.WindowsXml -> xmlCodec.encode(snapshot.preset)
         }
         withContext(io) {
             runCatching {
-                context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                context.contentResolver.openOutputStream(uri, "wt")
+                    ?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                     ?: error("Couldn't open destination")
             }.onSuccess { flash("Exported slot ${slot.ordinal + 1}") }
                 .onFailure { flash("Export failed: ${it.message}") }
         }
     }
 
-    fun dismissToast() { transientToast.value = null }
+    fun dismissToast() {
+        transientToast.value = null
+    }
 
     enum class ExportFormat { Json, WindowsXml }
 
     private suspend fun readAndParse(uri: Uri): Result<Pair<String, Preset>> = withContext(io) {
         runCatching {
-            val text = context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
-                ?: error("Couldn't open source")
+            val text =
+                context.contentResolver.openInputStream(uri)?.use { it.bufferedReader().readText() }
+                    ?: error("Couldn't open source")
             val trimmed = text.trimStart()
             if (trimmed.startsWith("<")) {
                 val preset = xmlCodec.decode(trimmed).getOrThrow()
                 // We can't recover the source model from XML; assume current device model on import.
-                val modelKey = (connectionRepo.state.value as? ConnectionState.Connected)?.device?.model?.key ?: ""
+                val modelKey =
+                    (connectionRepo.state.value as? ConnectionState.Connected)?.device?.model?.key
+                        ?: ""
                 modelKey to preset
             } else {
                 val file: PresetFile = jsonCodec.decode(trimmed).getOrThrow()
@@ -157,9 +174,12 @@ class PresetsViewModel @Inject constructor(
         }
     }
 
-    private fun flash(message: String) { transientToast.value = message }
+    private fun flash(message: String) {
+        transientToast.value = message
+    }
 
-    private fun currentAddress(): String? = (connectionRepo.state.value as? ConnectionState.Connected)?.address
+    private fun currentAddress(): String? =
+        (connectionRepo.state.value as? ConnectionState.Connected)?.address
 
     private companion object {
         const val BuildConfigVersion = "1.0"

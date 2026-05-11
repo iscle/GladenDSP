@@ -59,7 +59,8 @@ class SyncDirtyPresetsUseCase @Inject constructor(
             // We have to be on the correct slot to push to it.
             val switchResult = exchanger.changePreset(snapshot.slot)
             if (switchResult.isFailure) {
-                Timber.tag(TAG).w(switchResult.exceptionOrNull(), "couldn't switch to slot %s", snapshot.slot)
+                Timber.tag(TAG)
+                    .w(switchResult.exceptionOrNull(), "couldn't switch to slot %s", snapshot.slot)
                 failed += snapshot.slot
                 continue
             }
@@ -92,11 +93,15 @@ class SyncDirtyPresetsUseCase @Inject constructor(
 
         // Filters: index 1..36 per FilterComponentIndex
         for (pair in 0 until Preset.FilterBank.PAIR_COUNT) {
-            for ((channelIndex, list) in listOf(0 to preset.filters.pairs[pair].channelA, 1 to preset.filters.pairs[pair].channelB)) {
+            for ((channelIndex, list) in listOf(
+                0 to preset.filters.pairs[pair].channelA,
+                1 to preset.filters.pairs[pair].channelB
+            )) {
                 val perChannel = FilterComponentIndex.filtersPerChannel(pair)
                 for (slotIndex in 0 until perChannel) {
                     val filter = list.getOrNull(slotIndex) ?: BiQuadFilter()
-                    val componentIndex = FilterComponentIndex.forFilter(pair, channelIndex, slotIndex)
+                    val componentIndex =
+                        FilterComponentIndex.forFilter(pair, channelIndex, slotIndex)
                     if (!exchanger.writeFilter(slot, componentIndex, filter).isSuccess) ok = false
                 }
             }
@@ -105,7 +110,10 @@ class SyncDirtyPresetsUseCase @Inject constructor(
         // EQ bands: index 37..182 per FilterComponentIndex (variable bands-per-pair)
         for (pair in 0 until 4) {
             val bandsForPair = FilterComponentIndex.eqBandsPerChannel(pair)
-            for ((channelIndex, list) in listOf(0 to preset.eqs.pairs[pair].channelA, 1 to preset.eqs.pairs[pair].channelB)) {
+            for ((channelIndex, list) in listOf(
+                0 to preset.eqs.pairs[pair].channelA,
+                1 to preset.eqs.pairs[pair].channelB
+            )) {
                 for (bandIndex in 0 until bandsForPair) {
                     val band = list.getOrNull(bandIndex)
                     val filter = if (band == null) BiQuadFilter() else BiQuadFilter(
@@ -115,7 +123,8 @@ class SyncDirtyPresetsUseCase @Inject constructor(
                         q = band.q,
                         gainDb = band.gainDb,
                     )
-                    val componentIndex = FilterComponentIndex.forEqBand(pair, channelIndex, bandIndex)
+                    val componentIndex =
+                        FilterComponentIndex.forEqBand(pair, channelIndex, bandIndex)
                     if (!exchanger.writeFilter(slot, componentIndex, filter).isSuccess) ok = false
                 }
             }
@@ -130,7 +139,13 @@ class SyncDirtyPresetsUseCase @Inject constructor(
         // Thresholds
         val thresholds = IntArray(4) { preset.mixer.inputs[it].threshold }
         val enabled = BooleanArray(4) { preset.mixer.inputs[it].enabled }
-        if (!exchanger.writeMixerThreshold(slot, preset.mixer.delay, thresholds, enabled).isSuccess) ok = false
+        if (!exchanger.writeMixerThreshold(
+                slot,
+                preset.mixer.delay,
+                thresholds,
+                enabled
+            ).isSuccess
+        ) ok = false
         // Volume adaption
         if (!exchanger.writeVolumeAdaption(slot, preset.mixer.volumeAdaption).isSuccess) ok = false
 

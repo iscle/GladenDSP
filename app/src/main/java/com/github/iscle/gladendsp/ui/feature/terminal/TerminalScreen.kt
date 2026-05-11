@@ -24,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -59,19 +58,29 @@ fun TerminalScreen(
         onBack = onBack,
     ) { innerPadding ->
         Column(
-            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
                 "Live frame log and raw-hex composer. Useful for reverse-engineering the protocol" +
-                    " or sending one-off commands.",
+                        " or sending one-off commands.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Card(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Box(Modifier.fillMaxSize().padding(8.dp)) {
-                    LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Card(modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()) {
+                Box(Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)) {
+                    LazyColumn(
+                        state = listState,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         items(state.entries) { entry ->
                             EntryRow(entry)
                         }

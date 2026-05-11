@@ -10,11 +10,11 @@ import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 import org.w3c.dom.Element
 import org.w3c.dom.Node
 import org.w3c.dom.NodeList
+import org.xml.sax.InputSource
 import java.io.StringReader
 import java.io.StringWriter
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
-import org.xml.sax.InputSource
 
 /**
  * Windows-compatible XML preset codec.
@@ -100,7 +100,7 @@ class PresetXmlCodec @Inject constructor() {
         for (ch in levels.rawLevels.indices) {
             w.write(
                 "    <Channel Index=\"$ch\" Value=\"${levels.rawLevels[ch]}\"" +
-                    " Muted=\"${levels.mutes[ch]}\" />\n",
+                        " Muted=\"${levels.mutes[ch]}\" />\n",
             )
         }
         w.write("  </Section-GainLevel>\n")
@@ -126,9 +126,9 @@ class PresetXmlCodec @Inject constructor() {
         for ((index, f) in list.withIndex()) {
             w.write(
                 "        <Filter Index=\"$index\" Enabled=\"${f.enabled}\" Type=\"${f.type}\"" +
-                    " SlewRate=\"${f.slewRate}\" QSelection=\"${f.qSelection}\"" +
-                    " FilterFrequence=\"${f.frequencyHz}\" Q-Factor=\"${f.q}\"" +
-                    " Gain=\"${f.gainDb}\" />\n",
+                        " SlewRate=\"${f.slewRate}\" QSelection=\"${f.qSelection}\"" +
+                        " FilterFrequence=\"${f.frequencyHz}\" Q-Factor=\"${f.q}\"" +
+                        " Gain=\"${f.gainDb}\" />\n",
             )
         }
         w.write("      </Channel>\n")
@@ -150,8 +150,8 @@ class PresetXmlCodec @Inject constructor() {
         for ((index, b) in list.withIndex()) {
             w.write(
                 "        <Band Index=\"$index\" Enabled=\"${b.enabled}\"" +
-                    " FilterFrequence=\"${b.frequencyHz}\" Q-Factor=\"${b.q}\"" +
-                    " Gain=\"${b.gainDb}\" />\n",
+                        " FilterFrequence=\"${b.frequencyHz}\" Q-Factor=\"${b.q}\"" +
+                        " Gain=\"${b.gainDb}\" />\n",
             )
         }
         w.write("      </Channel>\n")
@@ -162,7 +162,7 @@ class PresetXmlCodec @Inject constructor() {
         for ((i, input) in mixer.inputs.withIndex()) {
             w.write(
                 "    <Input Index=\"$i\" Threshold=\"${input.threshold}\"" +
-                    " Enabled=\"${input.enabled}\">\n",
+                        " Enabled=\"${input.enabled}\">\n",
             )
             w.write("      <Matrix>${input.matrix.joinToString(",")}</Matrix>\n")
             w.write("    </Input>\n")
@@ -278,11 +278,13 @@ class PresetXmlCodec @Inject constructor() {
             var matrix = IntArray(MixerSettings.MATRIX_BYTES)
             for (matrixNode in inputNode.elementChildren()) {
                 if (matrixNode.tagName == "Matrix") {
-                    val parsed = matrixNode.textContent.split(',').mapNotNull { it.trim().toIntOrNull() }
+                    val parsed =
+                        matrixNode.textContent.split(',').mapNotNull { it.trim().toIntOrNull() }
                     if (parsed.size == MixerSettings.MATRIX_BYTES) matrix = parsed.toIntArray()
                 }
             }
-            inputs[idx] = MixerSettings.MixerInput(matrix = matrix, threshold = threshold, enabled = enabled)
+            inputs[idx] =
+                MixerSettings.MixerInput(matrix = matrix, threshold = threshold, enabled = enabled)
         }
         return MixerSettings(inputs = inputs, volumeAdaption = volumeAdaption, delay = delay)
     }

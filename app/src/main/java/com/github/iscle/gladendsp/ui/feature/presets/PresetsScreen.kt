@@ -30,7 +30,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -53,19 +52,22 @@ fun PresetsScreen(
     var exportSlot by remember { mutableStateOf<PresetSlot?>(null) }
     var exportFormat by remember { mutableStateOf(PresetsViewModel.ExportFormat.Json) }
 
-    val openLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            // Look up the display name for nicer UX in the import dialog.
-            val name = uri.lastPathSegment
-            viewModel.openFileForImport(uri, name)
+    val openLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                // Look up the display name for nicer UX in the import dialog.
+                val name = uri.lastPathSegment
+                viewModel.openFileForImport(uri, name)
+            }
         }
-    }
-    val createLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(
-        when (exportFormat) {
-            PresetsViewModel.ExportFormat.Json -> "application/json"
-            PresetsViewModel.ExportFormat.WindowsXml -> "application/xml"
-        },
-    )) { uri ->
+    val createLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument(
+            when (exportFormat) {
+                PresetsViewModel.ExportFormat.Json -> "application/json"
+                PresetsViewModel.ExportFormat.WindowsXml -> "application/xml"
+            },
+        )
+    ) { uri ->
         val slot = exportSlot
         if (uri != null && slot != null) {
             viewModel.exportSlot(slot, uri, exportFormat)
@@ -84,16 +86,29 @@ fun PresetsScreen(
         onBack = onBack,
     ) { innerPadding ->
         Column(
-            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
-                    openLauncher.launch(arrayOf("application/json", "application/xml", "text/xml", "*/*"))
+                    openLauncher.launch(
+                        arrayOf(
+                            "application/json",
+                            "application/xml",
+                            "text/xml",
+                            "*/*"
+                        )
+                    )
                 }) { Text("Import…") }
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 state.slots.forEach { snapshot ->
                     PresetRow(
                         snapshot = snapshot,
@@ -104,7 +119,8 @@ fun PresetsScreen(
                         onExport = { fmt ->
                             exportSlot = snapshot.slot
                             exportFormat = fmt
-                            val ext = if (fmt == PresetsViewModel.ExportFormat.Json) "gldn.json" else "xml"
+                            val ext =
+                                if (fmt == PresetsViewModel.ExportFormat.Json) "gldn.json" else "xml"
                             createLauncher.launch("preset-${snapshot.slot.ordinal + 1}.$ext")
                         },
                     )
@@ -137,9 +153,17 @@ private fun PresetRow(
     var exportMenuOpen by remember { mutableStateOf(false) }
 
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Preset ${snapshot.slot.ordinal + 1}", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Preset ${snapshot.slot.ordinal + 1}",
+                    style = MaterialTheme.typography.titleMedium
+                )
                 if (isActive) {
                     Spacer(Modifier.padding(start = 8.dp))
                     Badge { Text("Active") }
@@ -151,7 +175,7 @@ private fun PresetRow(
             }
             Text(
                 "Last edited: ${snapshot.lastEditedAt.formatTimestamp()}\n" +
-                    "Last synced: ${snapshot.lastSyncedAt.formatTimestamp()}",
+                        "Last synced: ${snapshot.lastSyncedAt.formatTimestamp()}",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -167,14 +191,21 @@ private fun PresetRow(
                     }
                 }
                 OutlinedButton(onClick = { exportMenuOpen = true }) { Text("Export…") }
-                DropdownMenu(expanded = exportMenuOpen, onDismissRequest = { exportMenuOpen = false }) {
+                DropdownMenu(
+                    expanded = exportMenuOpen,
+                    onDismissRequest = { exportMenuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text("Native (.gldn.json)") },
-                        onClick = { exportMenuOpen = false; onExport(PresetsViewModel.ExportFormat.Json) },
+                        onClick = {
+                            exportMenuOpen = false; onExport(PresetsViewModel.ExportFormat.Json)
+                        },
                     )
                     DropdownMenuItem(
                         text = { Text("Windows-compat (.xml)") },
-                        onClick = { exportMenuOpen = false; onExport(PresetsViewModel.ExportFormat.WindowsXml) },
+                        onClick = {
+                            exportMenuOpen =
+                                false; onExport(PresetsViewModel.ExportFormat.WindowsXml)
+                        },
                     )
                 }
             }
@@ -217,4 +248,5 @@ private fun ImportDialog(
 }
 
 private fun Long.formatTimestamp(): String =
-    if (this <= 0) "—" else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date(this))
+    if (this <= 0) "—" else DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+        .format(Date(this))

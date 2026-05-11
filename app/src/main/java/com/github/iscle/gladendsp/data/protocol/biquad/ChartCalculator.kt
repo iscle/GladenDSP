@@ -96,7 +96,8 @@ class ChartCalculator(val sampleRateHz: Double) {
      */
     fun magnitudeDb(filter: BiQuadFilter, frequencyHz: Double): Double {
         val calc = BiQuadCalculator(sampleRateHz)
-        val type = BiQuadCalculator.resolveCalculatorType(filter.type, filter.slewRate) ?: return 0.0
+        val type =
+            BiQuadCalculator.resolveCalculatorType(filter.type, filter.slewRate) ?: return 0.0
         val coefficients = calc.calculateCoefficients(
             type,
             filter.gainDb,

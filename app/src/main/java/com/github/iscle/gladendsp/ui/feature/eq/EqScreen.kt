@@ -52,7 +52,9 @@ fun EqScreen(
         subtitle = "Per-pair band counts: 30 / 25 / 9 / 9",
         onBack = onBack,
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        Box(Modifier
+            .fillMaxSize()
+            .padding(innerPadding)) {
             if (!state.isEditable) {
                 NotReadyMessage()
             } else {
@@ -66,7 +68,10 @@ fun EqScreen(
                                 onSelectChannel = viewModel::selectChannel,
                                 onSelectBand = { idx ->
                                     scope.launch {
-                                        navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, contentKey = idx)
+                                        navigator.navigateTo(
+                                            ListDetailPaneScaffoldRole.Detail,
+                                            contentKey = idx
+                                        )
                                     }
                                 },
                                 selected = navigator.currentDestination?.contentKey,
@@ -116,7 +121,12 @@ private fun EqList(
     onSelectBand: (Int) -> Unit,
     selected: Int?,
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (0 until Preset.EqBank.PAIR_COUNT).forEach { pair ->
                 val label = if (pair < 4) "Pair ${pair + 1}" else "Input"
@@ -139,7 +149,10 @@ private fun EqList(
             }
         }
 
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        LazyColumn(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             itemsIndexed(state.bandsList) { index, band ->
                 EqBandListRow(
                     index = index,
@@ -154,19 +167,26 @@ private fun EqList(
 
 @Composable
 private fun EqBandListRow(index: Int, band: EqBand, selected: Boolean, onClick: () -> Unit) {
-    val container = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+    val container =
+        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = container),
         onClick = onClick,
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text("Band ${index + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Band ${index + 1}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
                     text = if (!band.enabled) "disabled"
                     else "${band.frequencyHz} Hz • Q ${"%.2f".format(band.q)} • ${"%.1f".format(band.gainDb)} dB",
@@ -186,8 +206,16 @@ private fun EqDetail(
     onBack: () -> Unit,
     showBack: Boolean,
 ) {
-    Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (showBack) OutlinedButton(onClick = onBack) { Text("Back") }
             Text(
                 "Band ${index + 1}",

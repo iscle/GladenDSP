@@ -1,5 +1,8 @@
 package com.github.iscle.gladendsp.data.protocol
 
+import com.github.iscle.gladendsp.data.protocol.Checksum.simpleCheck
+
+
 /**
  * Checksum primitives for the Gladen DSP wire protocol.
  *

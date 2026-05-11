@@ -98,8 +98,17 @@ fun SettingsScreen(
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             content()
         }
     }
@@ -111,13 +120,19 @@ private fun LabeledRow(text: String) {
 }
 
 @Composable
-private fun ThemeChooser(current: SettingsDataStore.ThemeMode, onChange: (SettingsDataStore.ThemeMode) -> Unit) {
+private fun ThemeChooser(
+    current: SettingsDataStore.ThemeMode,
+    onChange: (SettingsDataStore.ThemeMode) -> Unit
+) {
     SingleChoiceSegmentedButtonRow {
         SettingsDataStore.ThemeMode.entries.forEachIndexed { index, mode ->
             SegmentedButton(
                 selected = current == mode,
                 onClick = { onChange(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index, SettingsDataStore.ThemeMode.entries.size),
+                shape = SegmentedButtonDefaults.itemShape(
+                    index,
+                    SettingsDataStore.ThemeMode.entries.size
+                ),
             ) { Text(mode.name) }
         }
     }
@@ -142,16 +157,27 @@ private fun <T> UnitChooser(
 }
 
 @Composable
-private fun ToggleRow(title: String, subtitle: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun ToggleRow(
+    title: String,
+    subtitle: String?,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         Switch(checked = checked, onCheckedChange = onChange)

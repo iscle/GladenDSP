@@ -46,13 +46,19 @@ fun DistanceCalculatorSheet(
 ) {
     val raw = remember { mutableStateMapOf<Int, String>() }
     Column(
-        Modifier.fillMaxWidth().padding(16.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Compute from distance", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text(
+            "Compute from distance",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold
+        )
         Text(
             "Measure each speaker's distance to the listening position. The farthest channel " +
-                "becomes the reference (0 ms); everything else gets enough delay to arrive in sync.",
+                    "becomes the reference (0 ms); everything else gets enough delay to arrive in sync.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -67,7 +73,10 @@ fun DistanceCalculatorSheet(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
             visibleChannels.forEach { ch ->
                 DistanceRow(
                     channel = ch,
@@ -124,12 +133,18 @@ private fun DistanceRow(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().padding(12.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Channel ${channel + 1}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    "Channel ${channel + 1}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
                 Text(
                     "Δ ${"%.2f".format(TimeDelaySettings.unitsToMs(computedDelayUnits))} ms",
                     style = MaterialTheme.typography.bodySmall,

@@ -10,7 +10,6 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import javax.inject.Inject
@@ -40,7 +39,10 @@ class PresetRepositoryImpl @Inject constructor(
             }
         }
 
-    override suspend fun readSlot(deviceAddress: String, slot: PresetSlot): PresetRepository.SlotSnapshot? =
+    override suspend fun readSlot(
+        deviceAddress: String,
+        slot: PresetSlot
+    ): PresetRepository.SlotSnapshot? =
         withContext(io) { dao.getSlot(deviceAddress, slot.ordinal)?.toDomain() }
 
     override suspend fun saveSlot(
@@ -63,23 +65,24 @@ class PresetRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun copySlot(deviceAddress: String, from: PresetSlot, to: PresetSlot) = withContext(io) {
-        if (from == to) return@withContext
-        val source = dao.getSlot(deviceAddress, from.ordinal) ?: run {
-            Timber.tag(TAG).w("copySlot: source slot %s empty", from)
-            return@withContext
+    override suspend fun copySlot(deviceAddress: String, from: PresetSlot, to: PresetSlot) =
+        withContext(io) {
+            if (from == to) return@withContext
+            val source = dao.getSlot(deviceAddress, from.ordinal) ?: run {
+                Timber.tag(TAG).w("copySlot: source slot %s empty", from)
+                return@withContext
+            }
+            dao.upsertSlot(
+                PresetSlotEntity(
+                    deviceBtAddress = deviceAddress,
+                    slotIndex = to.ordinal,
+                    presetJson = source.presetJson,
+                    lastEditedAt = System.currentTimeMillis(),
+                    lastSyncedAt = 0L,
+                    dirty = true,
+                ),
+            )
         }
-        dao.upsertSlot(
-            PresetSlotEntity(
-                deviceBtAddress = deviceAddress,
-                slotIndex = to.ordinal,
-                presetJson = source.presetJson,
-                lastEditedAt = System.currentTimeMillis(),
-                lastSyncedAt = 0L,
-                dirty = true,
-            ),
-        )
-    }
 
     override suspend fun markSynced(deviceAddress: String, slot: PresetSlot) = withContext(io) {
         dao.markSynced(deviceAddress, slot.ordinal, System.currentTimeMillis())

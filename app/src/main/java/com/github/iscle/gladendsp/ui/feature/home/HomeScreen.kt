@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
@@ -74,7 +73,9 @@ fun HomeScreen(
 
     Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -185,14 +186,29 @@ private fun StatusCard(
 
     ElevatedCard(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.elevatedCardColors(containerColor = container, contentColor = onContainer),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = container,
+            contentColor = onContainer
+        ),
         shape = RoundedCornerShape(20.dp),
     ) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 Icon(icon, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(headline, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        headline,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Text(subline, style = MaterialTheme.typography.bodyMedium)
                 }
             }
@@ -202,10 +218,12 @@ private fun StatusCard(
                     is ConnectionState.Connected -> {
                         OutlinedButton(onClick = onDisconnect) { Text("Disconnect") }
                     }
+
                     is ConnectionState.OfflineEditing -> {
                         Button(onClick = onConnect) { Text("Connect a device") }
                         OutlinedButton(onClick = onPickModel) { Text("Switch model") }
                     }
+
                     else -> {
                         Button(onClick = onConnect) { Text("Connect a device") }
                         OutlinedButton(onClick = onPickModel) { Text("Use without a device") }
@@ -222,26 +240,31 @@ private fun statusCopy(state: ConnectionState): Triple<ImageVector, String, Stri
         "Connected · ${state.device.model.displayName}",
         "FW ${state.device.firmwareVersion} • ${state.device.sampleRateHz / 1000} kHz",
     )
+
     is ConnectionState.OfflineEditing -> Triple(
         Icons.Default.CloudOff,
         "Editing offline · ${state.model.displayName}",
         "Edits stay on this phone — sync on next connect.",
     )
+
     is ConnectionState.Connecting -> Triple(
         Icons.Default.Bluetooth,
         "Connecting…",
         state.address,
     )
+
     is ConnectionState.Handshaking -> Triple(
         Icons.Default.Bluetooth,
         "Looking for DSP…",
         state.address,
     )
+
     is ConnectionState.Error -> Triple(
         Icons.Default.Error,
         "Something went wrong",
         state.message,
     )
+
     ConnectionState.Disconnected -> Triple(
         Icons.Default.BluetoothDisabled,
         "No device",
@@ -252,8 +275,17 @@ private fun statusCopy(state: ConnectionState): Triple<ImageVector, String, Stri
 @Composable
 private fun PresetCard(active: PresetSlot, onSelect: (PresetSlot) -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Active preset", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                "Active preset",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 PresetSlot.entries.forEachIndexed { index, slot ->
                     SegmentedButton(
@@ -288,7 +320,12 @@ private fun EditorGrid(
     onOpenChart: () -> Unit,
 ) {
     val tiles = listOf(
-        EditorTile("Channel", "Tune one speaker — gain, mute, polarity, delay", Icons.Default.Build, onOpenChannel),
+        EditorTile(
+            "Channel",
+            "Tune one speaker — gain, mute, polarity, delay",
+            Icons.Default.Build,
+            onOpenChannel
+        ),
         EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Build, onOpenLevels),
         EditorTile("Delay", "Time delay & distance calc", Icons.Default.Build, onOpenDelay),
         EditorTile("EQ", "Parametric bands", Icons.Default.Build, onOpenEq),
@@ -326,7 +363,11 @@ private fun EditorTileCard(tile: EditorTile) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(tile.icon, contentDescription = null)
-            Text(tile.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                tile.title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(
                 tile.subtitle,
                 style = MaterialTheme.typography.bodySmall,
@@ -342,7 +383,12 @@ private fun AdvancedCard(
     onOpenTerminal: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Text(
                 "Use these only with a real device.",
                 style = MaterialTheme.typography.bodySmall,

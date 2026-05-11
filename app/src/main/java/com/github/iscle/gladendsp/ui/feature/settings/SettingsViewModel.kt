@@ -30,11 +30,22 @@ class SettingsViewModel @Inject constructor(
         ),
     )
 
-    fun setThemeMode(mode: SettingsDataStore.ThemeMode) = viewModelScope.launch { store.setTheme(mode) }
+    fun setThemeMode(mode: SettingsDataStore.ThemeMode) =
+        viewModelScope.launch { store.setTheme(mode) }
+
     fun setDynamicColor(enabled: Boolean) = viewModelScope.launch { store.setDynamicColor(enabled) }
-    fun setFrequencyUnit(unit: SettingsDataStore.FrequencyUnit) = viewModelScope.launch { store.setFrequencyUnit(unit) }
-    fun setDelayUnit(unit: SettingsDataStore.DelayDisplayUnit) = viewModelScope.launch { store.setDelayUnit(unit) }
-    fun setLevelUnit(unit: SettingsDataStore.LevelDisplayUnit) = viewModelScope.launch { store.setLevelUnit(unit) }
-    fun setAdvancedUnlocked(unlocked: Boolean) = viewModelScope.launch { store.setAdvancedUnlocked(unlocked) }
-    fun setVerboseProtocolLog(verbose: Boolean) = viewModelScope.launch { store.setVerboseProtocolLog(verbose) }
+    fun setFrequencyUnit(unit: SettingsDataStore.FrequencyUnit) =
+        viewModelScope.launch { store.setFrequencyUnit(unit) }
+
+    fun setDelayUnit(unit: SettingsDataStore.DelayDisplayUnit) =
+        viewModelScope.launch { store.setDelayUnit(unit) }
+
+    fun setLevelUnit(unit: SettingsDataStore.LevelDisplayUnit) =
+        viewModelScope.launch { store.setLevelUnit(unit) }
+
+    fun setAdvancedUnlocked(unlocked: Boolean) =
+        viewModelScope.launch { store.setAdvancedUnlocked(unlocked) }
+
+    fun setVerboseProtocolLog(verbose: Boolean) =
+        viewModelScope.launch { store.setVerboseProtocolLog(verbose) }
 }

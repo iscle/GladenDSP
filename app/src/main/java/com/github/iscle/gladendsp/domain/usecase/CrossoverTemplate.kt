@@ -41,8 +41,16 @@ sealed class CrossoverTemplate(
         description = "HP @ 2.5 kHz on Pair 1 (tweeters), LP @ 2.5 kHz on Pair 2 (mid-bass). Other pairs cleared.",
     ) {
         override fun applyTo(preset: Preset): Preset {
-            val tweeterHP = filter(BiQuadFilter.FilterType.HighPass, frequency = 2_500, slew = BiQuadFilter.SlewRate.SR12dB)
-            val midbassLP = filter(BiQuadFilter.FilterType.LowPass, frequency = 2_500, slew = BiQuadFilter.SlewRate.SR12dB)
+            val tweeterHP = filter(
+                BiQuadFilter.FilterType.HighPass,
+                frequency = 2_500,
+                slew = BiQuadFilter.SlewRate.SR12dB
+            )
+            val midbassLP = filter(
+                BiQuadFilter.FilterType.LowPass,
+                frequency = 2_500,
+                slew = BiQuadFilter.SlewRate.SR12dB
+            )
             return preset.withFilters(
                 pair0First = tweeterHP, pair0Rest = disabledRest(),
                 pair1First = midbassLP, pair1Rest = disabledRest(),
@@ -63,10 +71,26 @@ sealed class CrossoverTemplate(
         description = "Tweeters HP @ 3 kHz, mids BP 250 Hz–3 kHz, woofers LP @ 250 Hz.",
     ) {
         override fun applyTo(preset: Preset): Preset {
-            val tweeterHP = filter(BiQuadFilter.FilterType.HighPass, frequency = 3_000, slew = BiQuadFilter.SlewRate.SR18dB)
-            val midHP = filter(BiQuadFilter.FilterType.HighPass, frequency = 250, slew = BiQuadFilter.SlewRate.SR12dB)
-            val midLP = filter(BiQuadFilter.FilterType.LowPass, frequency = 3_000, slew = BiQuadFilter.SlewRate.SR12dB)
-            val woofLP = filter(BiQuadFilter.FilterType.LowPass, frequency = 250, slew = BiQuadFilter.SlewRate.SR18dB)
+            val tweeterHP = filter(
+                BiQuadFilter.FilterType.HighPass,
+                frequency = 3_000,
+                slew = BiQuadFilter.SlewRate.SR18dB
+            )
+            val midHP = filter(
+                BiQuadFilter.FilterType.HighPass,
+                frequency = 250,
+                slew = BiQuadFilter.SlewRate.SR12dB
+            )
+            val midLP = filter(
+                BiQuadFilter.FilterType.LowPass,
+                frequency = 3_000,
+                slew = BiQuadFilter.SlewRate.SR12dB
+            )
+            val woofLP = filter(
+                BiQuadFilter.FilterType.LowPass,
+                frequency = 250,
+                slew = BiQuadFilter.SlewRate.SR18dB
+            )
             return preset.withFilters(
                 pair0First = tweeterHP, pair0Rest = disabledRest(),
                 pair1First = midHP, pair1Second = midLP, pair1Rest = disabledRest(extra = 1),
@@ -85,8 +109,16 @@ sealed class CrossoverTemplate(
         description = "Mains HP @ 60 Hz (12 dB/oct), sub LP @ 80 Hz (24 dB/oct). Mid pairs cleared.",
     ) {
         override fun applyTo(preset: Preset): Preset {
-            val mainsHP = filter(BiQuadFilter.FilterType.HighPass, frequency = 60, slew = BiQuadFilter.SlewRate.SR12dB)
-            val subLP = filter(BiQuadFilter.FilterType.LowPass, frequency = 80, slew = BiQuadFilter.SlewRate.SR24dB)
+            val mainsHP = filter(
+                BiQuadFilter.FilterType.HighPass,
+                frequency = 60,
+                slew = BiQuadFilter.SlewRate.SR12dB
+            )
+            val subLP = filter(
+                BiQuadFilter.FilterType.LowPass,
+                frequency = 80,
+                slew = BiQuadFilter.SlewRate.SR24dB
+            )
             return preset.withFilters(
                 pair0First = mainsHP, pair0Rest = disabledRest(),
                 pair3First = subLP, pair3Rest = disabledRest(),
@@ -119,7 +151,10 @@ sealed class CrossoverTemplate(
         )
 
         /** Builds `count` disabled filters — the default-disabled shape. */
-        private fun disabledRest(count: Int = Preset.FilterBank.FILTERS_PER_PAIR - 1, extra: Int = 0): List<BiQuadFilter> =
+        private fun disabledRest(
+            count: Int = Preset.FilterBank.FILTERS_PER_PAIR - 1,
+            extra: Int = 0
+        ): List<BiQuadFilter> =
             List(count - extra) { BiQuadFilter() }
     }
 }
@@ -152,10 +187,22 @@ private fun Preset.withFilters(
     return copy(
         filters = Preset.FilterBank(
             pairs = listOf(
-                Preset.FilterBank.FilterPair(channelA = pair0.take(Preset.FilterBank.FILTERS_PER_PAIR), channelB = pair0.take(Preset.FilterBank.FILTERS_PER_PAIR)),
-                Preset.FilterBank.FilterPair(channelA = pair1.take(Preset.FilterBank.FILTERS_PER_PAIR), channelB = pair1.take(Preset.FilterBank.FILTERS_PER_PAIR)),
-                Preset.FilterBank.FilterPair(channelA = pair2.take(Preset.FilterBank.FILTERS_PER_PAIR), channelB = pair2.take(Preset.FilterBank.FILTERS_PER_PAIR)),
-                Preset.FilterBank.FilterPair(channelA = pair3.take(Preset.FilterBank.FILTERS_PER_PAIR), channelB = pair3.take(Preset.FilterBank.FILTERS_PER_PAIR)),
+                Preset.FilterBank.FilterPair(
+                    channelA = pair0.take(Preset.FilterBank.FILTERS_PER_PAIR),
+                    channelB = pair0.take(Preset.FilterBank.FILTERS_PER_PAIR)
+                ),
+                Preset.FilterBank.FilterPair(
+                    channelA = pair1.take(Preset.FilterBank.FILTERS_PER_PAIR),
+                    channelB = pair1.take(Preset.FilterBank.FILTERS_PER_PAIR)
+                ),
+                Preset.FilterBank.FilterPair(
+                    channelA = pair2.take(Preset.FilterBank.FILTERS_PER_PAIR),
+                    channelB = pair2.take(Preset.FilterBank.FILTERS_PER_PAIR)
+                ),
+                Preset.FilterBank.FilterPair(
+                    channelA = pair3.take(Preset.FilterBank.FILTERS_PER_PAIR),
+                    channelB = pair3.take(Preset.FilterBank.FILTERS_PER_PAIR)
+                ),
             ),
         ),
     )

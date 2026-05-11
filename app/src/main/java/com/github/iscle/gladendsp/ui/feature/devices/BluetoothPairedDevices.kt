@@ -39,7 +39,7 @@ class BluetoothPairedDevices @Inject constructor(
 
     fun hasConnectPermission(): Boolean = if (Build.VERSION.SDK_INT >= 31) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
-            PackageManager.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED
     } else {
         true
     }

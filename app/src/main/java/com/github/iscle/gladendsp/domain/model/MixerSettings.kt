@@ -21,7 +21,9 @@ data class MixerSettings(
     /** Password (4 chars) read from the device; null if no password set. */
     val password: String? = null,
 ) {
-    init { require(inputs.size == INPUT_COUNT) { "Expected $INPUT_COUNT mixer inputs" } }
+    init {
+        require(inputs.size == INPUT_COUNT) { "Expected $INPUT_COUNT mixer inputs" }
+    }
 
     @Serializable
     data class MixerInput(
@@ -29,13 +31,15 @@ data class MixerSettings(
         val threshold: Int = 0,
         val enabled: Boolean = false,
     ) {
-        init { require(matrix.size == MATRIX_BYTES) { "Matrix must be $MATRIX_BYTES bytes" } }
+        init {
+            require(matrix.size == MATRIX_BYTES) { "Matrix must be $MATRIX_BYTES bytes" }
+        }
 
         override fun equals(other: Any?): Boolean =
             other is MixerInput &&
-                matrix.contentEquals(other.matrix) &&
-                threshold == other.threshold &&
-                enabled == other.enabled
+                    matrix.contentEquals(other.matrix) &&
+                    threshold == other.threshold &&
+                    enabled == other.enabled
 
         override fun hashCode(): Int {
             var h = matrix.contentHashCode()

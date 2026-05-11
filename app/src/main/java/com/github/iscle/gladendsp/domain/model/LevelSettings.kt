@@ -27,8 +27,8 @@ data class LevelSettings(
 
     override fun equals(other: Any?): Boolean =
         other is LevelSettings &&
-            rawLevels.contentEquals(other.rawLevels) &&
-            mutes.contentEquals(other.mutes)
+                rawLevels.contentEquals(other.rawLevels) &&
+                mutes.contentEquals(other.mutes)
 
     override fun hashCode(): Int = 31 * rawLevels.contentHashCode() + mutes.contentHashCode()
 

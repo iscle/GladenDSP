@@ -59,7 +59,8 @@ class BluetoothSppTransport @Inject constructor(
     val incoming: Flow<Frame> = _incoming.asSharedFlow()
 
     private val sendMutex = Mutex()
-    @Volatile private var lastSendAt: Long = 0L
+    @Volatile
+    private var lastSendAt: Long = 0L
 
     private val scope = CoroutineScope(SupervisorJob() + io)
     private var readerJob: Job? = null
@@ -87,6 +88,7 @@ class BluetoothSppTransport @Inject constructor(
         try {
             @SuppressLint("MissingPermission")
             val device = adapter.getRemoteDevice(address)
+
             @SuppressLint("MissingPermission")
             val sock = device.createRfcommSocketToServiceRecord(SPP_UUID)
             @SuppressLint("MissingPermission")
@@ -207,10 +209,12 @@ class BluetoothSppTransport @Inject constructor(
                     _incoming.emit(result.frame)
                     remaining = remaining.copyOfRange(expected, remaining.size)
                 }
+
                 is Frame.DecodeResult.Invalid -> {
                     Timber.tag(TAG).d("skip %d bytes: %s", result.bytesToSkip, result.reason)
                     remaining = remaining.copyOfRange(result.bytesToSkip, remaining.size)
                 }
+
                 Frame.DecodeResult.Incomplete -> return remaining
             }
         }
@@ -223,7 +227,7 @@ class BluetoothSppTransport @Inject constructor(
 
     private fun hasConnectPermission(): Boolean = if (android.os.Build.VERSION.SDK_INT >= 31) {
         ContextCompat.checkSelfPermission(context, Manifest.permission.BLUETOOTH_CONNECT) ==
-            PackageManager.PERMISSION_GRANTED
+                PackageManager.PERMISSION_GRANTED
     } else {
         true
     }

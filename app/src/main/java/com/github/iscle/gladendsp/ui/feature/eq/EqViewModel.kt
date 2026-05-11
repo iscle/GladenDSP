@@ -43,7 +43,8 @@ data class EqUiState(
     val isEditable: Boolean get() = connection.isEditable
 
     /** The number of EQ bands actually addressable on the device for this pair. */
-    val bandsForSelection: Int = FilterComponentIndex.eqBandsPerChannel(selectedPair.coerceAtMost(3))
+    val bandsForSelection: Int =
+        FilterComponentIndex.eqBandsPerChannel(selectedPair.coerceAtMost(3))
 
     val bandsList: List<EqBand>
         get() = preset.eqs.pairs.getOrNull(selectedPair)?.let {
@@ -81,8 +82,13 @@ class EqViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EqUiState())
 
-    fun selectPair(pair: Int) { selection.update { pair to it.second } }
-    fun selectChannel(channel: Int) { selection.update { it.first to channel } }
+    fun selectPair(pair: Int) {
+        selection.update { pair to it.second }
+    }
+
+    fun selectChannel(channel: Int) {
+        selection.update { it.first to channel }
+    }
 
     fun updateBand(index: Int, band: EqBand) = viewModelScope.launch {
         val state = uiState.value
@@ -104,8 +110,9 @@ class EqViewModel @Inject constructor(
         // mode the dirty flag stays set and a later sync replays it.
         if (state.connection.isOnDevice) {
             withContext(io) {
-                val componentIndex = if (pair < 4) FilterComponentIndex.forEqBand(pair, channel, index)
-                else FilterComponentIndex.forInputEqBand(index.coerceAtMost(8))
+                val componentIndex =
+                    if (pair < 4) FilterComponentIndex.forEqBand(pair, channel, index)
+                    else FilterComponentIndex.forInputEqBand(index.coerceAtMost(8))
                 val filter = BiQuadFilter(
                     enabled = band.enabled,
                     type = BiQuadFilter.FilterType.EQ,
@@ -115,7 +122,8 @@ class EqViewModel @Inject constructor(
                     slewRate = BiQuadFilter.SlewRate.Undefined,
                     qSelection = BiQuadFilter.QSelection.Undefined,
                 )
-                val result = connectionImpl.exchanger().writeFilter(state.activePreset, componentIndex, filter)
+                val result = connectionImpl.exchanger()
+                    .writeFilter(state.activePreset, componentIndex, filter)
                 result.onFailure { Timber.tag("EqVM").w(it, "writeFilter failed for EQ band") }
                 result.onSuccess { presetRepo.markSynced(address, state.activePreset) }
             }

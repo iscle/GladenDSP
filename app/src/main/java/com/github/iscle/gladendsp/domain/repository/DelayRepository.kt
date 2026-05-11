@@ -8,6 +8,7 @@ interface DelayRepository {
     val delays: StateFlow<TimeDelaySettings>
 
     suspend fun refresh(preset: PresetSlot): Result<TimeDelaySettings>
+
     /** Set the delay for [channel] in DSP units (see [TimeDelaySettings]). */
     fun setChannelUnits(channel: Int, units: Int)
     fun setAll(delays: TimeDelaySettings)

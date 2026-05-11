@@ -2,7 +2,10 @@ package com.github.iscle.gladendsp.ui.feature.filters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.iscle.gladendsp.data.protocol.DataExchanger
 import com.github.iscle.gladendsp.data.protocol.codec.FilterComponentIndex
+import com.github.iscle.gladendsp.data.repository.ConnectionRepositoryImpl
+import com.github.iscle.gladendsp.di.IoDispatcher
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.activeModel
 import com.github.iscle.gladendsp.domain.connection.editorAddress
@@ -16,9 +19,6 @@ import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.PresetRepository
 import com.github.iscle.gladendsp.domain.usecase.CrossoverTemplate
 import com.github.iscle.gladendsp.domain.usecase.SyncDirtyPresetsUseCase
-import com.github.iscle.gladendsp.data.protocol.DataExchanger
-import com.github.iscle.gladendsp.data.repository.ConnectionRepositoryImpl
-import com.github.iscle.gladendsp.di.IoDispatcher
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -95,8 +95,13 @@ class FiltersViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), FiltersUiState())
 
-    fun selectPair(pair: Int) { selection.update { pair to it.second } }
-    fun selectChannel(channel: Int) { selection.update { it.first to channel } }
+    fun selectPair(pair: Int) {
+        selection.update { pair to it.second }
+    }
+
+    fun selectChannel(channel: Int) {
+        selection.update { it.first to channel }
+    }
 
     fun updateFilter(index: Int, filter: BiQuadFilter) = viewModelScope.launch {
         val state = uiState.value
@@ -150,7 +155,9 @@ class FiltersViewModel @Inject constructor(
         template.update { it.copy(isApplying = false, toast = message) }
     }
 
-    fun dismissTemplateToast() { template.update { it.copy(toast = null) } }
+    fun dismissTemplateToast() {
+        template.update { it.copy(toast = null) }
+    }
 
     private fun visiblePairsFor(model: DspModel?): List<Int> {
         if (model == null) return (0 until Preset.FilterBank.PAIR_COUNT).toList()
@@ -159,7 +166,7 @@ class FiltersViewModel @Inject constructor(
             val chA = pair * 2
             val chB = pair * 2 + 1
             (chA !in model.capabilities.channelsToHide || chB !in model.capabilities.channelsToHide) &&
-                (chA < model.outputChannels || chB < model.outputChannels)
+                    (chA < model.outputChannels || chB < model.outputChannels)
         }
     }
 

@@ -13,28 +13,42 @@ import kotlinx.coroutines.SupervisorJob
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
-@Qualifier @Retention(AnnotationRetention.BINARY) annotation class IoDispatcher
-@Qualifier @Retention(AnnotationRetention.BINARY) annotation class DefaultDispatcher
-@Qualifier @Retention(AnnotationRetention.BINARY) annotation class MainDispatcher
-@Qualifier @Retention(AnnotationRetention.BINARY) annotation class ApplicationScope
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class IoDispatcher
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class DefaultDispatcher
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class MainDispatcher
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class ApplicationScope
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
 
-    @Provides @IoDispatcher
+    @Provides
+    @IoDispatcher
     fun ioDispatcher(): CoroutineDispatcher = Dispatchers.IO
 
-    @Provides @DefaultDispatcher
+    @Provides
+    @DefaultDispatcher
     fun defaultDispatcher(): CoroutineDispatcher = Dispatchers.Default
 
-    @Provides @MainDispatcher
+    @Provides
+    @MainDispatcher
     fun mainDispatcher(): CoroutineDispatcher = Dispatchers.Main
 
-    @Provides @Singleton @ApplicationScope
+    @Provides
+    @Singleton
+    @ApplicationScope
     fun applicationScope(@DefaultDispatcher dispatcher: CoroutineDispatcher): CoroutineScope =
         CoroutineScope(SupervisorJob() + dispatcher)
 
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun appContext(@ApplicationContext context: Context): Context = context
 }

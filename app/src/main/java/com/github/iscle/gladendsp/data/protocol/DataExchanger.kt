@@ -62,7 +62,9 @@ class DataExchanger(
         incoming.collect { replies.send(it) }
     }
 
-    fun cancel() { collectorJob.cancel() }
+    fun cancel() {
+        collectorJob.cancel()
+    }
 
     suspend fun identify(model: DspModel): Result<DeviceInfo> = withRetry {
         val request = IdentificationCodec.encodeRequest(model)
@@ -72,12 +74,16 @@ class DataExchanger(
             is IdentificationCodec.DecodedReply.Ok -> Result.success(decoded.deviceInfo)
             is IdentificationCodec.DecodedReply.MismatchedIdent ->
                 Result.failure(IllegalStateException("device replied '${decoded.received}' for ${model.key}"))
+
             is IdentificationCodec.DecodedReply.Malformed ->
                 Result.failure(IllegalStateException(decoded.reason))
         }
     }
 
-    suspend fun changePreset(target: PresetSlot, muteDuringTransition: Boolean = false): Result<PresetSlot> =
+    suspend fun changePreset(
+        target: PresetSlot,
+        muteDuringTransition: Boolean = false
+    ): Result<PresetSlot> =
         withRetry {
             val request = PresetChangeCodec.encodeWrite(target, muteDuringTransition)
             val reply = exchange(request) { it.cmd == Opcodes.PRESET_CHANGE_RX }
@@ -94,12 +100,14 @@ class DataExchanger(
             ?: Result.failure(IllegalStateException("malformed delay reply"))
     }
 
-    suspend fun writeTimeDelay(preset: PresetSlot, delays: TimeDelaySettings): Result<Unit> = withRetry {
-        val request = TimeDelayCodec.encodeWrite(preset, delays, SampleRate.fromHz(sampleRateHz()))
-        val reply = exchange(request) { it.cmd == Opcodes.TIME_DELAY_RX }
-            ?: return@withRetry Result.failure(IllegalStateException("write delay timed out"))
-        checkAck(reply)
-    }
+    suspend fun writeTimeDelay(preset: PresetSlot, delays: TimeDelaySettings): Result<Unit> =
+        withRetry {
+            val request =
+                TimeDelayCodec.encodeWrite(preset, delays, SampleRate.fromHz(sampleRateHz()))
+            val reply = exchange(request) { it.cmd == Opcodes.TIME_DELAY_RX }
+                ?: return@withRetry Result.failure(IllegalStateException("write delay timed out"))
+            checkAck(reply)
+        }
 
     suspend fun readLevels(preset: PresetSlot): Result<LevelSettings> = withRetry {
         val request = LevelCodec.encodeRead(preset)
@@ -144,44 +152,55 @@ class DataExchanger(
             filter = filter,
             sampleRateHz = sampleRateHz().toDouble(),
         )
-        val reply = exchange(request) { it.cmd == Opcodes.FILTER_RX && it.port == componentIndex.toByte() }
-            ?: return@withRetry Result.failure(IllegalStateException("write filter timed out"))
+        val reply =
+            exchange(request) { it.cmd == Opcodes.FILTER_RX && it.port == componentIndex.toByte() }
+                ?: return@withRetry Result.failure(IllegalStateException("write filter timed out"))
         checkAck(reply)
     }
 
-    suspend fun readFilter(preset: PresetSlot, componentIndex: Int): Result<BiQuadFilter> = withRetry {
-        val request = FilterCodec.encodeRead(preset, componentIndex)
-        val reply = exchange(request) { it.cmd == Opcodes.FILTER_RX && it.port == componentIndex.toByte() }
-            ?: return@withRetry Result.failure(IllegalStateException("read filter timed out"))
-        FilterCodec.decodeReply(reply)
-            ?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("malformed filter reply"))
-    }
+    suspend fun readFilter(preset: PresetSlot, componentIndex: Int): Result<BiQuadFilter> =
+        withRetry {
+            val request = FilterCodec.encodeRead(preset, componentIndex)
+            val reply =
+                exchange(request) { it.cmd == Opcodes.FILTER_RX && it.port == componentIndex.toByte() }
+                    ?: return@withRetry Result.failure(IllegalStateException("read filter timed out"))
+            FilterCodec.decodeReply(reply)
+                ?.let { Result.success(it) }
+                ?: Result.failure(IllegalStateException("malformed filter reply"))
+        }
 
-    suspend fun readMixerMatrix(preset: PresetSlot, mixerInput: Int): Result<ByteArray> = withRetry {
-        val request = MixerCodec.encodeReadMatrix(preset, mixerInput)
-        val reply = exchange(request) { it.cmd == Opcodes.MIXER_RX && it.port == mixerInput.toByte() }
-            ?: return@withRetry Result.failure(IllegalStateException("read mixer timed out"))
-        MixerCodec.decodeMatrix(reply)
-            ?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("malformed mixer reply"))
-    }
+    suspend fun readMixerMatrix(preset: PresetSlot, mixerInput: Int): Result<ByteArray> =
+        withRetry {
+            val request = MixerCodec.encodeReadMatrix(preset, mixerInput)
+            val reply =
+                exchange(request) { it.cmd == Opcodes.MIXER_RX && it.port == mixerInput.toByte() }
+                    ?: return@withRetry Result.failure(IllegalStateException("read mixer timed out"))
+            MixerCodec.decodeMatrix(reply)
+                ?.let { Result.success(it) }
+                ?: Result.failure(IllegalStateException("malformed mixer reply"))
+        }
 
-    suspend fun writeMixerMatrix(preset: PresetSlot, mixerInput: Int, matrix: ByteArray): Result<Unit> = withRetry {
+    suspend fun writeMixerMatrix(
+        preset: PresetSlot,
+        mixerInput: Int,
+        matrix: ByteArray
+    ): Result<Unit> = withRetry {
         val request = MixerCodec.encodeWriteMatrix(preset, mixerInput, matrix)
-        val reply = exchange(request) { it.cmd == Opcodes.MIXER_RX && it.port == mixerInput.toByte() }
-            ?: return@withRetry Result.failure(IllegalStateException("write mixer timed out"))
+        val reply =
+            exchange(request) { it.cmd == Opcodes.MIXER_RX && it.port == mixerInput.toByte() }
+                ?: return@withRetry Result.failure(IllegalStateException("write mixer timed out"))
         checkAck(reply)
     }
 
-    suspend fun readMixerThreshold(preset: PresetSlot): Result<MixerThresholdCodec.Decoded> = withRetry {
-        val request = MixerThresholdCodec.encodeRead(preset)
-        val reply = exchange(request) { it.cmd == Opcodes.MIXER_THRESHOLD_RX }
-            ?: return@withRetry Result.failure(IllegalStateException("read mixer threshold timed out"))
-        MixerThresholdCodec.decodeRead(reply)
-            ?.let { Result.success(it) }
-            ?: Result.failure(IllegalStateException("malformed threshold reply"))
-    }
+    suspend fun readMixerThreshold(preset: PresetSlot): Result<MixerThresholdCodec.Decoded> =
+        withRetry {
+            val request = MixerThresholdCodec.encodeRead(preset)
+            val reply = exchange(request) { it.cmd == Opcodes.MIXER_THRESHOLD_RX }
+                ?: return@withRetry Result.failure(IllegalStateException("read mixer threshold timed out"))
+            MixerThresholdCodec.decodeRead(reply)
+                ?.let { Result.success(it) }
+                ?: Result.failure(IllegalStateException("malformed threshold reply"))
+        }
 
     suspend fun writeMixerThreshold(
         preset: PresetSlot,
@@ -195,12 +214,13 @@ class DataExchanger(
         checkAck(reply)
     }
 
-    suspend fun writeVolumeAdaption(preset: PresetSlot, enabled: Boolean): Result<Unit> = withRetry {
-        val request = VolumeAdaptionCodec.encodeWrite(preset, enabled)
-        val reply = exchange(request) { it.cmd == Opcodes.VOLUME_ADAPTION_RX }
-            ?: return@withRetry Result.failure(IllegalStateException("write vol-adaption timed out"))
-        VolumeAdaptionCodec.decodeAck(reply)
-    }
+    suspend fun writeVolumeAdaption(preset: PresetSlot, enabled: Boolean): Result<Unit> =
+        withRetry {
+            val request = VolumeAdaptionCodec.encodeWrite(preset, enabled)
+            val reply = exchange(request) { it.cmd == Opcodes.VOLUME_ADAPTION_RX }
+                ?: return@withRetry Result.failure(IllegalStateException("write vol-adaption timed out"))
+            VolumeAdaptionCodec.decodeAck(reply)
+        }
 
     suspend fun writeFactoryDefaults(preset: PresetSlot): Result<Unit> = withRetry {
         val request = FactoryDefaultsCodec.encodeWrite(preset)
@@ -242,7 +262,8 @@ class DataExchanger(
     }
 
     private fun drainStale() {
-        while (replies.tryReceive().isSuccess) { /* drop */ }
+        while (replies.tryReceive().isSuccess) { /* drop */
+        }
     }
 
     private suspend fun gateBetweenCalls() {
@@ -266,7 +287,8 @@ class DataExchanger(
         return last
     }
 
-    @Volatile private var lastCallEndedAt: Long = 0L
+    @Volatile
+    private var lastCallEndedAt: Long = 0L
 
     private companion object {
         const val TAG = "DataExchanger"

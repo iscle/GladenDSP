@@ -1,10 +1,11 @@
 package com.github.iscle.gladendsp.data.protocol.biquad
 
+import com.github.iscle.gladendsp.data.protocol.biquad.BiQuadCalculator.Companion.resolveCalculatorType
+import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.PI
 
 /**
  * Port of `Gladen.Core.Helper.BiQuadCalculator`.
@@ -84,6 +85,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
             when (type) {
                 FilterType.Peak, FilterType.Bandpass, FilterType.Lowpass,
                 FilterType.Highpass, FilterType.Notch -> q = 0.5
+
                 else -> {}
             }
         }
@@ -109,6 +111,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * cosOmega
                 raw[5] = alpha / a - 1.0
             }
+
             FilterType.AllpassSingle -> {
                 raw[0] = em
                 raw[1] = -1.0
@@ -117,6 +120,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = em
                 raw[5] = 0.0
             }
+
             FilterType.AllpassDouble -> {
                 raw[0] = 1.0 - sinOmega
                 raw[1] = -2.0 * cosOmega
@@ -125,6 +129,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * cosOmega
                 raw[5] = sinOmega - 1.0
             }
+
             FilterType.Bandpass -> {
                 raw[0] = alpha
                 raw[1] = 0.0
@@ -133,6 +138,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * cosOmega
                 raw[5] = alpha - 1.0
             }
+
             FilterType.Lowpass -> {
                 raw[0] = (1.0 - cosOmega) * 0.5
                 raw[1] = 1.0 - cosOmega
@@ -141,6 +147,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * cosOmega
                 raw[5] = alpha - 1.0
             }
+
             FilterType.Lowpass6dB -> {
                 raw[0] = q * alpha
                 raw[1] = q * alpha
@@ -149,6 +156,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 1.0 - alpha
                 raw[5] = 0.0
             }
+
             FilterType.Highpass -> {
                 raw[0] = (1.0 + cosOmega) * 0.5
                 raw[1] = -(cosOmega + 1.0)
@@ -157,6 +165,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * cosOmega
                 raw[5] = alpha - 1.0
             }
+
             FilterType.Highpass6dB -> {
                 raw[0] = 1.0
                 raw[1] = -1.0
@@ -165,6 +174,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 1.0 - alpha
                 raw[5] = 0.0
             }
+
             FilterType.Lowshelf -> {
                 raw[0] = a * (a + 1.0 - (a - 1.0) * cosOmega + beta * sinOmega)
                 raw[1] = 2.0 * a * (a - 1.0 - (a + 1.0) * cosOmega)
@@ -173,6 +183,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = 2.0 * (a - 1.0 + (a + 1.0) * cosOmega)
                 raw[5] = -(a + 1.0 + (a - 1.0) * cosOmega - beta * sinOmega)
             }
+
             FilterType.Highshelf -> {
                 raw[0] = a * (a + 1.0 + (a - 1.0) * cosOmega + beta * sinOmega)
                 raw[1] = -2.0 * a * (a - 1.0 + (a + 1.0) * cosOmega)
@@ -181,6 +192,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
                 raw[4] = -2.0 * (a - 1.0 - (a + 1.0) * cosOmega)
                 raw[5] = -(a + 1.0 - (a - 1.0) * cosOmega - beta * sinOmega)
             }
+
             FilterType.Notch -> {
                 raw[0] = 1.0
                 raw[1] = -2.0 * cosOmega
@@ -198,7 +210,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
     /** Clamp [value] to the representable range of the 5.23 fixed-point format. */
     fun quantize(value: Double): Double {
         val maxPositive = Math.pow(2.0, (INTEGER_BITS - 1).toDouble()) -
-            Math.pow(2.0, -FRACTION_BITS.toDouble())
+                Math.pow(2.0, -FRACTION_BITS.toDouble())
         val maxNegative = -Math.pow(2.0, (INTEGER_BITS - 1).toDouble())
         return if (value <= 0.0) maxOf(value, maxNegative) else minOf(value, maxPositive)
     }
@@ -301,9 +313,11 @@ class BiQuadCalculator(val sampleRateHz: Double) {
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.HighPass ->
                 if (slewRate == com.github.iscle.gladendsp.domain.model.BiQuadFilter.SlewRate.SR6dB)
                     FilterType.Highpass6dB else FilterType.Highpass
+
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.LowPass ->
                 if (slewRate == com.github.iscle.gladendsp.domain.model.BiQuadFilter.SlewRate.SR6dB)
                     FilterType.Lowpass6dB else FilterType.Lowpass
+
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.BandPass -> FilterType.Bandpass
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.Notch -> FilterType.Notch
             com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType.HighShelf -> FilterType.Highshelf

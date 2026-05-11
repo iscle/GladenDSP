@@ -52,7 +52,9 @@ fun ChannelInspectorScreen(
         subtitle = if (state.isEditable) "Tune one channel at a time" else "Connect a device to start",
         onBack = onBack,
     ) { innerPadding ->
-        Box(Modifier.fillMaxSize().padding(innerPadding)) {
+        Box(Modifier
+            .fillMaxSize()
+            .padding(innerPadding)) {
             if (!state.isEditable) {
                 NotReadyMessage()
             } else {
@@ -232,10 +234,15 @@ private fun SectionCard(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            Modifier.fillMaxWidth().padding(16.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Text(
                     title,
                     style = MaterialTheme.typography.titleMedium,

@@ -43,7 +43,12 @@ class UpdateFirmwareUseCase @Inject constructor(
                 val bytes = line.toByteArray(Charsets.US_ASCII)
                 val result = transport.sendRaw(bytes)
                 if (result.isFailure) {
-                    emit(Event.Failed("Send failed: ${result.exceptionOrNull()?.message}", result.exceptionOrNull()))
+                    emit(
+                        Event.Failed(
+                            "Send failed: ${result.exceptionOrNull()?.message}",
+                            result.exceptionOrNull()
+                        )
+                    )
                     return@flow
                 }
                 // Track progress by line length + a newline approximation.

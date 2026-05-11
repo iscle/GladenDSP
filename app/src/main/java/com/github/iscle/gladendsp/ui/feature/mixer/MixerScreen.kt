@@ -40,7 +40,10 @@ fun MixerScreen(
         onBack = onBack,
     ) { innerPadding ->
         Column(
-            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when {
@@ -67,10 +70,16 @@ private fun NotReadyMessage(text: String) {
 private fun MixerContent(state: MixerUiState, viewModel: MixerViewModel) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().padding(12.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("Volume adaption", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(
+                "Volume adaption",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f)
+            )
             Switch(
                 checked = state.mixer.volumeAdaption,
                 onCheckedChange = viewModel::setVolumeAdaption,
@@ -91,7 +100,12 @@ private fun MixerContent(state: MixerUiState, viewModel: MixerViewModel) {
     val input = state.mixer.inputs[state.selectedInput]
 
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Input ${state.selectedInput + 1} active", modifier = Modifier.weight(1f))
                 Switch(
@@ -109,7 +123,11 @@ private fun MixerContent(state: MixerUiState, viewModel: MixerViewModel) {
         }
     }
 
-    Text("Routing matrix (4×4)", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Text(
+        "Routing matrix (4×4)",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold
+    )
     LazyVerticalGrid(
         columns = GridCells.Fixed(4),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -129,7 +147,9 @@ private fun MixerContent(state: MixerUiState, viewModel: MixerViewModel) {
 private fun MatrixCell(value: Int, onChange: (Int) -> Unit) {
     Card {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {

@@ -39,7 +39,10 @@ fun ChartScreen(
         onBack = onBack,
     ) { innerPadding ->
         Column(
-            Modifier.fillMaxSize().padding(innerPadding).padding(16.dp),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+                .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!state.isEditable) {
@@ -61,8 +64,12 @@ fun ChartScreen(
                     }
                 }
 
-                Card(modifier = Modifier.fillMaxWidth().weight(1f)) {
-                    Box(Modifier.fillMaxSize().padding(8.dp)) {
+                Card(modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)) {
+                    Box(Modifier
+                        .fillMaxSize()
+                        .padding(8.dp)) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val yMin = -30f
                             val yMax = 18f

@@ -64,8 +64,14 @@ fun LevelsScreen(
         subtitle = state.subtitleText(),
         onBack = onBack,
     ) { innerPadding ->
-        Column(Modifier.fillMaxSize().padding(innerPadding)) {
-            PresetRow(state.activePreset, onSelect = viewModel::setPreset, enabled = state.isEditable)
+        Column(Modifier
+            .fillMaxSize()
+            .padding(innerPadding)) {
+            PresetRow(
+                state.activePreset,
+                onSelect = viewModel::setPreset,
+                enabled = state.isEditable
+            )
             HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
 
             if (state.isEditable) {
@@ -103,14 +109,17 @@ private val LevelsUiState.connectedSubtitle: String
     }
 private val LevelsUiState.offlineSubtitle: String
     get() {
-        val o = connection as com.github.iscle.gladendsp.domain.connection.ConnectionState.OfflineEditing
+        val o =
+            connection as com.github.iscle.gladendsp.domain.connection.ConnectionState.OfflineEditing
         return "Offline · ${o.model.displayName}"
     }
 
 @Composable
 private fun PresetRow(active: PresetSlot, onSelect: (PresetSlot) -> Unit, enabled: Boolean) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -176,7 +185,9 @@ private fun ChannelRow(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(

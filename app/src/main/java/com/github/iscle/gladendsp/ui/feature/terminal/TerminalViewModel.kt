@@ -81,8 +81,13 @@ class TerminalViewModel @Inject constructor(
         transport.send(frame).onFailure { errorMessage.value = "Send failed: ${it.message}" }
     }
 
-    fun clear() { log.value = emptyList() }
-    fun dismissError() { errorMessage.value = null }
+    fun clear() {
+        log.value = emptyList()
+    }
+
+    fun dismissError() {
+        errorMessage.value = null
+    }
 
     private fun describe(state: ConnectionState): String = when (state) {
         is ConnectionState.Connected -> "Connected: ${state.address}"

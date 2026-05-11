@@ -95,10 +95,22 @@ class DelayViewModel @Inject constructor(
         delayRepo.setAll(computed)
         val result = delayRepo.flush()
         result
-            .onSuccess { calculator.update { it.copy(isApplying = false, toast = "Applied to active preset") } }
+            .onSuccess {
+                calculator.update {
+                    it.copy(
+                        isApplying = false,
+                        toast = "Applied to active preset"
+                    )
+                }
+            }
             .onFailure { e ->
                 Timber.tag("DelayVM").w(e, "apply computed delays failed")
-                calculator.update { it.copy(isApplying = false, toast = "Couldn't apply: ${e.message}") }
+                calculator.update {
+                    it.copy(
+                        isApplying = false,
+                        toast = "Couldn't apply: ${e.message}"
+                    )
+                }
             }
     }
 
