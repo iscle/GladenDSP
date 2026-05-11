@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothManager
 import android.content.Context
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothPermissions
 import dagger.hilt.android.qualifiers.ApplicationContext
+import timber.log.Timber
 import javax.inject.Inject
 
 /**
@@ -21,17 +22,37 @@ class BluetoothPairedDevices @Inject constructor(
 
     @SuppressLint("MissingPermission")
     fun list(): List<PairedDevice> {
-        if (!permissions.hasConnect()) return emptyList()
+        if (!permissions.hasConnect()) {
+            Timber.tag(TAG).d("list() skipped — missing BLUETOOTH_CONNECT")
+            return emptyList()
+        }
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
-            ?: return emptyList()
-        val adapter = manager.adapter ?: return emptyList()
-        if (!adapter.isEnabled) return emptyList()
+            ?: run {
+                Timber.tag(TAG).w("list() skipped — no BluetoothManager available")
+                return emptyList()
+            }
+        val adapter = manager.adapter ?: run {
+            Timber.tag(TAG).w("list() skipped — no Bluetooth adapter")
+            return emptyList()
+        }
+        if (!adapter.isEnabled) {
+            Timber.tag(TAG).d("list() skipped — adapter is off")
+            return emptyList()
+        }
         return try {
-            adapter.bondedDevices.map { device ->
+            val paired = adapter.bondedDevices.map { device ->
                 PairedDevice(address = device.address, name = device.name)
             }
+            Timber.tag(TAG).i("Paired/bonded devices: %d", paired.size)
+            paired.forEach { Timber.tag(TAG).d("  • %s (%s)", it.address, it.name ?: "no name") }
+            paired
         } catch (e: SecurityException) {
+            Timber.tag(TAG).w(e, "bondedDevices threw — permission revoked?")
             emptyList()
         }
+    }
+
+    private companion object {
+        const val TAG = "BtPaired"
     }
 }

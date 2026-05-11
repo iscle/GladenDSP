@@ -18,6 +18,13 @@
         android:name="android.hardware.bluetooth"
         android:required="true" />
 
+    <!-- USB-OTG transport. Required for cabled config of the DSP's USB
+         port (which is what the PC app talks to). Not strictly mandatory:
+         users can still use the Bluetooth audio bridge for streaming. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        android:required="false" />
+
     <application
         android:name=".GladenDspApp"
         android:allowBackup="true"

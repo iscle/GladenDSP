@@ -285,6 +285,16 @@ private fun DevicesList(
                 )
             }
         }
+
+        if (state.usbDevices.isNotEmpty()) {
+            item { SectionLabel("USB serial devices") }
+            items(state.usbDevices, key = { "usb:${it.address}" }) { usb ->
+                UsbDeviceRow(
+                    device = usb,
+                    onConnect = { onConnect(usb.address, usb.displayName) },
+                )
+            }
+        }
     }
 }
 
@@ -467,6 +477,39 @@ private fun PairedRow(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            OutlinedButton(onClick = onConnect) { Text("Connect") }
+        }
+    }
+}
+
+@Composable
+private fun UsbDeviceRow(
+    device: com.github.iscle.gladendsp.data.transport.UsbSerialDevices.Available,
+    onConnect: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(device.displayName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "USB · vid 0x%04x · pid 0x%04x".format(device.vendorId, device.productId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!device.hasPermission) {
+                    Text(
+                        "Permission will be requested on connect",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             OutlinedButton(onClick = onConnect) { Text("Connect") }
         }

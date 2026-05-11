@@ -61,8 +61,10 @@ sealed class DspModel(
         identTx = "D2-4",
         outputChannels = 6,
         inputChannels = 4,
-        // The PC app hides outputs 4/5 (zero-indexed) on this variant.
-        capabilities = Capabilities(supportsMixer = false, channelsToHide = setOf(4, 5)),
+        // The PC app hides outputs 4/5 (zero-indexed) on this variant and
+        // disables a couple of the mixer matrix cells, but the mixer feature
+        // itself is still accessible.
+        capabilities = Capabilities(supportsMixer = true, channelsToHide = setOf(4, 5)),
     )
 
     @Serializable
@@ -73,7 +75,7 @@ sealed class DspModel(
         identRx = "D2-6",
         outputChannels = 6,
         inputChannels = 4,
-        capabilities = Capabilities(supportsMixer = false, channelsToHide = emptySet()),
+        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
     )
 
     @Serializable
@@ -83,7 +85,7 @@ sealed class DspModel(
         identTx = "1304",
         outputChannels = 4,
         inputChannels = 4,
-        capabilities = Capabilities(supportsMixer = false, channelsToHide = emptySet()),
+        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
     )
 
     @Serializable

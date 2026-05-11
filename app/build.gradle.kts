@@ -98,6 +98,9 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.timber)
 
+    // USB host serial (CDC / FTDI / CP210x / PL2303)
+    implementation(libs.usb.serial)
+
     // Unit test
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

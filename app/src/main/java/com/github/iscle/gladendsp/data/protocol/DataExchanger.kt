@@ -244,26 +244,60 @@ class DataExchanger(
         match: (Frame) -> Boolean,
     ): Frame? = mutex.withLock {
         gateBetweenCalls()
-        drainStale()
+        val dropped = drainStale()
+        if (dropped > 0) {
+            Timber.tag(TAG).d("Dropped %d stale frame(s) before exchange", dropped)
+        }
+        val started = System.currentTimeMillis()
+        Timber.tag(TAG).d(
+            "exchange begin op=0x%02X port=0x%02X timeout=%dms",
+            request.cmd.toInt() and 0xFF,
+            request.port.toInt() and 0xFF,
+            timeoutMs,
+        )
         val sendResult = sendFrame(request)
         if (sendResult.isFailure) {
-            Timber.tag(TAG).w(sendResult.exceptionOrNull(), "send failed")
+            Timber.tag(TAG).w(sendResult.exceptionOrNull(), "send failed for op=0x%02X", request.cmd.toInt() and 0xFF)
             return null
         }
         val reply = withTimeoutOrNull(timeoutMs) {
             while (true) {
                 val frame = replies.receive()
                 if (match(frame)) return@withTimeoutOrNull frame
+                Timber.tag(TAG).d(
+                    "  skip non-matching frame cmd=0x%02X port=0x%02X",
+                    frame.cmd.toInt() and 0xFF,
+                    frame.port.toInt() and 0xFF,
+                )
             }
             @Suppress("UNREACHABLE_CODE") null
+        }
+        val elapsed = System.currentTimeMillis() - started
+        if (reply != null) {
+            Timber.tag(TAG).d(
+                "exchange ok op=0x%02X → cmd=0x%02X (%dms)",
+                request.cmd.toInt() and 0xFF,
+                reply.cmd.toInt() and 0xFF,
+                elapsed,
+            )
+        } else {
+            Timber.tag(TAG).w(
+                "exchange TIMEOUT op=0x%02X port=0x%02X after %dms",
+                request.cmd.toInt() and 0xFF,
+                request.port.toInt() and 0xFF,
+                elapsed,
+            )
         }
         lastCallEndedAt = System.currentTimeMillis()
         reply
     }
 
-    private fun drainStale() {
-        while (replies.tryReceive().isSuccess) { /* drop */
+    private fun drainStale(): Int {
+        var dropped = 0
+        while (replies.tryReceive().isSuccess) {
+            dropped++
         }
+        return dropped
     }
 
     private suspend fun gateBetweenCalls() {
@@ -281,9 +315,15 @@ class DataExchanger(
         repeat(attempts) { i ->
             last = block()
             if (last.isSuccess) return last
-            Timber.tag(TAG).d("retry %d/%d", i + 1, attempts)
+            val reason = last.exceptionOrNull()?.message ?: "unknown"
+            Timber.tag(TAG).w("retry %d/%d after failure: %s", i + 1, attempts, reason)
             delay(RETRY_DELAY_MS)
         }
+        Timber.tag(TAG).e(
+            last.exceptionOrNull(),
+            "exchange exhausted all %d attempts",
+            attempts,
+        )
         return last
     }
 

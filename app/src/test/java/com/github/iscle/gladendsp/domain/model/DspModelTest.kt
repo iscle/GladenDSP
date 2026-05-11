@@ -52,15 +52,16 @@ class DspModelTest {
     }
 
     @Test fun `mixer support matches PC app feature map`() {
-        // PC source: mixer is present on 4to6, 6to8, 6to8V8, D608, 6to8Pro;
-        // absent on D24, D26, D21304.
-        assertEquals(true, DspModel.Mode4to6.capabilities.supportsMixer)
-        assertEquals(true, DspModel.Mode6to8.capabilities.supportsMixer)
-        assertEquals(true, DspModel.Mode6to8V8.capabilities.supportsMixer)
-        assertEquals(true, DspModel.ModeD608.capabilities.supportsMixer)
-        assertEquals(true, DspModel.Mode6to8Pro.capabilities.supportsMixer)
-        assertEquals(false, DspModel.ModeD24.capabilities.supportsMixer)
-        assertEquals(false, DspModel.ModeD26.capabilities.supportsMixer)
-        assertEquals(false, DspModel.ModeD21304.capabilities.supportsMixer)
+        // Cross-checked against the PC source: `SettingsOverviewControl.cs`
+        // adds `btnInputAdjusting` (the Mixer button) unconditionally, and
+        // `SingleMixer.cs` only disables individual matrix cells per mode —
+        // every DspModel opens the mixer feature.
+        DspModel.ALL.forEach { model ->
+            assertEquals(
+                "${model.key} should support mixer",
+                true,
+                model.capabilities.supportsMixer,
+            )
+        }
     }
 }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothPermissions
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
 import com.github.iscle.gladendsp.data.prefs.SettingsDataStore
+import com.github.iscle.gladendsp.data.transport.UsbSerialDevices
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
@@ -24,6 +25,7 @@ data class DevicesUiState(
     val saved: List<SavedDevice> = emptyList(),
     val paired: List<BluetoothPairedDevices.PairedDevice> = emptyList(),
     val discovered: List<BluetoothScanner.Discovered> = emptyList(),
+    val usbDevices: List<UsbSerialDevices.Available> = emptyList(),
     val hasBtPermission: Boolean = false,
     val isScanning: Boolean = false,
     val connection: ConnectionState = ConnectionState.Disconnected,
@@ -38,6 +40,7 @@ class DevicesViewModel @Inject constructor(
     private val bluetoothPaired: BluetoothPairedDevices,
     private val bluetoothPermissions: BluetoothPermissions,
     private val bluetoothScanner: BluetoothScanner,
+    private val usbDevices: UsbSerialDevices,
     private val settings: SettingsDataStore,
 ) : ViewModel() {
 
@@ -51,16 +54,30 @@ class DevicesViewModel @Inject constructor(
         connectionRepo.state,
         bluetoothScanner.devices,
         bluetoothScanner.isScanning,
+        usbDevices.devices,
         combine(transient, permissionTick) { t, _ -> t },
-    ) { saved, conn, discovered, scanning, t ->
+    ) { values ->
+        @Suppress("UNCHECKED_CAST")
+        val saved = values[0] as List<SavedDevice>
+        @Suppress("UNCHECKED_CAST")
+        val conn = values[1] as ConnectionState
+        @Suppress("UNCHECKED_CAST")
+        val discovered = values[2] as List<BluetoothScanner.Discovered>
+        val scanning = values[3] as Boolean
+        @Suppress("UNCHECKED_CAST")
+        val usb = values[4] as List<com.github.iscle.gladendsp.data.transport.UsbSerialDevices.Available>
+        val t = values[5] as DevicesUiState
+
         val hasPermission = bluetoothPermissions.hasConnect()
         t.copy(
             saved = saved,
             connection = conn,
+            // Paired-Bluetooth requires BLUETOOTH_CONNECT to read; USB does not.
             paired = if (hasPermission) bluetoothPaired.list() else emptyList(),
             discovered = discovered,
             isScanning = scanning,
             hasBtPermission = hasPermission,
+            usbDevices = usb,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DevicesUiState())
 

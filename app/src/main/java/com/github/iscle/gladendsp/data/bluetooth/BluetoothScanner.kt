@@ -46,27 +46,37 @@ class BluetoothScanner @Inject constructor(
     @SuppressLint("MissingPermission")
     fun start(): Result<Unit> {
         if (!permissions.hasScan()) {
+            Timber.tag(TAG).w("start() denied: missing BLUETOOTH_SCAN permission")
             return Result.failure(SecurityException("Missing BLUETOOTH_SCAN permission"))
         }
-        val adapter = adapter()
-            ?: return Result.failure(IllegalStateException("Bluetooth not available"))
+        val adapter = adapter() ?: run {
+            Timber.tag(TAG).w("start() denied: no Bluetooth adapter on this device")
+            return Result.failure(IllegalStateException("Bluetooth not available"))
+        }
         if (!adapter.isEnabled) {
+            Timber.tag(TAG).w("start() denied: Bluetooth adapter is off")
             return Result.failure(IllegalStateException("Bluetooth is off"))
         }
 
         _devices.value = emptyList()
         ensureReceiver()
-        if (adapter.isDiscovering) adapter.cancelDiscovery()
+        if (adapter.isDiscovering) {
+            Timber.tag(TAG).d("Cancelling in-flight discovery before restarting")
+            adapter.cancelDiscovery()
+        }
         return if (adapter.startDiscovery()) {
             _isScanning.value = true
+            Timber.tag(TAG).i("Started Bluetooth discovery")
             Result.success(Unit)
         } else {
+            Timber.tag(TAG).w("startDiscovery() returned false — adapter rejected the request")
             Result.failure(IllegalStateException("Could not start discovery"))
         }
     }
 
     @SuppressLint("MissingPermission")
     fun stop() {
+        Timber.tag(TAG).i("Stopping scan (was scanning=%s, found=%d)", _isScanning.value, _devices.value.size)
         adapter()?.takeIf { permissions.hasScan() }?.runCatching { cancelDiscovery() }
         _isScanning.value = false
         _devices.value = emptyList()
@@ -81,20 +91,45 @@ class BluetoothScanner @Inject constructor(
                 when (intent.action) {
                     BluetoothDevice.ACTION_FOUND -> {
                         val device = intent.bluetoothDeviceExtra() ?: return
-                        if (!permissions.hasConnect()) return
+                        if (!permissions.hasConnect()) {
+                            Timber.tag(TAG).d("Ignoring discovered device — missing BLUETOOTH_CONNECT")
+                            return
+                        }
                         val entry = Discovered(
                             address = device.address,
                             name = runCatching { device.name }.getOrNull(),
                             bonded = device.bondState == BluetoothDevice.BOND_BONDED,
                         )
                         _devices.update { current ->
-                            if (current.any { it.address == entry.address }) current
-                            else current + entry
+                            if (current.any { it.address == entry.address }) {
+                                Timber.tag(TAG).d(
+                                    "Re-emit ignored for %s (%s)",
+                                    entry.address,
+                                    entry.name ?: "?",
+                                )
+                                current
+                            } else {
+                                Timber.tag(TAG).i(
+                                    "Discovered %s (%s)%s",
+                                    entry.address,
+                                    entry.name ?: "no name",
+                                    if (entry.bonded) " · already paired" else "",
+                                )
+                                current + entry
+                            }
                         }
                     }
 
-                    BluetoothAdapter.ACTION_DISCOVERY_STARTED -> _isScanning.value = true
+                    BluetoothAdapter.ACTION_DISCOVERY_STARTED -> {
+                        Timber.tag(TAG).d("Discovery started (broadcast)")
+                        _isScanning.value = true
+                    }
+
                     BluetoothAdapter.ACTION_DISCOVERY_FINISHED -> {
+                        Timber.tag(TAG).i(
+                            "Discovery finished — %d device(s) found",
+                            _devices.value.size,
+                        )
                         _isScanning.value = false
                         unregisterReceiver()
                     }

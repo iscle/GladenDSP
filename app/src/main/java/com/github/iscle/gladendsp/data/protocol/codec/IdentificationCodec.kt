@@ -24,7 +24,13 @@ object IdentificationCodec {
 
     fun encodeRequest(model: DspModel): Frame {
         val ident = model.identTx.toByteArray(Charsets.US_ASCII)
-        require(ident.size == IDENT_LEN) { "${model.identTx} must be exactly $IDENT_LEN ASCII chars" }
+        // Most models use a 4-byte tag, but D26 deliberately ships a 3-byte
+        // request "D2T" and waits for a 4-byte "D2-6" reply (see
+        // `GetIdentificationBytes` in the PC `SerialCom.cs`, lines 1523-1530).
+        // We accept either length so the handshake loop can probe both layouts.
+        require(ident.size in IDENT_TX_MIN..IDENT_TX_MAX) {
+            "${model.identTx} must be $IDENT_TX_MIN..$IDENT_TX_MAX ASCII chars (got ${ident.size})"
+        }
         return Frame(
             cmd = Opcodes.IDENTIFICATION_TX,
             port = 0,
@@ -75,5 +81,10 @@ object IdentificationCodec {
         )
     }
 
+    /** Length of the 4-byte reply identifier (decoder always expects 4 bytes). */
     const val IDENT_LEN = 4
+
+    /** Allowed length range for the request identifier; D26 ships a 3-byte tag. */
+    const val IDENT_TX_MIN = 3
+    const val IDENT_TX_MAX = 4
 }
