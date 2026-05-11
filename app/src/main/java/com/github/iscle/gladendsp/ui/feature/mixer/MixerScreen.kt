@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.MixerSettings
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 
 @Composable
 fun MixerScreen(
@@ -80,10 +81,14 @@ private fun MixerContent(state: MixerUiState, viewModel: MixerViewModel) {
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f)
             )
-            Switch(
-                checked = state.mixer.volumeAdaption,
-                onCheckedChange = viewModel::setVolumeAdaption,
-            )
+            LongPressHint(
+                text = "Compensate per-channel gain automatically as the head-unit volume changes",
+            ) {
+                Switch(
+                    checked = state.mixer.volumeAdaption,
+                    onCheckedChange = viewModel::setVolumeAdaption,
+                )
+            }
         }
     }
 

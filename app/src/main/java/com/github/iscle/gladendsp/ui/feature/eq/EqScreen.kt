@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,10 +22,15 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.RestartAlt
+import androidx.compose.material.icons.filled.SyncProblem
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -37,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -69,6 +76,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -81,6 +89,7 @@ private const val G_MAX = 12f
 private const val Q_MIN = 0.1
 private const val Q_MAX = 10.0
 private const val CURVE_SAMPLES = 512
+
 
 // 0.1 dB increments over the ±12 dB gain range — count of intermediate
 // slider stops, exclusive of the endpoints. Needs to land exactly on 0.
@@ -98,10 +107,42 @@ fun EqScreen(
     } else {
         "Per-pair band counts: 30 / 25 / 9 / 9"
     }
+    var showResetAllDialog by remember { mutableStateOf(false) }
     FeatureScaffold(
         title = "Parametric EQ",
         subtitle = subtitle,
         onBack = onBack,
+        actions = {
+            if (state.isEditable && state.bandsList.isNotEmpty()) {
+                LongPressHint(
+                    text = if (state.isEqOnForCurrentPair) {
+                        "Bypass every band on this pair"
+                    } else {
+                        "Enable every band on this pair"
+                    },
+                ) {
+                    Switch(
+                        checked = state.isEqOnForCurrentPair,
+                        onCheckedChange = { viewModel.setEqEnabledForCurrentPair(it) },
+                        thumbContent = if (state.isEqOnForCurrentPair) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Filled.GraphicEq,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                            }
+                        } else null,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    )
+                }
+                LongPressHint(text = "Restore every band on this pair to Windows defaults") {
+                    IconButton(onClick = { showResetAllDialog = true }) {
+                        Icon(Icons.Filled.RestartAlt, contentDescription = "Reset all bands")
+                    }
+                }
+            }
+        },
     ) { innerPadding ->
         Box(
             Modifier
@@ -116,11 +157,33 @@ fun EqScreen(
                     onSelectPair = viewModel::selectPair,
                     onSelectChannel = viewModel::selectChannel,
                     onUpdateBand = viewModel::updateBand,
+                    onResetBand = viewModel::resetBand,
                     onSetLinked = viewModel::setLinked,
                     onCopyChannel = viewModel::copyChannel,
                 )
             }
         }
+    }
+
+    if (showResetAllDialog) {
+        val bandCount = state.bandsList.size
+        val scope = if (state.selectedPair < 4) "both channels" else "the input EQ"
+        AlertDialog(
+            onDismissRequest = { showResetAllDialog = false },
+            title = { Text("Reset all bands?") },
+            text = {
+                Text("Reset all $bandCount bands on $scope to defaults? Custom gain, Q, and frequency values will be lost.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    showResetAllDialog = false
+                    viewModel.resetAllBands()
+                }) { Text("Reset") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetAllDialog = false }) { Text("Cancel") }
+            },
+        )
     }
 }
 
@@ -141,6 +204,7 @@ private fun EqEditor(
     onSelectPair: (Int) -> Unit,
     onSelectChannel: (Int) -> Unit,
     onUpdateBand: (Int, EqBand) -> Unit,
+    onResetBand: (Int) -> Unit,
     onSetLinked: (Int, Boolean) -> Unit,
     onCopyChannel: (Int, Int, Int) -> Unit,
 ) {
@@ -173,6 +237,7 @@ private fun EqEditor(
             ChannelControls(
                 selectedChannel = state.selectedChannel,
                 isLinked = state.isCurrentPairLinked,
+                isOutOfSync = state.isCurrentPairOutOfSync,
                 onSelectChannel = onSelectChannel,
                 onToggleLink = { onSetLinked(state.selectedPair, !state.isCurrentPairLinked) },
                 onCopy = { from, to -> onCopyChannel(state.selectedPair, from, to) },
@@ -181,6 +246,7 @@ private fun EqEditor(
 
         EqChart(
             bands = state.bandsList,
+            shadowBands = if (state.isCurrentPairLinked) state.otherChannelBands else emptyList(),
             selectedIndex = selectedBand,
             onBandSelect = { selectedBand = it },
             onBandUpdate = { i, b ->
@@ -210,11 +276,15 @@ private fun EqEditor(
             ) {
                 items(count = state.bandsList.size, key = { it }) { i ->
                     val band = state.bandsList[i]
+                    val other = state.otherChannelBands.getOrNull(i)
+                    val isBandOutOfSync = state.isCurrentPairLinked &&
+                        other != null && other != band
                     BandCard(
                         index = i,
                         band = band,
                         isSelected = i == selectedBand,
                         isExpanded = expandedBands[i] ?: band.enabled,
+                        isOutOfSync = isBandOutOfSync,
                         onToggleExpanded = {
                             val current = expandedBands[i] ?: band.enabled
                             expandedBands[i] = !current
@@ -224,6 +294,10 @@ private fun EqEditor(
                             selectedBand = i
                             if (b.enabled && !band.enabled) expandedBands[i] = true
                             onUpdateBand(i, b)
+                        },
+                        onReset = {
+                            selectedBand = i
+                            onResetBand(i)
                         },
                     )
                 }
@@ -236,6 +310,7 @@ private fun EqEditor(
 private fun ChannelControls(
     selectedChannel: Int,
     isLinked: Boolean,
+    isOutOfSync: Boolean,
     onSelectChannel: (Int) -> Unit,
     onToggleLink: () -> Unit,
     onCopy: (from: Int, to: Int) -> Unit,
@@ -253,21 +328,39 @@ private fun ChannelControls(
                 label = { Text(if (ch == 0) "Ch A" else "Ch B") },
             )
         }
-        FilterChip(
-            selected = isLinked,
-            onClick = onToggleLink,
-            label = { Text("Link") },
-            leadingIcon = {
-                Icon(
-                    imageVector = if (isLinked) Icons.Filled.Link else Icons.Filled.LinkOff,
-                    contentDescription = null,
-                )
+        LongPressHint(
+            text = if (isLinked) {
+                "Edits to either channel mirror to the other one"
+            } else {
+                "Mirror edits across both channels of this pair"
             },
-        )
+        ) {
+            BadgedBox(
+                badge = {
+                    if (isOutOfSync) {
+                        Badge(containerColor = MaterialTheme.colorScheme.error)
+                    }
+                },
+            ) {
+                FilterChip(
+                    selected = isLinked,
+                    onClick = onToggleLink,
+                    label = { Text(if (isOutOfSync) "Linked · differs" else "Link") },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = if (isLinked) Icons.Filled.Link else Icons.Filled.LinkOff,
+                            contentDescription = null,
+                        )
+                    },
+                )
+            }
+        }
         Spacer(modifier = Modifier.weight(1f))
         Box {
-            IconButton(onClick = { menuOpen = true }) {
-                Icon(Icons.Filled.MoreVert, contentDescription = "Channel options")
+            LongPressHint(text = "Copy one channel's bands onto the other") {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = "Channel options")
+                }
             }
             DropdownMenu(
                 expanded = menuOpen,
@@ -302,8 +395,10 @@ private fun BandCard(
     band: EqBand,
     isSelected: Boolean,
     isExpanded: Boolean,
+    isOutOfSync: Boolean,
     onToggleExpanded: () -> Unit,
     onChange: (EqBand) -> Unit,
+    onReset: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<EditTarget?>(null) }
     val containerColor = if (isSelected) {
@@ -332,6 +427,14 @@ private fun BandCard(
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
+                if (isOutOfSync) {
+                    Icon(
+                        imageVector = Icons.Filled.SyncProblem,
+                        contentDescription = "Channels differ on this band",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
                 if (!isExpanded && band.enabled) {
                     Text(
                         band.summary(),
@@ -342,6 +445,16 @@ private fun BandCard(
                     )
                 } else {
                     Spacer(modifier = Modifier.weight(1f))
+                }
+                if (isExpanded) {
+                    LongPressHint(text = "Reset this band's freq, gain, and Q to defaults") {
+                        IconButton(onClick = onReset) {
+                            Icon(
+                                Icons.Filled.RestartAlt,
+                                contentDescription = "Reset band ${index + 1} to defaults",
+                            )
+                        }
+                    }
                 }
                 Switch(
                     checked = band.enabled,
@@ -450,27 +563,35 @@ private fun ParameterSlider(
             steps = steps,
             modifier = Modifier.weight(1f),
         )
-        val valueModifier = Modifier
-            .width(88.dp)
-            .let { if (onLabelClick != null) it.clickable(onClick = onLabelClick) else it }
-            .padding(vertical = 10.dp, horizontal = 4.dp)
-        Text(
-            valueLabel,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (onLabelClick != null) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                LocalContentColor.current
-            },
-            modifier = valueModifier,
-            textAlign = TextAlign.End,
-        )
+        val valueText: @Composable () -> Unit = {
+            val valueModifier = Modifier
+                .width(88.dp)
+                .let { if (onLabelClick != null) it.clickable(onClick = onLabelClick) else it }
+                .padding(vertical = 10.dp, horizontal = 4.dp)
+            Text(
+                valueLabel,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (onLabelClick != null) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    LocalContentColor.current
+                },
+                modifier = valueModifier,
+                textAlign = TextAlign.End,
+            )
+        }
+        if (onLabelClick != null) {
+            LongPressHint(text = "Tap to enter an exact $label value") { valueText() }
+        } else {
+            valueText()
+        }
     }
 }
 
 @Composable
 private fun EqChart(
     bands: List<EqBand>,
+    shadowBands: List<EqBand>,
     selectedIndex: Int,
     onBandSelect: (Int) -> Unit,
     onBandUpdate: (Int, EqBand) -> Unit,
@@ -488,6 +609,7 @@ private fun EqChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val zeroLineColor = MaterialTheme.colorScheme.outline
     val curveColor = MaterialTheme.colorScheme.primary
+    val shadowCurveColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
     val markerColor = MaterialTheme.colorScheme.primary
     val markerSelectedColor = MaterialTheme.colorScheme.tertiary
     val disabledColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
@@ -565,6 +687,23 @@ private fun EqChart(
         }
         val zeroY = gainToY(0f, h)
         drawLine(zeroLineColor, Offset(0f, zeroY), Offset(w, zeroY), strokeWidth = zeroStroke)
+
+        if (shadowBands.isNotEmpty()) {
+            val shadowPath = Path()
+            for (i in 0..CURVE_SAMPLES) {
+                val t = i.toDouble() / CURVE_SAMPLES
+                val f = F_MIN * (F_MAX / F_MIN).pow(t)
+                val dB = totalResponseDb(f, shadowBands).toFloat()
+                val x = (t * w).toFloat()
+                val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), h)
+                if (i == 0) shadowPath.moveTo(x, y) else shadowPath.lineTo(x, y)
+            }
+            drawPath(
+                shadowPath,
+                color = shadowCurveColor,
+                style = Stroke(width = curveStroke, cap = StrokeCap.Round),
+            )
+        }
 
         val path = Path()
         for (i in 0..CURVE_SAMPLES) {

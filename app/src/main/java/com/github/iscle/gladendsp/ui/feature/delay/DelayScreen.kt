@@ -35,6 +35,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,8 +59,10 @@ fun DelayScreen(
         subtitle = "Per-channel delay (units ≈ 20.83 µs each at 48 kHz)",
         onBack = onBack,
         actions = {
-            IconButton(onClick = { showDistanceSheet = true }, enabled = state.isEditable) {
-                Icon(Icons.Default.Straighten, contentDescription = "Compute from distance")
+            LongPressHint(text = "Compute delay from the speaker distance to the listener") {
+                IconButton(onClick = { showDistanceSheet = true }, enabled = state.isEditable) {
+                    Icon(Icons.Default.Straighten, contentDescription = "Compute from distance")
+                }
             }
         },
     ) { innerPadding ->

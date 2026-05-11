@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import com.github.iscle.gladendsp.domain.usecase.CrossoverTemplate
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class, ExperimentalMaterial3Api::class)
@@ -76,8 +77,10 @@ fun FiltersScreen(
         subtitle = "Five crossover slots per channel",
         onBack = onBack,
         actions = {
-            IconButton(onClick = { showTemplates = true }, enabled = state.isEditable) {
-                Icon(Icons.Default.AutoFixHigh, contentDescription = "Crossover templates")
+            LongPressHint(text = "Apply a preset crossover template to this slot") {
+                IconButton(onClick = { showTemplates = true }, enabled = state.isEditable) {
+                    Icon(Icons.Default.AutoFixHigh, contentDescription = "Crossover templates")
+                }
             }
         },
     ) { innerPadding ->

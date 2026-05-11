@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
+import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -415,8 +416,10 @@ private fun SavedDeviceRow(
             }
             TextButton(onClick = { renameOpen = true }) { Text("Rename") }
             Button(onClick = onConnect) { Text("Connect") }
-            IconButton(onClick = onForget) {
-                Icon(Icons.Default.Delete, contentDescription = "Forget")
+            LongPressHint(text = "Remove this device from the saved list") {
+                IconButton(onClick = onForget) {
+                    Icon(Icons.Default.Delete, contentDescription = "Forget")
+                }
             }
         }
     }
