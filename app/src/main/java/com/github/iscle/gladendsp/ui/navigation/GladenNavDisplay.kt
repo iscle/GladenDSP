@@ -4,10 +4,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.github.iscle.gladendsp.ui.feature.channel.ChannelInspectorScreen
@@ -20,14 +23,20 @@ import com.github.iscle.gladendsp.ui.feature.firmware.FirmwareScreen
 import com.github.iscle.gladendsp.ui.feature.home.HomeScreen
 import com.github.iscle.gladendsp.ui.feature.levels.LevelsScreen
 import com.github.iscle.gladendsp.ui.feature.mixer.MixerScreen
+import com.github.iscle.gladendsp.ui.feature.onboarding.OnboardingScreen
 import com.github.iscle.gladendsp.ui.feature.pickmodel.PickModelScreen
 import com.github.iscle.gladendsp.ui.feature.presets.PresetsScreen
 import com.github.iscle.gladendsp.ui.feature.settings.SettingsScreen
 import com.github.iscle.gladendsp.ui.feature.terminal.TerminalScreen
 
 @Composable
-fun GladenNavDisplay(modifier: Modifier = Modifier) {
-    val backStack = remember { mutableStateListOf<Any>(Route.Devices) }
+fun GladenNavDisplay(
+    modifier: Modifier = Modifier,
+    startupViewModel: StartupViewModel = hiltViewModel(),
+) {
+    val initial by startupViewModel.initialRoute.collectAsStateWithLifecycle()
+    val start = initial ?: return
+    val backStack = remember { mutableStateListOf<Any>(start) }
     val popBack: () -> Unit = { backStack.removeLastOrNull() }
 
     NavDisplay(
@@ -35,6 +44,9 @@ fun GladenNavDisplay(modifier: Modifier = Modifier) {
         backStack = backStack,
         onBack = popBack,
         entryProvider = entryProvider {
+            entry<Route.Onboarding> {
+                OnboardingScreen(onContinue = { backStack.resetTo(Route.Devices) })
+            }
             entry<Route.Devices> {
                 DevicesScreen(
                     onConnected = { backStack.resetTo(Route.Home) },

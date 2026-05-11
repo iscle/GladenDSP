@@ -1,33 +1,49 @@
 package com.github.iscle.gladendsp.ui.feature.devices
 
-import android.Manifest
-import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.BluetoothDisabled
+import androidx.compose.material.icons.automirrored.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PermDeviceInformation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,12 +53,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
+import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DevicesScreen(
     onConnected: () -> Unit,
@@ -55,126 +78,313 @@ fun DevicesScreen(
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) { _ -> viewModel.refreshPaired() }
+    ) { _ -> viewModel.refreshPermissions() }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME, lifecycleOwner) {
+        viewModel.refreshPermissions()
+    }
+
+    DisposableEffect(Unit) {
+        onDispose { viewModel.stopScan() }
+    }
 
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage ?: return@LaunchedEffect
         scope.launch { snackbar.showSnackbar(message); viewModel.dismissError() }
     }
     LaunchedEffect(state.connection) {
-        if (state.connection is com.github.iscle.gladendsp.domain.connection.ConnectionState.Connected) {
-            onConnected()
-        }
+        if (state.connection is ConnectionState.Connected) onConnected()
     }
 
-    Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                "Devices",
-                style = MaterialTheme.typography.headlineLarge,
-                fontWeight = FontWeight.SemiBold
+    val hasDevices = state.saved.isNotEmpty() || state.paired.isNotEmpty()
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            TopAppBar(
+                title = { Text("Devices") },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
+            )
+        },
+        floatingActionButton = {
+            if (state.hasBtPermission && hasDevices && !state.isScanning) {
+                ExtendedFloatingActionButton(
+                    onClick = viewModel::startScan,
+                    icon = { Icon(Icons.AutoMirrored.Filled.BluetoothSearching, contentDescription = null) },
+                    text = { Text("Scan") },
+                )
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { innerPadding ->
+        when {
+            !state.hasBtPermission -> PermissionRequiredState(
+                padding = innerPadding,
+                onGrant = { permissionLauncher.launch(viewModel.requiredPermissions) },
+                onPickModel = onPickModel,
             )
 
-            OfflineEntryCard(onPick = onPickModel)
+            !hasDevices -> NoDevicesState(
+                padding = innerPadding,
+                onScan = viewModel::startScan,
+                onPickModel = onPickModel,
+            )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!state.hasBtPermission && Build.VERSION.SDK_INT >= 31) {
-                    Button(onClick = {
-                        permissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.BLUETOOTH_CONNECT,
-                                Manifest.permission.BLUETOOTH_SCAN,
-                            ),
-                        )
-                    }) { Text("Grant Bluetooth access") }
-                }
-                if (state.isConnecting) CircularProgressIndicator()
+            else -> DevicesList(
+                padding = innerPadding,
+                state = state,
+                onConnect = viewModel::connect,
+                onRename = viewModel::rename,
+                onForget = viewModel::forget,
+            )
+        }
+
+        if (state.isScanning || state.discovered.isNotEmpty()) {
+            ScanSheet(
+                discovered = state.discovered,
+                savedAddresses = state.saved.map { it.btAddress }.toSet(),
+                isScanning = state.isScanning,
+                onConnect = { device -> viewModel.connect(device.address, device.name) },
+                onDismiss = viewModel::stopScan,
+            )
+        }
+
+        if (state.isConnecting) {
+            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
             }
+        }
+    }
+}
 
-            if (state.saved.isNotEmpty()) {
-                Section("Remembered devices") {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(state.saved, key = { it.btAddress }) { dev ->
-                            SavedDeviceRow(
-                                device = dev,
-                                onConnect = { viewModel.connect(dev.btAddress, dev.alias) },
-                                onRename = { viewModel.rename(dev.btAddress, it) },
-                                onForget = { viewModel.forget(dev.btAddress) },
-                            )
-                        }
-                    }
-                }
+@Composable
+private fun PermissionRequiredState(
+    padding: PaddingValues,
+    onGrant: () -> Unit,
+    onPickModel: () -> Unit,
+) {
+    CenteredState(
+        padding = padding,
+        icon = Icons.Default.PermDeviceInformation,
+        title = "Bluetooth access needed",
+        subtitle = "Grant Bluetooth permissions to find and connect to your Gladen DSP.",
+        primary = { Button(onClick = onGrant) { Text("Grant Bluetooth access") } },
+        secondary = {
+            TextButton(onClick = onPickModel) { Text("Use without a device") }
+        },
+    )
+}
+
+@Composable
+private fun NoDevicesState(
+    padding: PaddingValues,
+    onScan: () -> Unit,
+    onPickModel: () -> Unit,
+) {
+    CenteredState(
+        padding = padding,
+        icon = Icons.Default.BluetoothDisabled,
+        title = "No DSP yet",
+        subtitle = "Scan for nearby Bluetooth processors, or pick a model to set up presets offline.",
+        primary = {
+            Button(onClick = onScan) {
+                Icon(Icons.AutoMirrored.Filled.BluetoothSearching, contentDescription = null)
+                Spacer(Modifier.size(8.dp))
+                Text("Scan for devices")
             }
+        },
+        secondary = {
+            TextButton(onClick = onPickModel) { Text("Use without a device") }
+        },
+    )
+}
 
-            if (state.paired.isNotEmpty()) {
-                Section("Paired Bluetooth devices") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        state.paired.forEach { paired ->
-                            PairedRow(
-                                paired = paired,
-                                isAlreadySaved = state.saved.any { it.btAddress == paired.address },
-                                onConnect = { viewModel.connect(paired.address, paired.name) },
-                            )
-                        }
-                    }
-                }
-            } else if (state.hasBtPermission) {
+@Composable
+private fun CenteredState(
+    padding: PaddingValues,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    primary: @Composable () -> Unit,
+    secondary: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(horizontal = 32.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(72.dp),
+        )
+        Spacer(Modifier.height(20.dp))
+        Text(
+            title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            subtitle,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(24.dp))
+        primary()
+        Spacer(Modifier.height(8.dp))
+        secondary()
+    }
+}
+
+@Composable
+private fun DevicesList(
+    padding: PaddingValues,
+    state: DevicesUiState,
+    onConnect: (address: String, alias: String?) -> Unit,
+    onRename: (address: String, alias: String?) -> Unit,
+    onForget: (address: String) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding),
+        contentPadding = PaddingValues(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (state.saved.isNotEmpty()) {
+            item { SectionLabel("Remembered devices") }
+            items(state.saved, key = { "saved:${it.btAddress}" }) { dev ->
+                SavedDeviceRow(
+                    device = dev,
+                    onConnect = { onConnect(dev.btAddress, dev.alias) },
+                    onRename = { onRename(dev.btAddress, it) },
+                    onForget = { onForget(dev.btAddress) },
+                )
+            }
+        }
+
+        val unsavedPaired = state.paired.filter { p -> state.saved.none { it.btAddress == p.address } }
+        if (unsavedPaired.isNotEmpty()) {
+            item { SectionLabel("Paired Bluetooth devices") }
+            items(unsavedPaired, key = { "paired:${it.address}" }) { paired ->
+                PairedRow(
+                    paired = paired,
+                    onConnect = { onConnect(paired.address, paired.name) },
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ScanSheet(
+    discovered: List<BluetoothScanner.Discovered>,
+    savedAddresses: Set<String>,
+    isScanning: Boolean,
+    onConnect: (BluetoothScanner.Discovered) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "No paired Bluetooth devices found. Pair your DSP in the system Bluetooth settings first.",
+                    text = if (isScanning) "Scanning…" else "Found devices",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = onDismiss) {
+                    Text(if (isScanning) "Stop" else "Close")
+                }
+            }
+            if (isScanning) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            }
+
+            if (discovered.isEmpty()) {
+                Text(
+                    "No devices yet. Make sure your DSP is powered on and in range.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(discovered, key = { it.address }) { device ->
+                        DiscoveredRow(
+                            device = device,
+                            alreadySaved = device.address in savedAddresses,
+                            onConnect = { onConnect(device) },
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun DiscoveredRow(
+    device: BluetoothScanner.Discovered,
+    alreadySaved: Boolean,
+    onConnect: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(Icons.Default.Bluetooth, contentDescription = null)
+            Column(Modifier.weight(1f)) {
+                Text(device.name ?: device.address, style = MaterialTheme.typography.titleMedium)
+                val secondary = buildString {
+                    append(device.address)
+                    if (device.bonded) append(" • paired")
+                    if (alreadySaved) append(" • saved")
+                }
+                Text(
+                    secondary,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-
-            SnackbarHost(snackbar)
+            Button(onClick = onConnect) { Text("Connect") }
         }
     }
 }
 
 @Composable
-private fun OfflineEntryCard(onPick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        ),
-    ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Use without a device",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    "Pick a DSP variant and set up presets offline. Sync when you connect later.",
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Button(onClick = onPick) { Text("Pick model") }
-        }
-    }
-}
-
-@Composable
-private fun Section(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        content()
-    }
+private fun SectionLabel(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 4.dp),
+    )
 }
 
 @Composable
@@ -206,7 +416,7 @@ private fun SavedDeviceRow(
             TextButton(onClick = { renameOpen = true }) { Text("Rename") }
             Button(onClick = onConnect) { Text("Connect") }
             IconButton(onClick = onForget) {
-                Icon(Icons.Filled.Delete, contentDescription = "Forget")
+                Icon(Icons.Default.Delete, contentDescription = "Forget")
             }
         }
     }
@@ -237,7 +447,6 @@ private fun SavedDeviceRow(
 @Composable
 private fun PairedRow(
     paired: BluetoothPairedDevices.PairedDevice,
-    isAlreadySaved: Boolean,
     onConnect: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
@@ -253,18 +462,10 @@ private fun PairedRow(
                 Text(
                     paired.address,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            if (isAlreadySaved) {
-                Text(
-                    "Already saved",
-                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            } else {
-                Button(onClick = onConnect) { Text("Connect") }
             }
+            OutlinedButton(onClick = onConnect) { Text("Connect") }
         }
     }
 }

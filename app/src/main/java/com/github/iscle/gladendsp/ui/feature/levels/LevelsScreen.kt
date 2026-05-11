@@ -5,11 +5,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -17,8 +15,6 @@ import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Card
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -38,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.LevelSettings
-import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import kotlinx.coroutines.launch
 
@@ -67,13 +62,6 @@ fun LevelsScreen(
         Column(Modifier
             .fillMaxSize()
             .padding(innerPadding)) {
-            PresetRow(
-                state.activePreset,
-                onSelect = viewModel::setPreset,
-                enabled = state.isEditable
-            )
-            HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
-
             if (state.isEditable) {
                 LevelsList(
                     state = state,
@@ -113,28 +101,6 @@ private val LevelsUiState.offlineSubtitle: String
             connection as com.github.iscle.gladendsp.domain.connection.ConnectionState.OfflineEditing
         return "Offline · ${o.model.displayName}"
     }
-
-@Composable
-private fun PresetRow(active: PresetSlot, onSelect: (PresetSlot) -> Unit, enabled: Boolean) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("Preset", style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.width(4.dp))
-        PresetSlot.entries.forEach { slot ->
-            FilterChip(
-                selected = slot == active,
-                enabled = enabled,
-                onClick = { onSelect(slot) },
-                label = { Text("${slot.ordinal + 1}") },
-            )
-        }
-    }
-}
 
 @Composable
 private fun DisconnectedContent(modifier: Modifier = Modifier) {

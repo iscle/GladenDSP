@@ -1,8 +1,8 @@
 package com.github.iscle.gladendsp.ui.feature.home
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,20 +12,28 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.BluetoothDisabled
-import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.FilterAlt
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Speaker
 import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -149,18 +157,13 @@ private fun ManageGrid(
     onOpenPresets: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    val tiles = listOf(
-        EditorTile("Devices", "Connect or switch", Icons.Default.Bluetooth, onOpenDevices),
-        EditorTile("Presets", "Saved tunings", Icons.Default.GraphicEq, onOpenPresets),
-        EditorTile("Settings", "App preferences", Icons.Default.Settings, onOpenSettings),
+    TileListCard(
+        listOf(
+            EditorTile("Devices", "Connect or switch", Icons.Default.Bluetooth, onOpenDevices),
+            EditorTile("Presets", "Saved tunings", Icons.Default.Bookmarks, onOpenPresets),
+            EditorTile("Settings", "App preferences", Icons.Default.Settings, onOpenSettings),
+        )
     )
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        tiles.forEach { tile -> EditorTileCard(tile) }
-    }
 }
 
 @Composable
@@ -319,29 +322,22 @@ private fun EditorGrid(
     onOpenMixer: () -> Unit,
     onOpenChart: () -> Unit,
 ) {
-    val tiles = listOf(
-        EditorTile(
-            "Channel",
-            "Tune one speaker — gain, mute, polarity, delay",
-            Icons.Default.Build,
-            onOpenChannel
-        ),
-        EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Build, onOpenLevels),
-        EditorTile("Delay", "Time delay & distance calc", Icons.Default.Build, onOpenDelay),
-        EditorTile("EQ", "Parametric bands", Icons.Default.Build, onOpenEq),
-        EditorTile("Filters", "Crossovers & templates", Icons.Default.Build, onOpenFilters),
-        EditorTile("Mixer", "Routing & thresholds", Icons.Default.Build, onOpenMixer),
-        EditorTile("Chart", "Frequency response", Icons.Default.Build, onOpenChart),
+    TileListCard(
+        listOf(
+            EditorTile(
+                "Channel",
+                "Tune one speaker — gain, mute, polarity, delay",
+                Icons.Default.Speaker,
+                onOpenChannel
+            ),
+            EditorTile("Levels", "All channels: gain, mute, invert", Icons.Default.Tune, onOpenLevels),
+            EditorTile("Delay", "Time delay & distance calc", Icons.Default.Timer, onOpenDelay),
+            EditorTile("EQ", "Parametric bands", Icons.Default.GraphicEq, onOpenEq),
+            EditorTile("Filters", "Crossovers & templates", Icons.Default.FilterAlt, onOpenFilters),
+            EditorTile("Mixer", "Routing & thresholds", Icons.Default.Hub, onOpenMixer),
+            EditorTile("Chart", "Frequency response", Icons.AutoMirrored.Filled.ShowChart, onOpenChart),
+        )
     )
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        tiles.forEach { tile ->
-            EditorTileCard(tile)
-        }
-    }
 }
 
 private data class EditorTile(
@@ -352,21 +348,39 @@ private data class EditorTile(
 )
 
 @Composable
-private fun EditorTileCard(tile: EditorTile) {
+private fun TileListCard(tiles: List<EditorTile>) {
     Card(
-        onClick = tile.onClick,
-        shape = RoundedCornerShape(18.dp),
-        modifier = Modifier.width(160.dp),
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
     ) {
+        tiles.forEachIndexed { index, tile ->
+            TileListRow(tile)
+            if (index < tiles.lastIndex) {
+                HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TileListRow(tile: EditorTile) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = tile.onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(tile.icon, contentDescription = null)
         Column(
-            Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Icon(tile.icon, contentDescription = null)
             Text(
                 tile.title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Text(
                 tile.subtitle,
@@ -374,6 +388,11 @@ private fun EditorTileCard(tile: EditorTile) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Icon(
+            Icons.AutoMirrored.Filled.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

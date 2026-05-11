@@ -47,7 +47,7 @@ sealed class DspModel(
     @Serializable
     data object Mode6to8V8 : DspModel(
         key = "6to8v8",
-        displayName = "6to8 (8V)",
+        displayName = "6to8 V8",
         identTx = "6to8",
         outputChannels = 8,
         inputChannels = 6,
@@ -57,7 +57,7 @@ sealed class DspModel(
     @Serializable
     data object ModeD24 : DspModel(
         key = "d24",
-        displayName = "D2 4ch",
+        displayName = "D2-100.4",
         identTx = "D2-4",
         outputChannels = 6,
         inputChannels = 4,
@@ -68,7 +68,7 @@ sealed class DspModel(
     @Serializable
     data object ModeD26 : DspModel(
         key = "d26",
-        displayName = "D2 6ch",
+        displayName = "D2-80.6",
         identTx = "D2T",
         identRx = "D2-6",
         outputChannels = 6,
@@ -79,7 +79,7 @@ sealed class DspModel(
     @Serializable
     data object ModeD21304 : DspModel(
         key = "d21304",
-        displayName = "D2 13.04",
+        displayName = "One 130.4 DSP",
         identTx = "1304",
         outputChannels = 4,
         inputChannels = 4,
@@ -89,7 +89,7 @@ sealed class DspModel(
     @Serializable
     data object ModeD608 : DspModel(
         key = "d608",
-        displayName = "D6 08",
+        displayName = "One 60.8 DSP",
         identTx = "60-8",
         outputChannels = 8,
         inputChannels = 6,

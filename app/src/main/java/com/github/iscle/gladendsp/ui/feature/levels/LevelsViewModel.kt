@@ -3,7 +3,6 @@ package com.github.iscle.gladendsp.ui.feature.levels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.iscle.gladendsp.domain.connection.activeModel
-import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.LevelsRepository
 import com.github.iscle.gladendsp.domain.repository.PhaseRepository
@@ -30,14 +29,12 @@ class LevelsViewModel @Inject constructor(
     val uiState: StateFlow<LevelsUiState> =
         combine(
             connectionRepo.state,
-            connectionRepo.activePreset,
             levelsRepo.levels,
             phaseRepo.phase,
             transientState,
-        ) { conn, preset, levels, phase, transient ->
+        ) { conn, levels, phase, transient ->
             transient.copy(
                 connection = conn,
-                activePreset = preset,
                 levels = levels,
                 phase = phase,
                 visibleChannels = LevelsUiState.visibleChannelsFor(conn.activeModel),
@@ -62,14 +59,6 @@ class LevelsViewModel @Inject constructor(
 
     fun setInverted(channel: Int, inverted: Boolean) {
         phaseRepo.setInverted(channel, inverted)
-    }
-
-    fun setPreset(preset: PresetSlot) = viewModelScope.launch {
-        transientState.update { it.copy(isBusy = true) }
-        connectionRepo.setActivePreset(preset)
-            .onFailure { Timber.tag("LevelsVM").w(it, "preset change failed") }
-        refresh()
-        transientState.update { it.copy(isBusy = false) }
     }
 
     fun refresh() = viewModelScope.launch {

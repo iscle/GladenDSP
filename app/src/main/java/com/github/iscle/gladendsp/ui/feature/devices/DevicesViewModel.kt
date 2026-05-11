@@ -2,6 +2,8 @@ package com.github.iscle.gladendsp.ui.feature.devices
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.iscle.gladendsp.data.bluetooth.BluetoothPermissions
+import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
 import com.github.iscle.gladendsp.data.prefs.SettingsDataStore
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
@@ -21,7 +23,9 @@ import javax.inject.Inject
 data class DevicesUiState(
     val saved: List<SavedDevice> = emptyList(),
     val paired: List<BluetoothPairedDevices.PairedDevice> = emptyList(),
+    val discovered: List<BluetoothScanner.Discovered> = emptyList(),
     val hasBtPermission: Boolean = false,
+    val isScanning: Boolean = false,
     val connection: ConnectionState = ConnectionState.Disconnected,
     val isConnecting: Boolean = false,
     val errorMessage: String? = null,
@@ -32,28 +36,51 @@ class DevicesViewModel @Inject constructor(
     private val connectionRepo: ConnectionRepository,
     private val deviceRepo: DeviceRepository,
     private val bluetoothPaired: BluetoothPairedDevices,
+    private val bluetoothPermissions: BluetoothPermissions,
+    private val bluetoothScanner: BluetoothScanner,
     private val settings: SettingsDataStore,
 ) : ViewModel() {
 
     private val transient = MutableStateFlow(DevicesUiState())
 
+    /** Bumped whenever the screen comes back into focus so the permission/paired checks re-run. */
+    private val permissionTick = MutableStateFlow(0)
+
     val uiState: StateFlow<DevicesUiState> = combine(
         deviceRepo.observeSavedDevices(),
         connectionRepo.state,
-        transient,
-    ) { saved, conn, t ->
+        bluetoothScanner.devices,
+        bluetoothScanner.isScanning,
+        combine(transient, permissionTick) { t, _ -> t },
+    ) { saved, conn, discovered, scanning, t ->
+        val hasPermission = bluetoothPermissions.hasConnect()
         t.copy(
             saved = saved,
             connection = conn,
-            paired = if (bluetoothPaired.hasConnectPermission()) bluetoothPaired.list() else emptyList(),
-            hasBtPermission = bluetoothPaired.hasConnectPermission(),
+            paired = if (hasPermission) bluetoothPaired.list() else emptyList(),
+            discovered = discovered,
+            isScanning = scanning,
+            hasBtPermission = hasPermission,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DevicesUiState())
 
-    /** Re-runs the paired-device scan via the combine above. */
-    fun refreshPaired() = transient.update { it.copy() }
+    val requiredPermissions: Array<String> = bluetoothPermissions.required
+
+    /** Call from the UI on resume / after a permission grant so derived state refreshes. */
+    fun refreshPermissions() = permissionTick.update { it + 1 }
+
+    fun startScan() {
+        if (!bluetoothPermissions.hasScan()) return
+        val result = bluetoothScanner.start()
+        result.onFailure { e ->
+            transient.update { it.copy(errorMessage = e.message ?: "Could not start scan") }
+        }
+    }
+
+    fun stopScan() = bluetoothScanner.stop()
 
     fun connect(address: String, alias: String?) = viewModelScope.launch {
+        bluetoothScanner.stop()
         transient.update { it.copy(isConnecting = true, errorMessage = null) }
         connectionRepo.connect(address)
         val state = connectionRepo.state.value
@@ -84,4 +111,9 @@ class DevicesViewModel @Inject constructor(
     }
 
     fun dismissError() = transient.update { it.copy(errorMessage = null) }
+
+    override fun onCleared() {
+        bluetoothScanner.stop()
+        super.onCleared()
+    }
 }

@@ -5,6 +5,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -267,12 +268,22 @@ class BiQuadCalculator(val sampleRateHz: Double) {
         return out
     }
 
-    /** Two-byte fixed-point with 10 fractional bits — `Dec2Hex4RealFiltervalue`. */
+    /**
+     * Two-byte fixed-point with 10 fractional bits — `Dec2Hex4RealFiltervalue`.
+     *
+     * Diverges from the PC source on purpose: the C# version truncates with
+     * `(int)(dVal * 2^10)`, which loses up to ~1 LSB on every value that doesn't
+     * fall on a 1/1024 grid (e.g. 0.2 dB truncates to 0.1992 dB on the wire). We
+     * round to nearest instead, so each value lands on its closest representable
+     * grid point. The device reads back the same 16 bits either way, so this
+     * doesn't break interop — it's strictly a closer encoding of the requested
+     * value.
+     */
     fun encodeFixed1p10(value: Double): ByteArray {
         val out = ByteArray(2)
         val negative = value < 0.0
         val magnitude = if (negative) -value else value
-        val raw = (magnitude * 1024.0).toInt() // 2^10
+        val raw = (magnitude * 1024.0).roundToInt() // 2^10
         for (i in 0 until 2) out[i] = (raw shr (8 * (1 - i))).toByte()
         if (negative) {
             out[0] = (out[0].toInt().inv() and 0x7F).toByte()

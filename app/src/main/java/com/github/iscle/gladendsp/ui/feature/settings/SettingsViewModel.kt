@@ -27,6 +27,7 @@ class SettingsViewModel @Inject constructor(
             advancedUnlocked = false,
             verboseProtocolLog = false,
             lastDeviceAddress = null,
+            onboardingCompleted = false,
         ),
     )
 

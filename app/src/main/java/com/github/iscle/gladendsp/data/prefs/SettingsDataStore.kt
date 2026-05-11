@@ -44,6 +44,7 @@ class SettingsDataStore @Inject constructor(
         val advancedUnlocked: Boolean,
         val verboseProtocolLog: Boolean,
         val lastDeviceAddress: String?,
+        val onboardingCompleted: Boolean,
     )
 
     val snapshot: Flow<Snapshot> = context.dataStore.data.map { prefs ->
@@ -59,6 +60,7 @@ class SettingsDataStore @Inject constructor(
             advancedUnlocked = prefs[KEY_ADVANCED] ?: false,
             verboseProtocolLog = prefs[KEY_VERBOSE_LOG] ?: false,
             lastDeviceAddress = prefs[KEY_LAST_DEVICE],
+            onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
         )
     }
 
@@ -74,6 +76,8 @@ class SettingsDataStore @Inject constructor(
             if (address == null) prefs.remove(KEY_LAST_DEVICE) else prefs[KEY_LAST_DEVICE] = address
         }
     }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) = put(KEY_ONBOARDING_COMPLETED, completed)
 
     private suspend fun put(key: Preferences.Key<Int>, value: Int) {
         context.dataStore.edit { it[key] = value }
@@ -92,5 +96,6 @@ class SettingsDataStore @Inject constructor(
         private val KEY_ADVANCED = booleanPreferencesKey("advanced_unlocked")
         private val KEY_VERBOSE_LOG = booleanPreferencesKey("verbose_protocol_log")
         private val KEY_LAST_DEVICE = stringPreferencesKey("last_device_address")
+        private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
     }
 }

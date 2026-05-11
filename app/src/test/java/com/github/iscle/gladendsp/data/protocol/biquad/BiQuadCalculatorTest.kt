@@ -69,6 +69,31 @@ class BiQuadCalculatorTest {
         assertArrayEquals(byteArrayOf(0x00, 0x80.toByte(), 0x00, 0x00), bytes)
     }
 
+    @Test fun `encodeFixed1p10 rounds to nearest grid point`() {
+        // 0.2 * 1024 = 204.8 → 205 with round-to-nearest (truncation would give 204).
+        // This is the deliberate divergence from the C# encoder.
+        val bytes = calc.encodeFixed1p10(0.2)
+        assertArrayEquals(byteArrayOf(0x00, 205.toByte()), bytes)
+    }
+
+    @Test fun `encodeFixed1p10 exact representation stays exact`() {
+        // 0.5 * 1024 = 512 exactly — no rounding ambiguity.
+        val bytes = calc.encodeFixed1p10(0.5)
+        assertArrayEquals(byteArrayOf(0x02, 0x00), bytes)
+    }
+
+    @Test fun `1p10 round-trip on 0_1 dB increments is exact at one decimal`() {
+        // The decoder rounds to 3 decimals, so a round-to-nearest encoder keeps
+        // every 0.1 dB step exact through encode→decode. Truncation in the
+        // encoder would drop 0.2/0.4/0.7/0.9/etc. down to the next lower 0.001.
+        for (step in -120..120) {
+            val dB = step / 10.0
+            val bytes = calc.encodeFixed1p10(dB)
+            val decoded = calc.decodeFixed1p10(bytes, supportsNegative = true)
+            assertEquals("step $dB dB", dB.toFloat(), decoded, 0f)
+        }
+    }
+
     @Test fun `resolveCalculatorType maps user types to calculator types`() {
         assertEquals(
             BiQuadCalculator.FilterType.Highpass,

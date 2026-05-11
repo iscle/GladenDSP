@@ -4,10 +4,12 @@ import com.github.iscle.gladendsp.data.protocol.DataExchanger
 import com.github.iscle.gladendsp.data.transport.BluetoothSppTransport
 import com.github.iscle.gladendsp.di.ApplicationScope
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.connection.editorAddress
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
+import com.github.iscle.gladendsp.domain.repository.DeviceRepository
 import dagger.Lazy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +27,7 @@ class ConnectionRepositoryImpl @Inject constructor(
     private val transport: BluetoothSppTransport,
     @ApplicationScope private val appScope: CoroutineScope,
     private val syncDirtyPresets: Lazy<com.github.iscle.gladendsp.domain.usecase.SyncDirtyPresetsUseCase>,
+    private val deviceRepo: DeviceRepository,
 ) : ConnectionRepository {
 
     private val _state = MutableStateFlow<ConnectionState>(ConnectionState.Disconnected)
@@ -88,7 +91,23 @@ class ConnectionRepositoryImpl @Inject constructor(
             transport.disconnect()
             deviceInfo = null
         }
-        _state.value = ConnectionState.OfflineEditing(model)
+        val offlineState = ConnectionState.OfflineEditing(model)
+        // Preset rows reference DeviceEntity via FK, so the synthetic offline
+        // address needs a backing row before any save can succeed.
+        offlineState.editorAddress?.let { address ->
+            deviceRepo.remember(
+                address = address,
+                alias = null,
+                info = DeviceInfo(
+                    model = model,
+                    firmwareVersion = 0.0,
+                    sampleRateHz = 48_000,
+                    is8VVersion = model.capabilities.is8V,
+                    guid = null,
+                ),
+            )
+        }
+        _state.value = offlineState
         Timber.tag(TAG).i("Entered offline editing for model %s", model.key)
     }
 

@@ -1,101 +1,123 @@
 package com.github.iscle.gladendsp.ui.feature.eq
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.LinkOff
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
-import androidx.compose.material3.adaptive.layout.AnimatedPane
-import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
-import androidx.compose.material3.adaptive.layout.PaneAdaptedValue
-import androidx.compose.material3.adaptive.navigation.NavigableListDetailPaneScaffold
-import androidx.compose.material3.adaptive.navigation.rememberListDetailPaneScaffoldNavigator
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
-import kotlinx.coroutines.launch
+import kotlin.math.log10
+import kotlin.math.pow
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+private const val F_MIN = 20.0
+private const val F_MAX = 20_000.0
+private const val G_MIN = -12f
+private const val G_MAX = 12f
+private const val Q_MIN = 0.1
+private const val Q_MAX = 10.0
+private const val CURVE_SAMPLES = 512
+
+// 0.1 dB increments over the ±12 dB gain range — count of intermediate
+// slider stops, exclusive of the endpoints. Needs to land exactly on 0.
+private const val GAIN_STEPS = 239
+
 @Composable
 fun EqScreen(
     onBack: () -> Unit,
     viewModel: EqViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
-    val scope = rememberCoroutineScope()
-
+    val subtitle = if (state.isEditable && state.bandsList.isNotEmpty()) {
+        val active = state.bandsList.count { it.enabled }
+        "${state.bandsList.size} bands · $active active"
+    } else {
+        "Per-pair band counts: 30 / 25 / 9 / 9"
+    }
     FeatureScaffold(
         title = "Parametric EQ",
-        subtitle = "Per-pair band counts: 30 / 25 / 9 / 9",
+        subtitle = subtitle,
         onBack = onBack,
     ) { innerPadding ->
-        Box(Modifier
-            .fillMaxSize()
-            .padding(innerPadding)) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+        ) {
             if (!state.isEditable) {
                 NotReadyMessage()
             } else {
-                NavigableListDetailPaneScaffold(
-                    navigator = navigator,
-                    listPane = {
-                        AnimatedPane {
-                            EqList(
-                                state = state,
-                                onSelectPair = viewModel::selectPair,
-                                onSelectChannel = viewModel::selectChannel,
-                                onSelectBand = { idx ->
-                                    scope.launch {
-                                        navigator.navigateTo(
-                                            ListDetailPaneScaffoldRole.Detail,
-                                            contentKey = idx
-                                        )
-                                    }
-                                },
-                                selected = navigator.currentDestination?.contentKey,
-                            )
-                        }
-                    },
-                    detailPane = {
-                        AnimatedPane {
-                            val idx = navigator.currentDestination?.contentKey
-                            if (idx != null && idx in state.bandsList.indices) {
-                                EqDetail(
-                                    index = idx,
-                                    band = state.bandsList[idx],
-                                    onChange = { viewModel.updateBand(idx, it) },
-                                    onBack = { scope.launch { navigator.navigateBack() } },
-                                    showBack = navigator.scaffoldValue.secondary != PaneAdaptedValue.Expanded,
-                                )
-                            } else {
-                                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                    Text("Pick a band", style = MaterialTheme.typography.bodyMedium)
-                                }
-                            }
-                        }
-                    },
+                EqEditor(
+                    state = state,
+                    onSelectPair = viewModel::selectPair,
+                    onSelectChannel = viewModel::selectChannel,
+                    onUpdateBand = viewModel::updateBand,
+                    onSetLinked = viewModel::setLinked,
+                    onCopyChannel = viewModel::copyChannel,
                 )
             }
         }
@@ -114,18 +136,28 @@ private fun NotReadyMessage() {
 }
 
 @Composable
-private fun EqList(
+private fun EqEditor(
     state: EqUiState,
     onSelectPair: (Int) -> Unit,
     onSelectChannel: (Int) -> Unit,
-    onSelectBand: (Int) -> Unit,
-    selected: Int?,
+    onUpdateBand: (Int, EqBand) -> Unit,
+    onSetLinked: (Int, Boolean) -> Unit,
+    onCopyChannel: (Int, Int, Int) -> Unit,
 ) {
+    var selectedBand by remember(state.selectedPair, state.selectedChannel) {
+        mutableStateOf(0)
+    }
+    val expandedBands = remember(state.selectedPair, state.selectedChannel) {
+        mutableStateMapOf<Int, Boolean>().apply {
+            state.bandsList.forEachIndexed { i, b -> put(i, b.enabled) }
+        }
+    }
+
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             (0 until Preset.EqBank.PAIR_COUNT).forEach { pair ->
@@ -138,131 +170,598 @@ private fun EqList(
             }
         }
         if (state.selectedPair < 4) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0, 1).forEach { channel ->
-                    FilterChip(
-                        selected = channel == state.selectedChannel,
-                        onClick = { onSelectChannel(channel) },
-                        label = { Text(if (channel == 0) "Ch A" else "Ch B") },
+            ChannelControls(
+                selectedChannel = state.selectedChannel,
+                isLinked = state.isCurrentPairLinked,
+                onSelectChannel = onSelectChannel,
+                onToggleLink = { onSetLinked(state.selectedPair, !state.isCurrentPairLinked) },
+                onCopy = { from, to -> onCopyChannel(state.selectedPair, from, to) },
+            )
+        }
+
+        EqChart(
+            bands = state.bandsList,
+            selectedIndex = selectedBand,
+            onBandSelect = { selectedBand = it },
+            onBandUpdate = { i, b ->
+                selectedBand = i
+                onUpdateBand(i, b)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(240.dp),
+        )
+
+        if (state.bandsList.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(
+                    "No EQ bands on this pair.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(vertical = 4.dp),
+            ) {
+                items(count = state.bandsList.size, key = { it }) { i ->
+                    val band = state.bandsList[i]
+                    BandCard(
+                        index = i,
+                        band = band,
+                        isSelected = i == selectedBand,
+                        isExpanded = expandedBands[i] ?: band.enabled,
+                        onToggleExpanded = {
+                            val current = expandedBands[i] ?: band.enabled
+                            expandedBands[i] = !current
+                            selectedBand = i
+                        },
+                        onChange = { b ->
+                            selectedBand = i
+                            if (b.enabled && !band.enabled) expandedBands[i] = true
+                            onUpdateBand(i, b)
+                        },
                     )
                 }
             }
         }
-
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            itemsIndexed(state.bandsList) { index, band ->
-                EqBandListRow(
-                    index = index,
-                    band = band,
-                    selected = selected == index,
-                    onClick = { onSelectBand(index) },
-                )
-            }
-        }
     }
 }
 
 @Composable
-private fun EqBandListRow(index: Int, band: EqBand, selected: Boolean, onClick: () -> Unit) {
-    val container =
-        if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
-    Card(
+private fun ChannelControls(
+    selectedChannel: Int,
+    isLinked: Boolean,
+    onSelectChannel: (Int) -> Unit,
+    onToggleLink: () -> Unit,
+    onCopy: (from: Int, to: Int) -> Unit,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = container),
-        onClick = onClick,
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text(
-                    "Band ${index + 1}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+        listOf(0, 1).forEach { ch ->
+            FilterChip(
+                selected = ch == selectedChannel,
+                onClick = { onSelectChannel(ch) },
+                label = { Text(if (ch == 0) "Ch A" else "Ch B") },
+            )
+        }
+        FilterChip(
+            selected = isLinked,
+            onClick = onToggleLink,
+            label = { Text("Link") },
+            leadingIcon = {
+                Icon(
+                    imageVector = if (isLinked) Icons.Filled.Link else Icons.Filled.LinkOff,
+                    contentDescription = null,
                 )
-                Text(
-                    text = if (!band.enabled) "disabled"
-                    else "${band.frequencyHz} Hz • Q ${"%.2f".format(band.q)} • ${"%.1f".format(band.gainDb)} dB",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            },
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Box {
+            IconButton(onClick = { menuOpen = true }) {
+                Icon(Icons.Filled.MoreVert, contentDescription = "Channel options")
+            }
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+            ) {
+                DropdownMenuItem(
+                    text = { Text("Copy Ch A → Ch B") },
+                    leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onCopy(0, 1)
+                    },
+                )
+                DropdownMenuItem(
+                    text = { Text("Copy Ch B → Ch A") },
+                    leadingIcon = { Icon(Icons.Filled.ContentCopy, contentDescription = null) },
+                    onClick = {
+                        menuOpen = false
+                        onCopy(1, 0)
+                    },
                 )
             }
         }
     }
 }
 
+private enum class EditTarget { Freq, Gain, Q }
+
 @Composable
-private fun EqDetail(
+private fun BandCard(
     index: Int,
     band: EqBand,
+    isSelected: Boolean,
+    isExpanded: Boolean,
+    onToggleExpanded: () -> Unit,
     onChange: (EqBand) -> Unit,
-    onBack: () -> Unit,
-    showBack: Boolean,
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    var editing by remember { mutableStateOf<EditTarget?>(null) }
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.secondaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    Card(
+        onClick = onToggleExpanded,
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            if (showBack) OutlinedButton(onClick = onBack) { Text("Back") }
-            Text(
-                "Band ${index + 1}",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f),
-            )
-            Switch(checked = band.enabled, onCheckedChange = { onChange(band.copy(enabled = it)) })
-        }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    "Band ${index + 1}",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (!isExpanded && band.enabled) {
+                    Text(
+                        band.summary(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.weight(1f),
+                    )
+                } else {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+                Switch(
+                    checked = band.enabled,
+                    onCheckedChange = { onChange(band.copy(enabled = it)) },
+                )
+            }
 
-        LabeledSlider(
-            label = "Frequency",
-            valueLabel = "${band.frequencyHz} Hz",
-            value = band.frequencyHz.toFloat(),
-            valueRange = 20f..20_000f,
-            onValueChange = { onChange(band.copy(frequencyHz = it.toInt())) },
+            if (isExpanded) {
+                ParameterSlider(
+                    label = "Freq",
+                    sliderValue = freqToSliderValue(band.frequencyHz),
+                    onSliderValueChange = { v ->
+                        val hz = sliderValueToFreq(v).roundToInt().coerceIn(20, 20_000)
+                        onChange(band.copy(frequencyHz = hz))
+                    },
+                    valueLabel = formatFreq(band.frequencyHz),
+                    onLabelClick = { editing = EditTarget.Freq },
+                )
+                ParameterSlider(
+                    label = "Gain",
+                    sliderValue = band.gainDb,
+                    valueRange = G_MIN..G_MAX,
+                    steps = GAIN_STEPS,
+                    onSliderValueChange = { v ->
+                        onChange(band.copy(gainDb = v.coerceIn(G_MIN, G_MAX)))
+                    },
+                    valueLabel = "%+.1f dB".format(band.gainDb),
+                    onLabelClick = { editing = EditTarget.Gain },
+                )
+                ParameterSlider(
+                    label = "Q",
+                    sliderValue = qToSliderValue(band.q.toFloat()),
+                    onSliderValueChange = { v ->
+                        val q = sliderValueToQ(v).toDouble().coerceIn(Q_MIN, Q_MAX)
+                        onChange(band.copy(q = q))
+                    },
+                    valueLabel = "Q %.2f".format(band.q),
+                    onLabelClick = { editing = EditTarget.Q },
+                )
+            }
+        }
+    }
+
+    when (editing) {
+        EditTarget.Freq -> NumericEditDialog(
+            title = "Band ${index + 1} · Frequency",
+            initialText = band.frequencyHz.toString(),
+            unitSuffix = "Hz",
+            rangeHint = "20 – 20000 Hz",
+            keyboardType = KeyboardType.Number,
+            parse = ::parseFreqInput,
+            onCommit = { hz -> onChange(band.copy(frequencyHz = hz)) },
+            onDismiss = { editing = null },
         )
-        LabeledSlider(
-            label = "Q",
-            valueLabel = "%.2f".format(band.q),
-            value = band.q.toFloat(),
-            valueRange = 0.1f..10f,
-            onValueChange = { onChange(band.copy(q = it.toDouble())) },
+        EditTarget.Gain -> NumericEditDialog(
+            title = "Band ${index + 1} · Gain",
+            initialText = "%.1f".format(band.gainDb),
+            unitSuffix = "dB",
+            rangeHint = "−12.0 to +12.0 dB (0.1 dB step)",
+            keyboardType = KeyboardType.Number,
+            parse = ::parseGainInput,
+            onCommit = { g -> onChange(band.copy(gainDb = g)) },
+            onDismiss = { editing = null },
         )
-        LabeledSlider(
-            label = "Gain",
-            valueLabel = "${"%.1f".format(band.gainDb)} dB",
-            value = band.gainDb,
-            valueRange = -12f..12f,
-            onValueChange = { onChange(band.copy(gainDb = it)) },
+        EditTarget.Q -> NumericEditDialog(
+            title = "Band ${index + 1} · Q factor",
+            initialText = "%.2f".format(band.q),
+            unitSuffix = "",
+            rangeHint = "0.10 – 10.00",
+            keyboardType = KeyboardType.Number,
+            parse = ::parseQInput,
+            onCommit = { q -> onChange(band.copy(q = q)) },
+            onDismiss = { editing = null },
+        )
+        null -> Unit
+    }
+}
+
+private fun EqBand.summary(): String =
+    "${formatFreq(frequencyHz)} · ${"%+.1f".format(gainDb)} dB · Q ${"%.2f".format(q)}"
+
+@Composable
+private fun ParameterSlider(
+    label: String,
+    sliderValue: Float,
+    onSliderValueChange: (Float) -> Unit,
+    valueLabel: String,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    onLabelClick: (() -> Unit)? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.width(36.dp),
+        )
+        Slider(
+            value = sliderValue,
+            onValueChange = onSliderValueChange,
+            valueRange = valueRange,
+            steps = steps,
+            modifier = Modifier.weight(1f),
+        )
+        val valueModifier = Modifier
+            .width(88.dp)
+            .let { if (onLabelClick != null) it.clickable(onClick = onLabelClick) else it }
+            .padding(vertical = 10.dp, horizontal = 4.dp)
+        Text(
+            valueLabel,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (onLabelClick != null) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                LocalContentColor.current
+            },
+            modifier = valueModifier,
+            textAlign = TextAlign.End,
         )
     }
 }
 
 @Composable
-private fun LabeledSlider(
-    label: String,
-    valueLabel: String,
-    value: Float,
-    valueRange: ClosedFloatingPointRange<Float>,
-    onValueChange: (Float) -> Unit,
+private fun EqChart(
+    bands: List<EqBand>,
+    selectedIndex: Int,
+    onBandSelect: (Int) -> Unit,
+    onBandUpdate: (Int, EqBand) -> Unit,
+    modifier: Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(label, style = MaterialTheme.typography.titleSmall)
-            Text(valueLabel, style = MaterialTheme.typography.titleSmall)
+    val bandsLatest by rememberUpdatedState(bands)
+    val selectedLatest by rememberUpdatedState(selectedIndex)
+    var drag by remember { mutableStateOf<Pair<Int, EqBand>?>(null) }
+
+    val effectiveBands: List<EqBand> = drag?.let { (idx, b) ->
+        if (idx in bands.indices) bands.toMutableList().also { it[idx] = b } else bands
+    } ?: bands
+
+    val surface = MaterialTheme.colorScheme.surfaceVariant
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val zeroLineColor = MaterialTheme.colorScheme.outline
+    val curveColor = MaterialTheme.colorScheme.primary
+    val markerColor = MaterialTheme.colorScheme.primary
+    val markerSelectedColor = MaterialTheme.colorScheme.tertiary
+    val disabledColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
+    val markerInnerColor = MaterialTheme.colorScheme.onPrimary
+
+    Canvas(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(surface)
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { offset ->
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        val tolPx = 32.dp.toPx()
+                        var bestIdx = -1
+                        var bestDist = tolPx
+                        bandsLatest.forEachIndexed { i, b ->
+                            val mx = freqToX(b.frequencyHz.toFloat(), w)
+                            val my = gainToY(b.gainDb, h)
+                            val dx = mx - offset.x
+                            val dy = my - offset.y
+                            val d = sqrt(dx * dx + dy * dy)
+                            if (d < bestDist) {
+                                bestDist = d
+                                bestIdx = i
+                            }
+                        }
+                        if (bestIdx >= 0) {
+                            drag = bestIdx to bandsLatest[bestIdx].copy(enabled = true)
+                            onBandSelect(bestIdx)
+                        }
+                    },
+                    onDrag = { change, _ ->
+                        val current = drag ?: return@detectDragGestures
+                        change.consume()
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        val pos = change.position
+                        val newFreq = xToFreq(pos.x.coerceIn(0f, w), w)
+                            .roundToInt().coerceIn(20, 20_000)
+                        val newGain = yToGain(pos.y.coerceIn(0f, h), h)
+                            .coerceIn(G_MIN, G_MAX)
+                        drag = current.first to current.second.copy(
+                            frequencyHz = newFreq,
+                            gainDb = newGain,
+                        )
+                    },
+                    onDragEnd = {
+                        val (idx, band) = drag ?: return@detectDragGestures
+                        onBandUpdate(idx, band)
+                        drag = null
+                    },
+                    onDragCancel = { drag = null },
+                )
+            }
+    ) {
+        val w = size.width
+        val h = size.height
+        val gridStroke = 1.dp.toPx()
+        val zeroStroke = 1.5.dp.toPx()
+        val curveStroke = 2.5.dp.toPx()
+        val markerRadius = 7.dp.toPx()
+        val markerSelectedRadius = 10.dp.toPx()
+        val markerInnerRadius = 2.5.dp.toPx()
+
+        val freqGridHz = listOf(50.0, 100.0, 200.0, 500.0, 1000.0, 2000.0, 5000.0, 10000.0)
+        freqGridHz.forEach { f ->
+            val x = freqToX(f.toFloat(), w)
+            drawLine(gridColor, Offset(x, 0f), Offset(x, h), strokeWidth = gridStroke)
         }
-        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange)
+        listOf(-12f, -6f, 6f, 12f).forEach { g ->
+            val y = gainToY(g, h)
+            drawLine(gridColor, Offset(0f, y), Offset(w, y), strokeWidth = gridStroke)
+        }
+        val zeroY = gainToY(0f, h)
+        drawLine(zeroLineColor, Offset(0f, zeroY), Offset(w, zeroY), strokeWidth = zeroStroke)
+
+        val path = Path()
+        for (i in 0..CURVE_SAMPLES) {
+            val t = i.toDouble() / CURVE_SAMPLES
+            val f = F_MIN * (F_MAX / F_MIN).pow(t)
+            val dB = totalResponseDb(f, effectiveBands).toFloat()
+            val x = (t * w).toFloat()
+            val y = gainToY(dB.coerceIn(G_MIN - 6f, G_MAX + 6f), h)
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        drawPath(
+            path,
+            color = curveColor,
+            style = Stroke(width = curveStroke, cap = StrokeCap.Round),
+        )
+
+        effectiveBands.forEachIndexed { i, b ->
+            val mx = freqToX(b.frequencyHz.toFloat(), w)
+            val my = gainToY(b.gainDb, h)
+            val isSelected = i == selectedLatest
+            val color = when {
+                !b.enabled -> disabledColor
+                isSelected -> markerSelectedColor
+                else -> markerColor
+            }
+            val r = if (isSelected) markerSelectedRadius else markerRadius
+            drawCircle(color = color, radius = r, center = Offset(mx, my))
+            if (b.enabled) {
+                drawCircle(
+                    color = markerInnerColor,
+                    radius = markerInnerRadius,
+                    center = Offset(mx, my),
+                )
+            }
+        }
     }
+}
+
+private fun freqToX(freqHz: Float, widthPx: Float): Float {
+    val lf = log10(freqHz.coerceAtLeast(F_MIN.toFloat()).toDouble())
+    val lmin = log10(F_MIN)
+    val lmax = log10(F_MAX)
+    return ((lf - lmin) / (lmax - lmin) * widthPx).toFloat()
+}
+
+private fun xToFreq(x: Float, widthPx: Float): Float {
+    val lmin = log10(F_MIN)
+    val lmax = log10(F_MAX)
+    val lf = lmin + (x / widthPx).toDouble() * (lmax - lmin)
+    return 10.0.pow(lf).toFloat()
+}
+
+private fun gainToY(gainDb: Float, heightPx: Float): Float =
+    (G_MAX - gainDb) / (G_MAX - G_MIN) * heightPx
+
+private fun yToGain(y: Float, heightPx: Float): Float =
+    G_MAX - (y / heightPx) * (G_MAX - G_MIN)
+
+private fun freqToSliderValue(freqHz: Int): Float {
+    val lf = log10(freqHz.coerceAtLeast(F_MIN.toInt()).toDouble())
+    val lmin = log10(F_MIN)
+    val lmax = log10(F_MAX)
+    return ((lf - lmin) / (lmax - lmin)).toFloat().coerceIn(0f, 1f)
+}
+
+private fun sliderValueToFreq(value: Float): Float {
+    val lmin = log10(F_MIN)
+    val lmax = log10(F_MAX)
+    val lf = lmin + value.coerceIn(0f, 1f) * (lmax - lmin)
+    return 10.0.pow(lf).toFloat()
+}
+
+private fun qToSliderValue(q: Float): Float {
+    val lmin = log10(Q_MIN)
+    val lmax = log10(Q_MAX)
+    val lq = log10(q.toDouble().coerceAtLeast(Q_MIN))
+    return ((lq - lmin) / (lmax - lmin)).toFloat().coerceIn(0f, 1f)
+}
+
+private fun sliderValueToQ(value: Float): Float {
+    val lmin = log10(Q_MIN)
+    val lmax = log10(Q_MAX)
+    val lq = lmin + value.coerceIn(0f, 1f) * (lmax - lmin)
+    return 10.0.pow(lq).toFloat()
+}
+
+private fun formatFreq(hz: Int): String = when {
+    hz >= 1000 -> {
+        val kHz = hz / 1000.0
+        val s = "%.2f".format(kHz).trimEnd('0').trimEnd('.')
+        "$s kHz"
+    }
+    else -> "$hz Hz"
+}
+
+/** Analog peaking-filter magnitude in dB — close enough for visualization. */
+private fun bandResponseDb(freqHz: Double, band: EqBand): Double {
+    if (!band.enabled || band.gainDb == 0f) return 0.0
+    val f0 = band.frequencyHz.toDouble()
+    if (f0 <= 0) return 0.0
+    val q = band.q.coerceAtLeast(0.01)
+    val gLin2 = 10.0.pow(band.gainDb.toDouble() / 10.0)
+    val term = q * (freqHz / f0 - f0 / freqHz)
+    val magSquared = 1.0 + (gLin2 - 1.0) / (1.0 + term * term)
+    return 10.0 * log10(magSquared.coerceAtLeast(1e-12))
+}
+
+private fun totalResponseDb(freqHz: Double, bands: List<EqBand>): Double =
+    bands.sumOf { bandResponseDb(freqHz, it) }
+
+@Composable
+private fun <T> NumericEditDialog(
+    title: String,
+    initialText: String,
+    unitSuffix: String,
+    rangeHint: String,
+    keyboardType: KeyboardType,
+    parse: (String) -> Result<T>,
+    onCommit: (T) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember {
+        mutableStateOf(
+            TextFieldValue(initialText, selection = TextRange(0, initialText.length))
+        )
+    }
+    var error by remember { mutableStateOf<String?>(null) }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+
+    val tryCommit = {
+        parse(text.text)
+            .onSuccess { value ->
+                onCommit(value)
+                onDismiss()
+            }
+            .onFailure { error = it.message ?: "Invalid value" }
+        Unit
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = {
+                    text = it
+                    error = null
+                },
+                isError = error != null,
+                singleLine = true,
+                suffix = if (unitSuffix.isEmpty()) null else { @Composable { Text(unitSuffix) } },
+                supportingText = { Text(error ?: rangeHint) },
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = keyboardType,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { tryCommit() }),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(focusRequester),
+            )
+        },
+        confirmButton = { TextButton(onClick = tryCommit) { Text("OK") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+private fun parseFreqInput(text: String): Result<Int> {
+    val n = text.trim().toIntOrNull()
+        ?: return Result.failure(IllegalArgumentException("Enter a whole number of hertz"))
+    if (n !in 20..20_000) {
+        return Result.failure(IllegalArgumentException("Must be between 20 and 20000 Hz"))
+    }
+    return Result.success(n)
+}
+
+private fun parseGainInput(text: String): Result<Float> {
+    val raw = text.trim().replace(',', '.').toFloatOrNull()
+        ?: return Result.failure(IllegalArgumentException("Enter a number"))
+    if (raw < G_MIN || raw > G_MAX) {
+        return Result.failure(
+            IllegalArgumentException("Must be between %+.1f and %+.1f dB".format(G_MIN, G_MAX))
+        )
+    }
+    val snapped = ((raw * 10f).roundToInt() / 10f).coerceIn(G_MIN, G_MAX)
+    return Result.success(snapped)
+}
+
+private fun parseQInput(text: String): Result<Double> {
+    val raw = text.trim().replace(',', '.').toDoubleOrNull()
+        ?: return Result.failure(IllegalArgumentException("Enter a number"))
+    if (raw < Q_MIN || raw > Q_MAX) {
+        return Result.failure(
+            IllegalArgumentException("Must be between %.2f and %.2f".format(Q_MIN, Q_MAX))
+        )
+    }
+    return Result.success(raw)
 }

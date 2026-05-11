@@ -21,7 +21,10 @@ class DeviceRepositoryImpl @Inject constructor(
 ) : DeviceRepository {
 
     override fun observeSavedDevices(): Flow<List<SavedDevice>> =
-        dao.observeAll().map { list -> list.mapNotNull { it.toDomain() } }
+        dao.observeAll().map { list ->
+            list.filterNot { it.btAddress.startsWith(OFFLINE_PREFIX) }
+                .mapNotNull { it.toDomain() }
+        }
 
     override suspend fun remember(address: String, alias: String?, info: DeviceInfo) =
         withContext(io) {
@@ -54,6 +57,10 @@ class DeviceRepositoryImpl @Inject constructor(
 
     override suspend fun find(address: String): SavedDevice? = withContext(io) {
         dao.findByAddress(address)?.toDomain()
+    }
+
+    private companion object {
+        const val OFFLINE_PREFIX = "offline:"
     }
 
     private fun DeviceEntity.toDomain(): SavedDevice? {
