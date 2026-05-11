@@ -4,6 +4,8 @@ import com.github.iscle.gladendsp.data.protocol.biquad.BiQuadCalculator.Companio
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.exp
+import kotlin.math.pow
+import kotlin.math.roundToLong
 import kotlin.math.sin
 import kotlin.math.sqrt
 
@@ -93,7 +95,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
             q = 1.0
         }
 
-        val a = Math.pow(10.0, gainDb / 40.0)
+        val a = 10.0.pow(gainDb / 40.0)
         val omega = 2.0 * PI * (freqHz / sampleRateHz)
         val sinOmega = sin(omega)
         val cosOmega = cos(omega)
@@ -209,9 +211,9 @@ class BiQuadCalculator(val sampleRateHz: Double) {
 
     /** Clamp [value] to the representable range of the 5.23 fixed-point format. */
     fun quantize(value: Double): Double {
-        val maxPositive = Math.pow(2.0, (INTEGER_BITS - 1).toDouble()) -
-                Math.pow(2.0, -FRACTION_BITS.toDouble())
-        val maxNegative = -Math.pow(2.0, (INTEGER_BITS - 1).toDouble())
+        val maxPositive = 2.0.pow((INTEGER_BITS - 1).toDouble()) -
+                2.0.pow(-FRACTION_BITS.toDouble())
+        val maxNegative = -2.0.pow((INTEGER_BITS - 1).toDouble())
         return if (value <= 0.0) maxOf(value, maxNegative) else minOf(value, maxPositive)
     }
 
@@ -224,7 +226,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
         val out = ByteArray(4)
         val negative = value < 0.0
         val magnitude = if (negative) -value else value
-        var raw = (magnitude * Math.pow(2.0, FRACTION_BITS.toDouble())).toInt()
+        var raw = (magnitude * 2.0.pow(FRACTION_BITS.toDouble())).toInt()
         if (negative) raw -= 1
         for (i in 0 until 4) out[i] = (raw shr (8 * (3 - i))).toByte()
         if (negative) {
@@ -287,7 +289,7 @@ class BiQuadCalculator(val sampleRateHz: Double) {
         val b0 = if (negative) (bytes[0].toInt().inv() and 0x7F) else (bytes[0].toInt() and 0xFF)
         val b1 = if (negative) bytes[1].toInt().inv() and 0xFF else bytes[1].toInt() and 0xFF
         val raw = (b0 shl 8) or b1
-        val result = Math.round((raw / 1024.0) * 1000.0).toFloat() / 1000f
+        val result = ((raw / 1024.0) * 1000.0).roundToLong().toFloat() / 1000f
         return if (negative) -result else result
     }
 

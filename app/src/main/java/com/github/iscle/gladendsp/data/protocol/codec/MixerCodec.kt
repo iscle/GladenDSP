@@ -75,5 +75,5 @@ object MixerCodec {
     }
 
     const val PASSWORD_BYTES = 4
-    val PASSWORD_PORT: Byte = 5
+    const val PASSWORD_PORT: Byte = 5
 }

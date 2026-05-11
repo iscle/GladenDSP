@@ -4,7 +4,6 @@ import com.github.iscle.gladendsp.data.protocol.Checksum
 import com.github.iscle.gladendsp.data.protocol.Frame
 import com.github.iscle.gladendsp.data.protocol.Opcodes
 import com.github.iscle.gladendsp.data.protocol.StatusByte
-import com.github.iscle.gladendsp.domain.model.MixerSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals

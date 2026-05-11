@@ -3,10 +3,10 @@ package com.github.iscle.gladendsp.data.protocol.biquad
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.pow
 
 class BiQuadCalculatorTest {
 
@@ -49,7 +49,7 @@ class BiQuadCalculatorTest {
     }
 
     @Test fun `quantize clamps positives to representable max`() {
-        val max = Math.pow(2.0, 4.0) - Math.pow(2.0, -23.0)
+        val max = 2.0.pow(4.0) - 2.0.pow(-23.0)
         assertEquals(max, calc.quantize(99.0), 0.0)
     }
 

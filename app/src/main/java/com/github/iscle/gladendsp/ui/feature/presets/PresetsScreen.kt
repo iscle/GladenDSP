@@ -227,7 +227,7 @@ private fun ImportDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(pending.sourceLabel)
                 Text(
-                    "Source model: ${if (pending.presetModelKey.isEmpty()) "—" else pending.presetModelKey}",
+                    "Source model: ${pending.presetModelKey.ifEmpty { "—" }}",
                     style = MaterialTheme.typography.bodySmall,
                 )
                 Text("Choose destination slot:", style = MaterialTheme.typography.bodyMedium)

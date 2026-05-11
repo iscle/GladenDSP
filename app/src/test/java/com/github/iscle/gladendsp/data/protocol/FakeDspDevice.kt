@@ -1,7 +1,6 @@
 package com.github.iscle.gladendsp.data.protocol
 
 import com.github.iscle.gladendsp.data.protocol.codec.IdentificationCodec
-import com.github.iscle.gladendsp.data.protocol.SampleRate
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.MixerSettings

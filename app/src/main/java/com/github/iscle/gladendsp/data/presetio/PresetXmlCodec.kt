@@ -206,8 +206,8 @@ class PresetXmlCodec @Inject constructor() {
             if (pairNode.tagName != "Pair") continue
             val pairIndex = pairNode.intAttr("Index", default = -1)
             if (pairIndex !in pairs.indices) continue
-            var workingA = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
-            var workingB = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
+            val workingA = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
+            val workingB = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
             for (channelNode in pairNode.elementChildren()) {
                 if (channelNode.tagName != "Channel") continue
                 val side = channelNode.getAttribute("Name")
@@ -241,8 +241,8 @@ class PresetXmlCodec @Inject constructor() {
             if (pairNode.tagName != "Pair") continue
             val pairIndex = pairNode.intAttr("Index", default = -1)
             if (pairIndex !in pairs.indices) continue
-            var workingA = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
-            var workingB = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
+            val workingA = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
+            val workingB = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
             for (channelNode in pairNode.elementChildren()) {
                 if (channelNode.tagName != "Channel") continue
                 val side = channelNode.getAttribute("Name")
