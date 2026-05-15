@@ -5,6 +5,7 @@ import com.github.iscle.gladendsp.data.protocol.Frame
 import com.github.iscle.gladendsp.data.transport.BluetoothSppTransport
 import com.github.iscle.gladendsp.data.transport.UsbSerialTransport
 import com.github.iscle.gladendsp.di.ApplicationScope
+import com.github.iscle.gladendsp.domain.connection.ConnectionEvent
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.editorAddress
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
@@ -13,10 +14,14 @@ import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.DeviceRepository
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
@@ -37,7 +42,34 @@ class ConnectionRepositoryImpl @Inject constructor(
     private val _activePreset = MutableStateFlow(PresetSlot.Preset1)
     override val activePreset: StateFlow<PresetSlot> = _activePreset.asStateFlow()
 
+    private val _events = MutableSharedFlow<ConnectionEvent>(extraBufferCapacity = 4)
+    override val events: SharedFlow<ConnectionEvent> = _events.asSharedFlow()
+
     private val connectionMutex = Mutex()
+
+    init {
+        // Surface transport-level "the remote went away" failures as a single
+        // Lost event + a flip to Disconnected. We deliberately don't grab the
+        // mutex here — the transport already nulled its own socket, and a
+        // user-initiated disconnect path would have set state to Disconnected
+        // before the read loop's finally ran.
+        appScope.launch {
+            merge(
+                bluetoothTransport.unexpectedDisconnects,
+                usbTransport.unexpectedDisconnects,
+            ).collect { reason ->
+                if (_state.value is ConnectionState.Connected ||
+                    _state.value is ConnectionState.Handshaking ||
+                    _state.value is ConnectionState.Connecting
+                ) {
+                    Timber.w("Transport went away: %s", reason)
+                    deviceInfo = null
+                    _state.value = ConnectionState.Disconnected
+                    _events.tryEmit(ConnectionEvent.Lost(reason))
+                }
+            }
+        }
+    }
 
     /**
      * Routing knob — flips based on the address scheme passed to [connect].

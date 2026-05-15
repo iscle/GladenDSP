@@ -21,9 +21,14 @@ internal inline fun <T : Any> releaseIfStillOwned(
     get: () -> T?,
     set: (T?) -> Unit,
     close: (T) -> Unit,
+    onReleased: () -> Unit = {},
 ) {
     if (get() === owned) {
         runCatching { close(owned) }.onFailure { Timber.w(it, "release close failed") }
         set(null)
+        // Loop exited without an explicit disconnect having cleared us first —
+        // this is the "transport died on us" case and the transport will
+        // typically want to surface it as an unexpected-disconnect event.
+        onReleased()
     }
 }

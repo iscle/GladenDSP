@@ -20,6 +20,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -75,6 +76,15 @@ class BluetoothSppTransport @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + io)
     private var readerJob: Job? = null
     private var socket: BluetoothSocket? = null
+
+    /**
+     * Emits when the read loop dies and we still owned the socket — i.e. the
+     * remote went away without an explicit [disconnect] call. Repository code
+     * subscribes to this to turn it into a user-visible "connection lost"
+     * event.
+     */
+    private val _unexpectedDisconnects = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val unexpectedDisconnects: SharedFlow<String> = _unexpectedDisconnects.asSharedFlow()
 
     /** Whether [connect] has succeeded and the socket is still open. */
     val isOpen: Boolean get() = socket?.isConnected == true
@@ -252,11 +262,13 @@ class BluetoothSppTransport @Inject constructor(
     private suspend fun readLoop(owned: BluetoothSocket, input: InputStream) {
         val buf = ByteArray(MAX_FRAME_BYTES)
         var pending = ByteArray(0)
+        var failureReason: String? = null
         try {
             while (true) {
                 val n = input.read(buf)
                 if (n < 0) {
                     Timber.w("BT stream closed")
+                    failureReason = "Bluetooth connection closed"
                     break
                 }
                 if (n == 0) continue
@@ -266,12 +278,18 @@ class BluetoothSppTransport @Inject constructor(
             }
         } catch (e: IOException) {
             Timber.e(e, "BT read error")
+            failureReason = e.message?.takeIf { it.isNotBlank() } ?: "Bluetooth read error"
         } finally {
             releaseIfStillOwned(
                 owned = owned,
                 get = { socket },
                 set = { socket = it },
                 close = { it.close() },
+                onReleased = {
+                    // Only fires when the loop died unexpectedly — an explicit
+                    // disconnect() would have already nulled out `socket`.
+                    _unexpectedDisconnects.tryEmit(failureReason ?: "Bluetooth connection lost")
+                },
             )
         }
     }

@@ -23,6 +23,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -74,6 +75,14 @@ class UsbSerialTransport @Inject constructor(
     private var readerJob: Job? = null
     private var port: UsbSerialPort? = null
     private var permissionReceiver: BroadcastReceiver? = null
+
+    /**
+     * Emits when the read loop dies and we still owned the port — i.e. the
+     * cable was pulled or the device crashed without an explicit [disconnect]
+     * call. Repository code subscribes to surface a user-visible event.
+     */
+    private val _unexpectedDisconnects = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val unexpectedDisconnects: SharedFlow<String> = _unexpectedDisconnects.asSharedFlow()
 
     val isOpen: Boolean get() = port?.isOpen == true
 
@@ -206,6 +215,7 @@ class UsbSerialTransport @Inject constructor(
     private suspend fun readLoop(p: UsbSerialPort) {
         val buf = ByteArray(MAX_READ_BYTES)
         var pending = ByteArray(0)
+        var failureReason: String? = null
         try {
             while (true) {
                 val n = p.read(buf, READ_TIMEOUT_MS)
@@ -216,12 +226,18 @@ class UsbSerialTransport @Inject constructor(
             }
         } catch (e: IOException) {
             Timber.e(e, "USB read error")
+            failureReason = e.message?.takeIf { it.isNotBlank() } ?: "USB read error"
         } finally {
             releaseIfStillOwned(
                 owned = p,
                 get = { port },
                 set = { port = it },
                 close = { it.close() },
+                onReleased = {
+                    // Only fires when the loop died unexpectedly — an explicit
+                    // disconnect() would have already nulled out `port`.
+                    _unexpectedDisconnects.tryEmit(failureReason ?: "USB device disconnected")
+                },
             )
         }
     }

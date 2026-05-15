@@ -18,7 +18,4 @@ class GladenDspApp : Application() {
         }
         Timber.i("Gladen DSP started (debug=%s)", BuildConfig.DEBUG)
     }
-
-    companion object {
-    }
 }

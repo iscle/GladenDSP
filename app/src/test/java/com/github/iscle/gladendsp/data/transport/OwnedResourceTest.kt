@@ -1,5 +1,6 @@
 package com.github.iscle.gladendsp.data.transport
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -65,5 +66,37 @@ class OwnedResourceTest {
             close = { error("device hardware threw on close") },
         )
         assertNull(current)
+    }
+
+    @Test fun `onReleased fires only when we actually cleared the shared ref`() {
+        // Case 1: still owns → cleared, callback runs. Represents the "transport
+        // died on us" path that the unexpected-disconnect event hooks into.
+        val r = Resource()
+        var current: Resource? = r
+        var notified = 0
+        releaseIfStillOwned(
+            owned = r,
+            get = { current },
+            set = { current = it },
+            close = { it.close() },
+            onReleased = { notified++ },
+        )
+        assertEquals(1, notified)
+
+        // Case 2: ownership moved on (explicit disconnect already nulled or
+        // a reconnect swapped in a new resource) → callback must NOT fire,
+        // otherwise we'd emit a spurious "connection lost" notification.
+        val newer = Resource()
+        current = newer
+        var notifiedAgain = 0
+        releaseIfStillOwned(
+            owned = r,
+            get = { current },
+            set = { current = it },
+            close = { it.close() },
+            onReleased = { notifiedAgain++ },
+        )
+        assertEquals(0, notifiedAgain)
+        assertSame(newer, current)
     }
 }

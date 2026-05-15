@@ -2,14 +2,23 @@ package com.github.iscle.gladendsp.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.github.iscle.gladendsp.domain.connection.ConnectionEvent
+import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.ui.feature.channel.ChannelInspectorScreen
 import com.github.iscle.gladendsp.ui.feature.chart.ChartScreen
 import com.github.iscle.gladendsp.ui.feature.connecting.ConnectingScreen
@@ -32,14 +41,48 @@ import com.github.iscle.gladendsp.ui.feature.terminal.TerminalScreen
 fun GladenNavDisplay(
     startRoute: Route,
     modifier: Modifier = Modifier,
+    monitor: ConnectionMonitorViewModel = hiltViewModel(),
 ) {
     val backStack = remember { mutableStateListOf<Any>(startRoute) }
     val popBack: () -> Unit = { backStack.removeLastOrNull() }
+    val snackbarHostState = remember { SnackbarHostState() }
 
-    NavDisplay(
-        modifier = modifier.fillMaxSize(),
-        backStack = backStack,
-        onBack = popBack,
+    val connectionState by monitor.state.collectAsStateWithLifecycle()
+    val previousConnection = remember { mutableStateOf(connectionState) }
+    LaunchedEffect(connectionState) {
+        val prev = previousConnection.value
+        // Only bounce back when an active session ends — Connected/Handshaking/
+        // Connecting -> Disconnected. Starting from Disconnected (cold start)
+        // must not auto-route or we'd overwrite the post-onboarding flow.
+        val wasActive = prev is ConnectionState.Connected ||
+            prev is ConnectionState.Handshaking ||
+            prev is ConnectionState.Connecting
+        if (wasActive && connectionState is ConnectionState.Disconnected) {
+            val current = backStack.lastOrNull()
+            if (current != Route.Devices &&
+                current != Route.PickModel &&
+                current != Route.Onboarding
+            ) {
+                backStack.resetTo(Route.Devices)
+            }
+        }
+        previousConnection.value = connectionState
+    }
+    LaunchedEffect(Unit) {
+        monitor.events.collect { event ->
+            when (event) {
+                is ConnectionEvent.Lost -> snackbarHostState.showSnackbar(
+                    "Connection lost: ${event.reason}",
+                )
+            }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        NavDisplay(
+            modifier = Modifier.fillMaxSize(),
+            backStack = backStack,
+            onBack = popBack,
         entryProvider = entryProvider {
             entry<Route.Onboarding> {
                 OnboardingScreen(onContinue = { backStack.resetTo(Route.Devices) })
@@ -103,7 +146,12 @@ fun GladenNavDisplay(
                 )
             }
         },
-    )
+        )
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
 }
 
 private fun MutableList<Any>.resetTo(route: Route) {

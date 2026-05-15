@@ -1,8 +1,10 @@
 package com.github.iscle.gladendsp.domain.repository
 
+import com.github.iscle.gladendsp.domain.connection.ConnectionEvent
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -20,6 +22,12 @@ import kotlinx.coroutines.flow.StateFlow
 interface ConnectionRepository {
     val state: StateFlow<ConnectionState>
     val activePreset: StateFlow<PresetSlot>
+
+    /**
+     * One-shot events that complement [state] — currently only fired when a
+     * transport dies without an explicit [disconnect] call.
+     */
+    val events: Flow<ConnectionEvent>
 
     suspend fun connect(address: String)
     suspend fun disconnect()
