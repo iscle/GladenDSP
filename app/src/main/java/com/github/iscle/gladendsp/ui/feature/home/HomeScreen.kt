@@ -77,6 +77,7 @@ fun HomeScreen(
     onOpenPresets: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPickModel: () -> Unit,
+    onDisconnected: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -102,7 +103,10 @@ fun HomeScreen(
                     state = state.connection,
                     onConnect = onOpenDevices,
                     onPickModel = onOpenPickModel,
-                    onDisconnect = viewModel::disconnect,
+                    onDisconnect = {
+                        viewModel.disconnect()
+                        onDisconnected()
+                    },
                 )
             }
 

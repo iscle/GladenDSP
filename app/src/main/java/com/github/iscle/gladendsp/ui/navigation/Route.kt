@@ -36,4 +36,8 @@ sealed interface Route {
     data object Terminal : Route
     @Serializable
     data object PickModel : Route
+    @Serializable
+    data object SyncOnConnect : Route
+    @Serializable
+    data class Connecting(val address: String, val alias: String?) : Route
 }

@@ -113,9 +113,8 @@ class MixerViewModel @Inject constructor(
         val newPreset = preset.copy(mixer = preset.mixer.copy(inputs = newInputs))
         presetRepo.saveSlot(address, uiState.value.activePreset, newPreset, markDirty = true)
         if (uiState.value.connection.isOnDevice) withContext(io) {
-            val bytes = ByteArray(MixerSettings.MATRIX_BYTES) { updated[it].toByte() }
             val result = connectionImpl.exchanger()
-                .writeMixerMatrix(uiState.value.activePreset, input + 1, bytes)
+                .writeMixerMatrix(uiState.value.activePreset, input + 1, updated)
             result.onFailure {
                 Timber.w(it, "matrix write failed for input ${input + 1}")
             }

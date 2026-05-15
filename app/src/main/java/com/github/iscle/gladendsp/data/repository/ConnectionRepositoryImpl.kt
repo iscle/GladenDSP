@@ -12,17 +12,14 @@ import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.DeviceRepository
-import dagger.Lazy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,7 +28,6 @@ class ConnectionRepositoryImpl @Inject constructor(
     private val bluetoothTransport: BluetoothSppTransport,
     private val usbTransport: UsbSerialTransport,
     @ApplicationScope private val appScope: CoroutineScope,
-    private val syncDirtyPresets: Lazy<com.github.iscle.gladendsp.domain.usecase.SyncDirtyPresetsUseCase>,
     private val deviceRepo: DeviceRepository,
 ) : ConnectionRepository {
 
@@ -119,11 +115,8 @@ class ConnectionRepositoryImpl @Inject constructor(
             deviceInfo = found
             _state.value = ConnectionState.Connected(address, found)
             Timber.i("Connected: %s firmware=%s", found.model.key, found.firmwareVersion)
-
-            appScope.launch {
-                runCatching { syncDirtyPresets.get().invoke(address) }
-                    .onFailure { Timber.w(it, "sync replay failed") }
-            }
+            // Sync direction (download / keep / reset) is now an explicit user
+            // choice on the SyncOnConnect screen — no implicit replay here.
         } else {
             val gotBytes = unrecognizedRxFromActive() > 0
             val message = if (gotBytes) {

@@ -6,9 +6,7 @@ import com.github.iscle.gladendsp.data.bluetooth.BluetoothPermissions
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
 import com.github.iscle.gladendsp.data.prefs.SettingsDataStore
 import com.github.iscle.gladendsp.data.transport.UsbSerialDevices
-import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
-import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.DeviceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,14 +26,11 @@ data class DevicesUiState(
     val usbDevices: List<UsbSerialDevices.Available> = emptyList(),
     val hasBtPermission: Boolean = false,
     val isScanning: Boolean = false,
-    val connection: ConnectionState = ConnectionState.Disconnected,
-    val isConnecting: Boolean = false,
     val errorMessage: String? = null,
 )
 
 @HiltViewModel
 class DevicesViewModel @Inject constructor(
-    private val connectionRepo: ConnectionRepository,
     private val deviceRepo: DeviceRepository,
     private val bluetoothPaired: BluetoothPairedDevices,
     private val bluetoothPermissions: BluetoothPermissions,
@@ -51,27 +46,14 @@ class DevicesViewModel @Inject constructor(
 
     val uiState: StateFlow<DevicesUiState> = combine(
         deviceRepo.observeSavedDevices(),
-        connectionRepo.state,
         bluetoothScanner.devices,
         bluetoothScanner.isScanning,
         usbDevices.devices,
         combine(transient, permissionTick) { t, _ -> t },
-    ) { values ->
-        @Suppress("UNCHECKED_CAST")
-        val saved = values[0] as List<SavedDevice>
-        @Suppress("UNCHECKED_CAST")
-        val conn = values[1] as ConnectionState
-        @Suppress("UNCHECKED_CAST")
-        val discovered = values[2] as List<BluetoothScanner.Discovered>
-        val scanning = values[3] as Boolean
-        @Suppress("UNCHECKED_CAST")
-        val usb = values[4] as List<com.github.iscle.gladendsp.data.transport.UsbSerialDevices.Available>
-        val t = values[5] as DevicesUiState
-
+    ) { saved, discovered, scanning, usb, t ->
         val hasPermission = bluetoothPermissions.hasConnect()
         t.copy(
             saved = saved,
-            connection = conn,
             // Paired-Bluetooth requires BLUETOOTH_CONNECT to read; USB does not.
             paired = if (hasPermission) bluetoothPaired.list() else emptyList(),
             discovered = discovered,
@@ -95,26 +77,6 @@ class DevicesViewModel @Inject constructor(
     }
 
     fun stopScan() = bluetoothScanner.stop()
-
-    fun connect(address: String, alias: String?) = viewModelScope.launch {
-        bluetoothScanner.stop()
-        transient.update { it.copy(isConnecting = true, errorMessage = null) }
-        connectionRepo.connect(address)
-        val state = connectionRepo.state.value
-        if (state is ConnectionState.Connected) {
-            deviceRepo.remember(address, alias, state.device)
-            settings.setLastDeviceAddress(address)
-            deviceRepo.touchLastConnected(address)
-        }
-        val message = when (state) {
-            is ConnectionState.Connected -> null
-            is ConnectionState.Error -> state.message
-            else -> "Could not connect"
-        }
-        transient.update { it.copy(isConnecting = false, errorMessage = message) }
-    }
-
-    fun disconnect() = viewModelScope.launch { connectionRepo.disconnect() }
 
     fun forget(address: String) = viewModelScope.launch {
         deviceRepo.forget(address)

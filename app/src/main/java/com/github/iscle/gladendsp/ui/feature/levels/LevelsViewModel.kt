@@ -45,10 +45,6 @@ class LevelsViewModel @Inject constructor(
             initialValue = LevelsUiState(),
         )
 
-    fun disconnect() = viewModelScope.launch {
-        connectionRepo.disconnect()
-    }
-
     fun setLevel(channel: Int, raw: Int) {
         levelsRepo.setLevel(channel, raw)
     }

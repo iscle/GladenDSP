@@ -132,8 +132,7 @@ class SyncDirtyPresetsUseCase @Inject constructor(
         // Mixer per input
         for (input in 1..4) {
             val matrix = preset.mixer.inputs[input - 1].matrix
-            val bytes = ByteArray(matrix.size) { matrix[it].toByte() }
-            if (!exchanger.writeMixerMatrix(slot, input, bytes).isSuccess) ok = false
+            if (!exchanger.writeMixerMatrix(slot, input, matrix).isSuccess) ok = false
         }
         // Thresholds
         val thresholds = IntArray(4) { preset.mixer.inputs[it].threshold }

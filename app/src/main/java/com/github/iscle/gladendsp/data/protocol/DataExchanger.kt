@@ -169,7 +169,8 @@ class DataExchanger(
                 ?: Result.failure(IllegalStateException("malformed filter reply"))
         }
 
-    suspend fun readMixerMatrix(preset: PresetSlot, mixerInput: Int): Result<ByteArray> =
+    /** Returns the 16-cell routing matrix as percentages 0..100. */
+    suspend fun readMixerMatrix(preset: PresetSlot, mixerInput: Int): Result<IntArray> =
         withRetry {
             val request = MixerCodec.encodeReadMatrix(preset, mixerInput)
             val reply =
@@ -180,12 +181,13 @@ class DataExchanger(
                 ?: Result.failure(IllegalStateException("malformed mixer reply"))
         }
 
+    /** [matrixPercent] is a 16-cell `IntArray` of percentages 0..100. */
     suspend fun writeMixerMatrix(
         preset: PresetSlot,
         mixerInput: Int,
-        matrix: ByteArray
+        matrixPercent: IntArray
     ): Result<Unit> = withRetry {
-        val request = MixerCodec.encodeWriteMatrix(preset, mixerInput, matrix)
+        val request = MixerCodec.encodeWriteMatrix(preset, mixerInput, matrixPercent)
         val reply =
             exchange(request) { it.cmd == Opcodes.MIXER_RX && it.port == mixerInput.toByte() }
                 ?: return@withRetry Result.failure(IllegalStateException("write mixer timed out"))

@@ -78,8 +78,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.Preset
+import com.github.iscle.gladendsp.ui.designsystem.ChannelColorSwatch
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
+import com.github.iscle.gladendsp.ui.designsystem.colorForChannel
 import com.github.iscle.gladendsp.ui.designsystem.drawChartAxisLabels
 import kotlin.math.log10
 import kotlin.math.pow
@@ -251,6 +253,7 @@ private fun EqEditor(
         }
         if (state.selectedPair < 4) {
             ChannelControls(
+                pair = state.selectedPair,
                 selectedChannel = state.selectedChannel,
                 isLinked = state.isCurrentPairLinked,
                 isOutOfSync = state.isCurrentPairOutOfSync,
@@ -264,6 +267,8 @@ private fun EqEditor(
             bands = state.bandsList,
             shadowBands = if (state.isCurrentPairLinked) state.otherChannelBands else emptyList(),
             selectedIndex = selectedBand,
+            selectedGlobalChannel = state.selectedPair * 2 + state.selectedChannel,
+            shadowGlobalChannel = state.selectedPair * 2 + (1 - state.selectedChannel),
             onBandSelect = { selectedBand = it },
             onBandUpdate = { i, b ->
                 selectedBand = i
@@ -324,6 +329,7 @@ private fun EqEditor(
 
 @Composable
 private fun ChannelControls(
+    pair: Int,
     selectedChannel: Int,
     isLinked: Boolean,
     isOutOfSync: Boolean,
@@ -341,6 +347,7 @@ private fun ChannelControls(
             FilterChip(
                 selected = ch == selectedChannel,
                 onClick = { onSelectChannel(ch) },
+                leadingIcon = { ChannelColorSwatch(channel = pair * 2 + ch) },
                 label = { Text(if (ch == 0) "Ch A" else "Ch B") },
             )
         }
@@ -609,6 +616,8 @@ private fun EqChart(
     bands: List<EqBand>,
     shadowBands: List<EqBand>,
     selectedIndex: Int,
+    selectedGlobalChannel: Int,
+    shadowGlobalChannel: Int,
     onBandSelect: (Int) -> Unit,
     onBandUpdate: (Int, EqBand) -> Unit,
     modifier: Modifier,
@@ -622,11 +631,13 @@ private fun EqChart(
     } ?: bands
 
     val surface = MaterialTheme.colorScheme.surfaceVariant
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    // Chart background is `surfaceVariant`, so `outlineVariant` is too close
+    // in luminance to be visible — bump to `outline` with a soft alpha.
+    val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     val zeroLineColor = MaterialTheme.colorScheme.outline
-    val curveColor = MaterialTheme.colorScheme.primary
-    val shadowCurveColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
-    val markerColor = MaterialTheme.colorScheme.primary
+    val curveColor = colorForChannel(selectedGlobalChannel)
+    val shadowCurveColor = colorForChannel(shadowGlobalChannel).copy(alpha = 0.45f)
+    val markerColor = curveColor
     val markerSelectedColor = MaterialTheme.colorScheme.tertiary
     val disabledColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.35f)
     val markerInnerColor = MaterialTheme.colorScheme.onPrimary

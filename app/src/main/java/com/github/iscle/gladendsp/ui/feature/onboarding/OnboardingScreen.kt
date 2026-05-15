@@ -16,16 +16,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 
@@ -46,9 +49,7 @@ fun OnboardingScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -57,17 +58,27 @@ fun OnboardingScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    "Tune your processor over Bluetooth — levels, EQ, crossovers, and presets, all from your phone.",
+                    "Tune your processor over Bluetooth or USB — levels, EQ, crossovers, and presets, all from your phone.",
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) {
                 FeatureRow(
                     icon = Icons.Default.Bluetooth,
                     title = "Bluetooth access",
-                    subtitle = "Required to find and talk to your DSP over Bluetooth Classic.",
+                    subtitle = "Needed for wireless tuning over Bluetooth Classic. Skip if you'll only connect by USB.",
+                )
+                FeatureRow(
+                    icon = Icons.Default.Usb,
+                    title = "USB serial",
+                    subtitle = "Plug-in tuning over CDC-ACM / FTDI / CP210x. No extra permission needed up front.",
                 )
                 FeatureRow(
                     icon = Icons.Default.Tune,
@@ -81,17 +92,26 @@ fun OnboardingScreen(
                 )
             }
 
-            Spacer(Modifier.fillMaxWidth())
+            Spacer(Modifier.size(16.dp))
 
             Button(
                 onClick = { permissionLauncher.launch(viewModel.requiredPermissions) },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Grant Bluetooth access") }
 
+            TextButton(
+                onClick = {
+                    viewModel.completeOnboarding()
+                    onContinue()
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Continue with USB only") }
+
             Text(
-                "You can change permissions later in Android settings.",
+                "You can grant Bluetooth permission later in Android settings.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
         }

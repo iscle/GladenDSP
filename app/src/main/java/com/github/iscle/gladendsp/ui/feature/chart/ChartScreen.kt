@@ -17,14 +17,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.ui.designsystem.ChannelColorSwatch
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
+import com.github.iscle.gladendsp.ui.designsystem.colorForChannel
 import com.github.iscle.gladendsp.ui.designsystem.drawChartAxisLabels
 import kotlin.math.log10
 
@@ -65,6 +67,7 @@ fun ChartScreen(
                         FilterChip(
                             selected = ch in state.selectedChannels,
                             onClick = { viewModel.toggleChannel(ch) },
+                            leadingIcon = { ChannelColorSwatch(channel = ch) },
                             label = { Text("Ch ${ch + 1}") },
                         )
                     }
@@ -89,6 +92,9 @@ fun ChartScreen(
                             val chartW = size.width - leftMargin
                             val chartH = size.height - bottomMargin
                             if (chartW <= 0f || chartH <= 0f) return@Canvas
+                            val gridStroke = 1.dp.toPx()
+                            val zeroStroke = 1.5.dp.toPx()
+                            val curveStroke = 2.5.dp.toPx()
 
                             val gainToY = { db: Float ->
                                 chartH * (1 - (db - yMin) / (yMax - yMin))
@@ -101,7 +107,7 @@ fun ChartScreen(
                                     gridColor,
                                     Offset(leftMargin, y),
                                     Offset(size.width, y),
-                                    strokeWidth = 1f,
+                                    strokeWidth = gridStroke,
                                 )
                             }
                             val zeroDbY = gainToY(0f)
@@ -109,7 +115,7 @@ fun ChartScreen(
                                 zeroLineColor,
                                 Offset(leftMargin, zeroDbY),
                                 Offset(size.width, zeroDbY),
-                                strokeWidth = 1.5.dp.toPx(),
+                                strokeWidth = zeroStroke,
                             )
 
                             val freqAxis = state.frequencyAxisHz
@@ -130,24 +136,13 @@ fun ChartScreen(
                                         gridColor,
                                         Offset(x, 0f),
                                         Offset(x, chartH),
-                                        strokeWidth = 1f,
+                                        strokeWidth = gridStroke,
                                     )
                                 }
 
-                            val palette = listOf(
-                                Color(0xFFEF5350),
-                                Color(0xFF42A5F5),
-                                Color(0xFF66BB6A),
-                                Color(0xFFFFCA28),
-                                Color(0xFFAB47BC),
-                                Color(0xFF26A69A),
-                                Color(0xFFEC407A),
-                                Color(0xFF7E57C2),
-                            )
-
                             for ((channelIndex, curve) in state.curves) {
                                 if (channelIndex !in state.selectedChannels) continue
-                                val color = palette[channelIndex % palette.size]
+                                val color = colorForChannel(channelIndex)
                                 val path = Path()
                                 for (i in curve.indices) {
                                     val freq = freqAxis[i]
@@ -155,7 +150,11 @@ fun ChartScreen(
                                     val y = gainToY(curve[i].toFloat().coerceIn(yMin, yMax))
                                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                                 }
-                                drawPath(path, color = color, style = Stroke(width = 3f))
+                                drawPath(
+                                    path,
+                                    color = color,
+                                    style = Stroke(width = curveStroke, cap = StrokeCap.Round),
+                                )
                             }
 
                             drawChartAxisLabels(

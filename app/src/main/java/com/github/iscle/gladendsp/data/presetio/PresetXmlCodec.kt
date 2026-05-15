@@ -275,12 +275,12 @@ class PresetXmlCodec @Inject constructor() {
             if (idx !in inputs.indices) continue
             val threshold = inputNode.intAttr("Threshold", default = 0)
             val enabled = inputNode.boolAttr("Enabled")
-            var matrix = IntArray(MixerSettings.MATRIX_BYTES)
+            var matrix = IntArray(MixerSettings.MATRIX_CELLS)
             for (matrixNode in inputNode.elementChildren()) {
                 if (matrixNode.tagName == "Matrix") {
                     val parsed =
                         matrixNode.textContent.split(',').mapNotNull { it.trim().toIntOrNull() }
-                    if (parsed.size == MixerSettings.MATRIX_BYTES) matrix = parsed.toIntArray()
+                    if (parsed.size == MixerSettings.MATRIX_CELLS) matrix = parsed.toIntArray()
                 }
             }
             inputs[idx] =

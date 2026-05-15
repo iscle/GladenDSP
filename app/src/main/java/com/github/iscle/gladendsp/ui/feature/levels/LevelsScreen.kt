@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.domain.model.LevelSettings
+import com.github.iscle.gladendsp.ui.designsystem.ChannelColorSwatch
 import com.github.iscle.gladendsp.ui.designsystem.FeatureScaffold
 import kotlinx.coroutines.launch
 
@@ -159,7 +160,9 @@ private fun ChannelRow(
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                ChannelColorSwatch(channel = channel, size = 14.dp)
                 Text(
                     "Channel ${channel + 1}",
                     style = MaterialTheme.typography.titleMedium,

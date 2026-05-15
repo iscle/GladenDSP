@@ -217,8 +217,12 @@ class UsbSerialTransport @Inject constructor(
         } catch (e: IOException) {
             Timber.e(e, "USB read error")
         } finally {
-            port?.runCatching { close() }
-            port = null
+            releaseIfStillOwned(
+                owned = p,
+                get = { port },
+                set = { port = it },
+                close = { it.close() },
+            )
         }
     }
 

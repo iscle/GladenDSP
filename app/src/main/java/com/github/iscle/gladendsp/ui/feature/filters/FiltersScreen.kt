@@ -712,7 +712,9 @@ private fun FilterChart(
     modifier: Modifier,
 ) {
     val surface = MaterialTheme.colorScheme.surfaceVariant
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    // Chart background is `surfaceVariant`, so `outlineVariant` is too close
+    // in luminance to be visible — bump to `outline` with a soft alpha.
+    val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
     val zeroLineColor = MaterialTheme.colorScheme.outline
     val curveColor = MaterialTheme.colorScheme.primary
     val shadowCurveColor = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)

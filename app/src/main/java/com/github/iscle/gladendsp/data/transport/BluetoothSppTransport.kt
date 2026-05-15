@@ -151,7 +151,7 @@ class BluetoothSppTransport @Inject constructor(
                     openRfcomm(device, SPP_UUID, secure = false)
                 }
             socket = sock
-            readerJob = scope.launch { readLoop(sock.inputStream) }
+            readerJob = scope.launch { readLoop(sock, sock.inputStream) }
             Timber.i("Connected to %s — reader started", address)
             Result.success(Unit)
         } catch (e: IOException) {
@@ -249,7 +249,7 @@ class BluetoothSppTransport @Inject constructor(
      * Byte-level reader. Buffers raw bytes and tries to decode after each
      * read — invalid frames are skipped one byte at a time to resync.
      */
-    private suspend fun readLoop(input: InputStream) {
+    private suspend fun readLoop(owned: BluetoothSocket, input: InputStream) {
         val buf = ByteArray(MAX_FRAME_BYTES)
         var pending = ByteArray(0)
         try {
@@ -267,8 +267,12 @@ class BluetoothSppTransport @Inject constructor(
         } catch (e: IOException) {
             Timber.e(e, "BT read error")
         } finally {
-            socket?.runCatching { close() }
-            socket = null
+            releaseIfStillOwned(
+                owned = owned,
+                get = { socket },
+                set = { socket = it },
+                close = { it.close() },
+            )
         }
     }
 

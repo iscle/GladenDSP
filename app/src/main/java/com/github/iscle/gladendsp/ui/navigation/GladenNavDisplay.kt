@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.github.iscle.gladendsp.ui.feature.channel.ChannelInspectorScreen
 import com.github.iscle.gladendsp.ui.feature.chart.ChartScreen
+import com.github.iscle.gladendsp.ui.feature.connecting.ConnectingScreen
 import com.github.iscle.gladendsp.ui.feature.delay.DelayScreen
 import com.github.iscle.gladendsp.ui.feature.devices.DevicesScreen
 import com.github.iscle.gladendsp.ui.feature.eq.EqScreen
@@ -24,6 +25,7 @@ import com.github.iscle.gladendsp.ui.feature.onboarding.OnboardingScreen
 import com.github.iscle.gladendsp.ui.feature.pickmodel.PickModelScreen
 import com.github.iscle.gladendsp.ui.feature.presets.PresetsScreen
 import com.github.iscle.gladendsp.ui.feature.settings.SettingsScreen
+import com.github.iscle.gladendsp.ui.feature.sync.SyncOnConnectScreen
 import com.github.iscle.gladendsp.ui.feature.terminal.TerminalScreen
 
 @Composable
@@ -44,8 +46,24 @@ fun GladenNavDisplay(
             }
             entry<Route.Devices> {
                 DevicesScreen(
-                    onConnected = { backStack.resetTo(Route.Home) },
+                    onConnect = { address, alias ->
+                        backStack.add(Route.Connecting(address, alias))
+                    },
                     onPickModel = { backStack.add(Route.PickModel) },
+                )
+            }
+            entry<Route.Connecting> { key ->
+                ConnectingScreen(
+                    address = key.address,
+                    alias = key.alias,
+                    onConnected = { backStack.resetTo(Route.SyncOnConnect) },
+                    onCancelled = popBack,
+                )
+            }
+            entry<Route.SyncOnConnect> {
+                SyncOnConnectScreen(
+                    onCompleted = { backStack.resetTo(Route.Home) },
+                    onCancelled = { backStack.resetTo(Route.Devices) },
                 )
             }
             entry<Route.Home> {
@@ -63,6 +81,7 @@ fun GladenNavDisplay(
                     onOpenPresets = { backStack.add(Route.Presets) },
                     onOpenSettings = { backStack.add(Route.Settings) },
                     onOpenPickModel = { backStack.add(Route.PickModel) },
+                    onDisconnected = { backStack.resetTo(Route.Devices) },
                 )
             }
             entry<Route.Presets> { PresetsScreen(onBack = popBack) }

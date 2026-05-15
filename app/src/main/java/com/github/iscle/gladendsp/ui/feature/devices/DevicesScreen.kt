@@ -3,7 +3,6 @@ package com.github.iscle.gladendsp.ui.feature.devices
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,14 +16,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bluetooth
-import androidx.compose.material.icons.filled.BluetoothDisabled
 import androidx.compose.material.icons.automirrored.filled.BluetoothSearching
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PermDeviceInformation
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -61,7 +58,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.github.iscle.gladendsp.data.bluetooth.BluetoothScanner
-import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
 import com.github.iscle.gladendsp.ui.designsystem.LongPressHint
 import kotlinx.coroutines.launch
@@ -69,17 +65,24 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DevicesScreen(
-    onConnected: () -> Unit,
+    onConnect: (address: String, alias: String?) -> Unit,
     onPickModel: () -> Unit,
     viewModel: DevicesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    var scanAfterGrant by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
-    ) { _ -> viewModel.refreshPermissions() }
+    ) { _ ->
+        viewModel.refreshPermissions()
+        if (scanAfterGrant) {
+            scanAfterGrant = false
+            viewModel.startScan()
+        }
+    }
 
     val lifecycleOwner = LocalLifecycleOwner.current
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME, lifecycleOwner) {
@@ -94,11 +97,9 @@ fun DevicesScreen(
         val message = state.errorMessage ?: return@LaunchedEffect
         scope.launch { snackbar.showSnackbar(message); viewModel.dismissError() }
     }
-    LaunchedEffect(state.connection) {
-        if (state.connection is ConnectionState.Connected) onConnected()
-    }
 
-    val hasDevices = state.saved.isNotEmpty() || state.paired.isNotEmpty()
+    val hasDevices =
+        state.saved.isNotEmpty() || state.paired.isNotEmpty() || state.usbDevices.isNotEmpty()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -112,9 +113,16 @@ fun DevicesScreen(
             )
         },
         floatingActionButton = {
-            if (state.hasBtPermission && hasDevices && !state.isScanning) {
+            if (hasDevices && !state.isScanning) {
                 ExtendedFloatingActionButton(
-                    onClick = viewModel::startScan,
+                    onClick = {
+                        if (state.hasBtPermission) {
+                            viewModel.startScan()
+                        } else {
+                            scanAfterGrant = true
+                            permissionLauncher.launch(viewModel.requiredPermissions)
+                        }
+                    },
                     icon = { Icon(Icons.AutoMirrored.Filled.BluetoothSearching, contentDescription = null) },
                     text = { Text("Scan") },
                 )
@@ -123,7 +131,9 @@ fun DevicesScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { innerPadding ->
         when {
-            !state.hasBtPermission -> PermissionRequiredState(
+            // Permission gate only when there's no other way to connect — USB devices
+            // and remembered devices keep the list visible even when BT was skipped.
+            !state.hasBtPermission && !hasDevices -> PermissionRequiredState(
                 padding = innerPadding,
                 onGrant = { permissionLauncher.launch(viewModel.requiredPermissions) },
                 onPickModel = onPickModel,
@@ -138,9 +148,10 @@ fun DevicesScreen(
             else -> DevicesList(
                 padding = innerPadding,
                 state = state,
-                onConnect = viewModel::connect,
+                onConnect = onConnect,
                 onRename = viewModel::rename,
                 onForget = viewModel::forget,
+                onGrantBluetooth = { permissionLauncher.launch(viewModel.requiredPermissions) },
             )
         }
 
@@ -149,15 +160,12 @@ fun DevicesScreen(
                 discovered = state.discovered,
                 savedAddresses = state.saved.map { it.btAddress }.toSet(),
                 isScanning = state.isScanning,
-                onConnect = { device -> viewModel.connect(device.address, device.name) },
+                onConnect = { device ->
+                    viewModel.stopScan()
+                    onConnect(device.address, device.name)
+                },
                 onDismiss = viewModel::stopScan,
             )
-        }
-
-        if (state.isConnecting) {
-            Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
         }
     }
 }
@@ -171,8 +179,9 @@ private fun PermissionRequiredState(
     CenteredState(
         padding = padding,
         icon = Icons.Default.PermDeviceInformation,
-        title = "Bluetooth access needed",
-        subtitle = "Grant Bluetooth permissions to find and connect to your Gladen DSP.",
+        title = "No DSP yet",
+        subtitle = "Plug in a USB DSP, grant Bluetooth access to scan wirelessly, " +
+            "or pick a model to set up presets offline.",
         primary = { Button(onClick = onGrant) { Text("Grant Bluetooth access") } },
         secondary = {
             TextButton(onClick = onPickModel) { Text("Use without a device") }
@@ -188,9 +197,10 @@ private fun NoDevicesState(
 ) {
     CenteredState(
         padding = padding,
-        icon = Icons.Default.BluetoothDisabled,
+        icon = Icons.Default.PermDeviceInformation,
         title = "No DSP yet",
-        subtitle = "Scan for nearby Bluetooth processors, or pick a model to set up presets offline.",
+        subtitle = "Plug in a USB DSP, scan for one over Bluetooth, " +
+            "or pick a model to set up presets offline.",
         primary = {
             Button(onClick = onScan) {
                 Icon(Icons.AutoMirrored.Filled.BluetoothSearching, contentDescription = null)
@@ -255,6 +265,7 @@ private fun DevicesList(
     onConnect: (address: String, alias: String?) -> Unit,
     onRename: (address: String, alias: String?) -> Unit,
     onForget: (address: String) -> Unit,
+    onGrantBluetooth: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -275,28 +286,79 @@ private fun DevicesList(
             }
         }
 
-        val unsavedPaired = state.paired.filter { p -> state.saved.none { it.btAddress == p.address } }
+        // Remembered devices have their own row above — keep them out of the
+        // secondary sections so a connected device isn't listed twice.
+        val savedAddresses = state.saved.mapTo(HashSet()) { it.btAddress }
+        val unsavedPaired = state.paired.filter { it.address !in savedAddresses }
+        item { SectionLabel("Paired Bluetooth devices") }
         if (unsavedPaired.isNotEmpty()) {
-            item { SectionLabel("Paired Bluetooth devices") }
             items(unsavedPaired, key = { "paired:${it.address}" }) { paired ->
                 PairedRow(
                     paired = paired,
                     onConnect = { onConnect(paired.address, paired.name) },
                 )
             }
+        } else {
+            item {
+                EmptySectionPlaceholder(
+                    text = if (!state.hasBtPermission) {
+                        "Bluetooth access isn't granted — paired devices are hidden."
+                    } else {
+                        "No paired Bluetooth devices found. Pair your DSP in Android settings, " +
+                            "or use the Scan button to look for one nearby."
+                    },
+                    // Suppress the enable-Bluetooth CTA when USB has something connectable;
+                    // those users explicitly opted out of Bluetooth during onboarding.
+                    action = if (!state.hasBtPermission && state.usbDevices.isEmpty()) {
+                        { TextButton(onClick = onGrantBluetooth) { Text("Enable Bluetooth") } }
+                    } else null,
+                )
+            }
         }
 
-        if (state.usbDevices.isNotEmpty()) {
-            item { SectionLabel("USB serial devices") }
-            items(state.usbDevices, key = { "usb:${it.address}" }) { usb ->
+        val visibleUsb = state.usbDevices.filter { it.address !in savedAddresses }
+        item { SectionLabel("USB serial devices") }
+        if (visibleUsb.isNotEmpty()) {
+            items(visibleUsb, key = { "usb:${it.address}" }) { usb ->
                 UsbDeviceRow(
                     device = usb,
                     onConnect = { onConnect(usb.address, usb.displayName) },
                 )
             }
+        } else {
+            item {
+                EmptySectionPlaceholder(
+                    text = "No USB DSP connected. Plug one in to see it here.",
+                    action = null,
+                )
+            }
         }
     }
 }
+
+@Composable
+private fun EmptySectionPlaceholder(text: String, action: (@Composable () -> Unit)?) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (action != null) {
+                Spacer(Modifier.height(4.dp))
+                action()
+            }
+        }
+    }
+}
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
