@@ -4,13 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.github.iscle.gladendsp.ui.feature.channel.ChannelInspectorScreen
@@ -31,12 +28,10 @@ import com.github.iscle.gladendsp.ui.feature.terminal.TerminalScreen
 
 @Composable
 fun GladenNavDisplay(
+    startRoute: Route,
     modifier: Modifier = Modifier,
-    startupViewModel: StartupViewModel = hiltViewModel(),
 ) {
-    val initial by startupViewModel.initialRoute.collectAsStateWithLifecycle()
-    val start = initial ?: return
-    val backStack = remember { mutableStateListOf<Any>(start) }
+    val backStack = remember { mutableStateListOf<Any>(startRoute) }
     val popBack: () -> Unit = { backStack.removeLastOrNull() }
 
     NavDisplay(

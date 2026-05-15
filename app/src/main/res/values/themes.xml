@@ -2,4 +2,9 @@
 <resources>
 
     <style name="Theme.GladenDSP" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.GladenDSP.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@android:color/white</item>
+        <item name="postSplashScreenTheme">@style/Theme.GladenDSP</item>
+    </style>
 </resources>
