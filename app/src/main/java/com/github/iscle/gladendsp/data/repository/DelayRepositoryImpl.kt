@@ -63,14 +63,13 @@ class DelayRepositoryImpl @Inject constructor(
         val preset =
             if (connection.state.value is ConnectionState.Connected) connection.activePreset.value
             else run {
-                Timber.tag(TAG).d("skip write — not connected")
+                Timber.d("skip write — not connected")
                 return Result.failure(IllegalStateException("not connected"))
             }
         return connection.exchanger().writeTimeDelay(preset, _delays.value)
     }
 
     private companion object {
-        const val TAG = "DelayRepo"
         const val DEBOUNCE_MS = 60L
     }
 }

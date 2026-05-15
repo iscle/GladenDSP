@@ -85,16 +85,16 @@ class BluetoothSppTransport @Inject constructor(
      * `success` after the socket is connected and the reader is running.
      */
     suspend fun connect(address: String): Result<Unit> = withContext(io) {
-        Timber.tag(TAG).i("connect(%s) requested", address)
+        Timber.i("connect(%s) requested", address)
         disconnect()
 
         if (!hasConnectPermission()) {
-            Timber.tag(TAG).w("connect denied — missing BLUETOOTH_CONNECT")
+            Timber.w("connect denied — missing BLUETOOTH_CONNECT")
             return@withContext Result.failure(SecurityException("BLUETOOTH_CONNECT permission not granted"))
         }
         val adapter = bluetoothAdapter()
         if (adapter == null || !adapter.isEnabled) {
-            Timber.tag(TAG).w("connect denied — Bluetooth off or unavailable")
+            Timber.w("connect denied — Bluetooth off or unavailable")
             return@withContext Result.failure(IOException("Bluetooth is off or unavailable"))
         }
 
@@ -107,7 +107,7 @@ class BluetoothSppTransport @Inject constructor(
                 android.bluetooth.BluetoothDevice.BOND_NONE -> "NONE"
                 else -> "UNKNOWN(${device.bondState})"
             }
-            Timber.tag(TAG).i(
+            Timber.i(
                 "Opening RFCOMM SPP socket to %s (name=%s, bond=%s)",
                 address,
                 runCatching { device.name }.getOrNull() ?: "?",
@@ -120,18 +120,18 @@ class BluetoothSppTransport @Inject constructor(
             @SuppressLint("MissingPermission")
             val advertised = runCatching { device.uuids?.map { it.uuid } }.getOrNull().orEmpty()
             if (advertised.isEmpty()) {
-                Timber.tag(TAG).w("Device exposes no cached SDP UUIDs — Android may not have discovered services yet")
+                Timber.w("Device exposes no cached SDP UUIDs — Android may not have discovered services yet")
             } else {
-                Timber.tag(TAG).i("Advertised UUIDs (%d):", advertised.size)
+                Timber.i("Advertised UUIDs (%d):", advertised.size)
                 advertised.forEach { uuid ->
                     val label = when (uuid) {
                         SPP_UUID -> " (standard SPP)"
                         else -> ""
                     }
-                    Timber.tag(TAG).i("  • %s%s", uuid, label)
+                    Timber.i("  • %s%s", uuid, label)
                 }
                 if (SPP_UUID !in advertised) {
-                    Timber.tag(TAG).w(
+                    Timber.w(
                         "Standard SPP UUID %s is NOT in the advertised list — the device may use a vendor-specific RFCOMM service",
                         SPP_UUID,
                     )
@@ -147,20 +147,20 @@ class BluetoothSppTransport @Inject constructor(
             // but a handful of vendor firmwares only accept one of the two.
             val sock = runCatching { openRfcomm(device, SPP_UUID, secure = true) }
                 .getOrElse { primaryError ->
-                    Timber.tag(TAG).w(primaryError, "Secure RFCOMM failed, retrying insecure")
+                    Timber.w(primaryError, "Secure RFCOMM failed, retrying insecure")
                     openRfcomm(device, SPP_UUID, secure = false)
                 }
             socket = sock
             readerJob = scope.launch { readLoop(sock.inputStream) }
-            Timber.tag(TAG).i("Connected to %s — reader started", address)
+            Timber.i("Connected to %s — reader started", address)
             Result.success(Unit)
         } catch (e: IOException) {
-            Timber.tag(TAG).e(e, "RFCOMM connect to %s failed", address)
+            Timber.e(e, "RFCOMM connect to %s failed", address)
             socket?.runCatching { close() }
             socket = null
             Result.failure(e)
         } catch (e: SecurityException) {
-            Timber.tag(TAG).e(e, "BT permission denied while connecting to %s", address)
+            Timber.e(e, "BT permission denied while connecting to %s", address)
             Result.failure(e)
         }
     }
@@ -176,7 +176,7 @@ class BluetoothSppTransport @Inject constructor(
         } else {
             device.createInsecureRfcommSocketToServiceRecord(uuid)
         }
-        Timber.tag(TAG).d("RFCOMM connect attempt: secure=%s uuid=%s", secure, uuid)
+        Timber.d("RFCOMM connect attempt: secure=%s uuid=%s", secure, uuid)
         sock.connect()
         return sock
     }
@@ -184,7 +184,7 @@ class BluetoothSppTransport @Inject constructor(
     /** Close the socket and stop the read loop. Idempotent. */
     suspend fun disconnect() {
         if (socket != null || readerJob != null) {
-            Timber.tag(TAG).i("Disconnecting")
+            Timber.i("Disconnecting")
         }
         readerJob?.cancel()
         readerJob = null
@@ -196,13 +196,13 @@ class BluetoothSppTransport @Inject constructor(
     suspend fun send(frame: Frame): Result<Unit> = sendMutex.withLock {
         val out: OutputStream = socket?.outputStream
             ?: run {
-                Timber.tag(TAG).w("send dropped — socket not connected")
+                Timber.w("send dropped — socket not connected")
                 return@withLock Result.failure(IOException("not connected"))
             }
         gateBetweenFrames()
         runCatching {
             val bytes = frame.encode()
-            Timber.tag(TAG).d(
+            Timber.d(
                 "TX → cmd=0x%02X port=0x%02X status=0x%02X payload=%dB total=%dB raw=%s",
                 frame.cmd.toInt() and 0xFF,
                 frame.port.toInt() and 0xFF,
@@ -215,7 +215,7 @@ class BluetoothSppTransport @Inject constructor(
             out.flush()
             lastSendAt = System.currentTimeMillis()
             unrecognizedRxSinceLastTx = 0
-        }.onFailure { Timber.tag(TAG).w(it, "TX write failed") }
+        }.onFailure { Timber.w(it, "TX write failed") }
     }
 
     /**
@@ -226,16 +226,16 @@ class BluetoothSppTransport @Inject constructor(
     suspend fun sendRaw(bytes: ByteArray): Result<Unit> = sendMutex.withLock {
         val out: OutputStream = socket?.outputStream
             ?: run {
-                Timber.tag(TAG).w("sendRaw dropped — socket not connected")
+                Timber.w("sendRaw dropped — socket not connected")
                 return@withLock Result.failure(IOException("not connected"))
             }
         gateBetweenFrames()
         runCatching {
-            Timber.tag(TAG).d("TX raw → %dB", bytes.size)
+            Timber.d("TX raw → %dB", bytes.size)
             out.write(bytes)
             out.flush()
             lastSendAt = System.currentTimeMillis()
-        }.onFailure { Timber.tag(TAG).w(it, "sendRaw write failed") }
+        }.onFailure { Timber.w(it, "sendRaw write failed") }
     }
 
     private suspend fun gateBetweenFrames() {
@@ -256,16 +256,16 @@ class BluetoothSppTransport @Inject constructor(
             while (true) {
                 val n = input.read(buf)
                 if (n < 0) {
-                    Timber.tag(TAG).w("BT stream closed")
+                    Timber.w("BT stream closed")
                     break
                 }
                 if (n == 0) continue
-                Timber.tag(TAG).d("RX raw %dB %s", n, hexPreview(buf, n))
+                Timber.d("RX raw %dB %s", n, hexPreview(buf, n))
                 pending += buf.copyOfRange(0, n)
                 pending = drainFrames(pending)
             }
         } catch (e: IOException) {
-            Timber.tag(TAG).e(e, "BT read error")
+            Timber.e(e, "BT read error")
         } finally {
             socket?.runCatching { close() }
             socket = null
@@ -297,7 +297,7 @@ class BluetoothSppTransport @Inject constructor(
         while (true) {
             if (remaining.size < Frame.HEADER_BYTES) return remaining
             if (remaining[0] != Frame.SOF_MARKER) {
-                Timber.tag(TAG).w(
+                Timber.w(
                     "Non-Gladen byte at frame start: 0x%02X — DSP may be off, BT bridge talking back, or baud mismatch",
                     remaining[0].toInt() and 0xFF,
                 )
@@ -309,7 +309,7 @@ class BluetoothSppTransport @Inject constructor(
             val port = remaining[2]
             val status = StatusByte(remaining[3])
             val expected = FrameLengths.replyLengthFor(cmd, status, port) ?: run {
-                Timber.tag(TAG).d("unknown opcode 0x%02X, resyncing", cmd.toInt() and 0xFF)
+                Timber.d("unknown opcode 0x%02X, resyncing", cmd.toInt() and 0xFF)
                 remaining = remaining.copyOfRange(1, remaining.size)
                 continue
             }
@@ -318,7 +318,7 @@ class BluetoothSppTransport @Inject constructor(
             when (val result = Frame.decode(remaining, length = expected)) {
                 is Frame.DecodeResult.Ok -> {
                     val f = result.frame
-                    Timber.tag(TAG).d(
+                    Timber.d(
                         "RX ← cmd=0x%02X port=0x%02X status=0x%02X payload=%dB",
                         f.cmd.toInt() and 0xFF,
                         f.port.toInt() and 0xFF,
@@ -330,7 +330,7 @@ class BluetoothSppTransport @Inject constructor(
                 }
 
                 is Frame.DecodeResult.Invalid -> {
-                    Timber.tag(TAG).d("skip %d bytes: %s", result.bytesToSkip, result.reason)
+                    Timber.d("skip %d bytes: %s", result.bytesToSkip, result.reason)
                     remaining = remaining.copyOfRange(result.bytesToSkip, remaining.size)
                 }
 
@@ -352,7 +352,6 @@ class BluetoothSppTransport @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "BluetoothSpp"
         const val INTER_FRAME_GATE_MS = 20L
         const val MAX_FRAME_BYTES = 64
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")

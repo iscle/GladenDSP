@@ -23,36 +23,32 @@ class BluetoothPairedDevices @Inject constructor(
     @SuppressLint("MissingPermission")
     fun list(): List<PairedDevice> {
         if (!permissions.hasConnect()) {
-            Timber.tag(TAG).d("list() skipped — missing BLUETOOTH_CONNECT")
+            Timber.d("list() skipped — missing BLUETOOTH_CONNECT")
             return emptyList()
         }
         val manager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
             ?: run {
-                Timber.tag(TAG).w("list() skipped — no BluetoothManager available")
+                Timber.w("list() skipped — no BluetoothManager available")
                 return emptyList()
             }
         val adapter = manager.adapter ?: run {
-            Timber.tag(TAG).w("list() skipped — no Bluetooth adapter")
+            Timber.w("list() skipped — no Bluetooth adapter")
             return emptyList()
         }
         if (!adapter.isEnabled) {
-            Timber.tag(TAG).d("list() skipped — adapter is off")
+            Timber.d("list() skipped — adapter is off")
             return emptyList()
         }
         return try {
             val paired = adapter.bondedDevices.map { device ->
                 PairedDevice(address = device.address, name = device.name)
             }
-            Timber.tag(TAG).i("Paired/bonded devices: %d", paired.size)
-            paired.forEach { Timber.tag(TAG).d("  • %s (%s)", it.address, it.name ?: "no name") }
+            Timber.i("Paired/bonded devices: %d", paired.size)
+            paired.forEach { Timber.d("  • %s (%s)", it.address, it.name ?: "no name") }
             paired
         } catch (e: SecurityException) {
-            Timber.tag(TAG).w(e, "bondedDevices threw — permission revoked?")
+            Timber.w(e, "bondedDevices threw — permission revoked?")
             emptyList()
         }
-    }
-
-    private companion object {
-        const val TAG = "BtPaired"
     }
 }

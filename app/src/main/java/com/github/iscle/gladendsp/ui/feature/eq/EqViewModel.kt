@@ -388,7 +388,7 @@ class EqViewModel @Inject constructor(
             qSelection = BiQuadFilter.QSelection.Undefined,
         )
         val result = connectionImpl.exchanger().writeFilter(preset, componentIndex, filter)
-        result.onFailure { Timber.tag("EqVM").w(it, "writeFilter failed for EQ band") }
+        result.onFailure { Timber.w(it, "writeFilter failed for EQ band") }
         result.onSuccess { presetRepo.markSynced(address, preset) }
     }
 }

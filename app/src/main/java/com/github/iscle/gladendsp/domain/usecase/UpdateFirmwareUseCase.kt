@@ -59,7 +59,7 @@ class UpdateFirmwareUseCase @Inject constructor(
             }
             emit(Event.Done)
         } catch (e: Throwable) {
-            Timber.tag("UpdateFirmware").e(e, "firmware upload threw")
+            Timber.e(e, "firmware upload threw")
             emit(Event.Failed("Upload error: ${e.message}", e))
         } finally {
             runCatching { stream.close() }

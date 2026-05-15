@@ -59,8 +59,7 @@ class SyncDirtyPresetsUseCase @Inject constructor(
             // We have to be on the correct slot to push to it.
             val switchResult = exchanger.changePreset(snapshot.slot)
             if (switchResult.isFailure) {
-                Timber.tag(TAG)
-                    .w(switchResult.exceptionOrNull(), "couldn't switch to slot %s", snapshot.slot)
+                Timber.w(switchResult.exceptionOrNull(), "couldn't switch to slot %s", snapshot.slot)
                 failed += snapshot.slot
                 continue
             }
@@ -152,7 +151,5 @@ class SyncDirtyPresetsUseCase @Inject constructor(
         return ok
     }
 
-    private companion object {
-        const val TAG = "SyncPresets"
-    }
+    private companion object
 }

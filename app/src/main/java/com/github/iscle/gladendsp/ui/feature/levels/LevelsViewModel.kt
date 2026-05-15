@@ -63,7 +63,7 @@ class LevelsViewModel @Inject constructor(
 
     fun refresh() = viewModelScope.launch {
         levelsRepo.refresh(connectionRepo.activePreset.value)
-            .onFailure { Timber.tag("LevelsVM").w(it, "refresh failed") }
+            .onFailure { Timber.w(it, "refresh failed") }
     }
 
     fun dismissError() {

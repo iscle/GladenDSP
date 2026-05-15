@@ -100,11 +100,11 @@ class ConnectionRepositoryImpl @Inject constructor(
         }
         activeKind = pickTransportFor(address)
         _state.value = ConnectionState.Connecting(address)
-        Timber.tag(TAG).i("Connecting via %s to %s", activeKind, address)
+        Timber.i("Connecting via %s to %s", activeKind, address)
         val openResult = openActive(address)
         if (openResult.isFailure) {
             val cause = openResult.exceptionOrNull()
-            Timber.tag(TAG).e(cause, "transport.connect failed")
+            Timber.e(cause, "transport.connect failed")
             val label = when (activeKind) {
                 TransportKind.Bluetooth -> "Bluetooth"
                 TransportKind.Usb -> "USB"
@@ -118,11 +118,11 @@ class ConnectionRepositoryImpl @Inject constructor(
         if (found != null) {
             deviceInfo = found
             _state.value = ConnectionState.Connected(address, found)
-            Timber.tag(TAG).i("Connected: %s firmware=%s", found.model.key, found.firmwareVersion)
+            Timber.i("Connected: %s firmware=%s", found.model.key, found.firmwareVersion)
 
             appScope.launch {
                 runCatching { syncDirtyPresets.get().invoke(address) }
-                    .onFailure { Timber.tag(TAG).w(it, "sync replay failed") }
+                    .onFailure { Timber.w(it, "sync replay failed") }
             }
         } else {
             val gotBytes = unrecognizedRxFromActive() > 0
@@ -133,7 +133,7 @@ class ConnectionRepositoryImpl @Inject constructor(
             } else {
                 "No supported DSP responded on this device. The DSP may be powered off."
             }
-            Timber.tag(TAG).w(
+            Timber.w(
                 "Handshake exhausted — unrecognized RX bytes since last TX = %d",
                 unrecognizedRxFromActive(),
             )
@@ -170,7 +170,7 @@ class ConnectionRepositoryImpl @Inject constructor(
             )
         }
         _state.value = offlineState
-        Timber.tag(TAG).i("Entered offline editing for model %s", model.key)
+        Timber.i("Entered offline editing for model %s", model.key)
     }
 
     private suspend fun disconnectInternal() {
@@ -193,23 +193,21 @@ class ConnectionRepositoryImpl @Inject constructor(
 
     private suspend fun handshakeAnyModel(): DeviceInfo? {
         for (candidate in DspModel.ALL) {
-            Timber.tag(TAG).d("handshake probe: %s (identTx='%s')", candidate.key, candidate.identTx)
+            Timber.d("handshake probe: %s (identTx='%s')", candidate.key, candidate.identTx)
             val result = runCatching { dataExchanger.identify(candidate) }
                 .getOrElse { error ->
                     // Don't let a malformed-payload exception kill the whole probe loop.
-                    Timber.tag(TAG).w(error, "identify(%s) threw — skipping", candidate.key)
+                    Timber.w(error, "identify(%s) threw — skipping", candidate.key)
                     Result.failure(error)
                 }
             if (result.isSuccess) {
-                Timber.tag(TAG).i("handshake matched %s", candidate.key)
+                Timber.i("handshake matched %s", candidate.key)
                 return result.getOrNull()
             }
         }
-        Timber.tag(TAG).w("handshake: no model responded")
+        Timber.w("handshake: no model responded")
         return null
     }
 
-    private companion object {
-        const val TAG = "ConnectionRepo"
-    }
+    private companion object
 }

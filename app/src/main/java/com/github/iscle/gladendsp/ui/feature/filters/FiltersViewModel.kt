@@ -363,7 +363,7 @@ class FiltersViewModel @Inject constructor(
         val componentIndex = FilterComponentIndex.forFilter(pair, channel, index)
         val exchanger: DataExchanger = connectionImpl.exchanger()
         val result = exchanger.writeFilter(preset, componentIndex, filter)
-        result.onFailure { Timber.tag("FiltersVM").w(it, "writeFilter failed") }
+        result.onFailure { Timber.w(it, "writeFilter failed") }
         result.onSuccess { presetRepo.markSynced(address, preset) }
     }
 

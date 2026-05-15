@@ -80,7 +80,7 @@ class MixerViewModel @Inject constructor(
         if (uiState.value.connection.isOnDevice) withContext(io) {
             val result =
                 connectionImpl.exchanger().writeVolumeAdaption(uiState.value.activePreset, enabled)
-            result.onFailure { Timber.tag("MixerVM").w(it, "vol-adaption write failed") }
+            result.onFailure { Timber.w(it, "vol-adaption write failed") }
         }
     }
 
@@ -117,7 +117,7 @@ class MixerViewModel @Inject constructor(
             val result = connectionImpl.exchanger()
                 .writeMixerMatrix(uiState.value.activePreset, input + 1, bytes)
             result.onFailure {
-                Timber.tag("MixerVM").w(it, "matrix write failed for input ${input + 1}")
+                Timber.w(it, "matrix write failed for input ${input + 1}")
             }
             result.onSuccess { presetRepo.markSynced(address, uiState.value.activePreset) }
         }
@@ -128,7 +128,7 @@ class MixerViewModel @Inject constructor(
         val enabled = BooleanArray(4) { mixer.inputs[it].enabled }
         val result = connectionImpl.exchanger()
             .writeMixerThreshold(uiState.value.activePreset, mixer.delay, thresholds, enabled)
-        result.onFailure { Timber.tag("MixerVM").w(it, "threshold write failed") }
+        result.onFailure { Timber.w(it, "threshold write failed") }
     }
 
     private fun currentPresetWithAddress(): Pair<Preset, String>? {

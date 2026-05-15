@@ -84,7 +84,7 @@ class PresetsViewModel @Inject constructor(
 
     fun switchTo(slot: PresetSlot) = viewModelScope.launch {
         connectionRepo.setActivePreset(slot)
-            .onFailure { Timber.tag("PresetsVM").w(it, "preset switch failed") }
+            .onFailure { Timber.w(it, "preset switch failed") }
     }
 
     fun copy(from: PresetSlot, to: PresetSlot) = viewModelScope.launch {

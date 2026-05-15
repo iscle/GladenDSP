@@ -64,14 +64,13 @@ class LevelsRepositoryImpl @Inject constructor(
         val preset = (connection.state.value as? ConnectionState.Connected)?.let {
             connection.activePreset.value
         } ?: run {
-            Timber.tag(TAG).d("skip write — not connected")
+            Timber.d("skip write — not connected")
             return Result.failure(IllegalStateException("not connected"))
         }
         return connection.exchanger().writeLevels(preset, _levels.value)
     }
 
     private companion object {
-        const val TAG = "LevelsRepo"
         const val DEBOUNCE_MS = 60L // tight enough for slider drag, slow enough to coalesce
     }
 }

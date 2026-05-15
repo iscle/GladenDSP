@@ -133,7 +133,7 @@ class UsbSerialTransport @Inject constructor(
             )
             port = serialPort
             readerJob = scope.launch { readLoop(serialPort) }
-            Timber.tag(TAG).i(
+            Timber.i(
                 "Connected: %s driver=%s vid=0x%04x pid=0x%04x baud=%d",
                 device.deviceName,
                 driver.javaClass.simpleName,
@@ -143,7 +143,7 @@ class UsbSerialTransport @Inject constructor(
             )
             Result.success(Unit)
         } catch (e: Exception) {
-            Timber.tag(TAG).e(e, "USB connect failed")
+            Timber.e(e, "USB connect failed")
             runCatching { connection.close() }
             port = null
             Result.failure(e)
@@ -152,7 +152,7 @@ class UsbSerialTransport @Inject constructor(
 
     suspend fun disconnect() {
         if (port != null || readerJob != null) {
-            Timber.tag(TAG).i("Disconnecting USB")
+            Timber.i("Disconnecting USB")
         }
         readerJob?.cancel()
         readerJob = null
@@ -162,13 +162,13 @@ class UsbSerialTransport @Inject constructor(
 
     suspend fun send(frame: Frame): Result<Unit> = sendMutex.withLock {
         val p = port ?: run {
-            Timber.tag(TAG).w("send dropped — USB not connected")
+            Timber.w("send dropped — USB not connected")
             return@withLock Result.failure(IOException("USB not connected"))
         }
         gateBetweenFrames()
         runCatching {
             val bytes = frame.encode()
-            Timber.tag(TAG).d(
+            Timber.d(
                 "TX → cmd=0x%02X port=0x%02X status=0x%02X payload=%dB total=%dB raw=%s",
                 frame.cmd.toInt() and 0xFF,
                 frame.port.toInt() and 0xFF,
@@ -180,20 +180,20 @@ class UsbSerialTransport @Inject constructor(
             p.write(bytes, WRITE_TIMEOUT_MS)
             lastSendAt = System.currentTimeMillis()
             unrecognizedRxSinceLastTx = 0
-        }.onFailure { Timber.tag(TAG).w(it, "USB TX write failed") }
+        }.onFailure { Timber.w(it, "USB TX write failed") }
     }
 
     suspend fun sendRaw(bytes: ByteArray): Result<Unit> = sendMutex.withLock {
         val p = port ?: run {
-            Timber.tag(TAG).w("sendRaw dropped — USB not connected")
+            Timber.w("sendRaw dropped — USB not connected")
             return@withLock Result.failure(IOException("USB not connected"))
         }
         gateBetweenFrames()
         runCatching {
-            Timber.tag(TAG).d("TX raw → %dB", bytes.size)
+            Timber.d("TX raw → %dB", bytes.size)
             p.write(bytes, WRITE_TIMEOUT_MS)
             lastSendAt = System.currentTimeMillis()
-        }.onFailure { Timber.tag(TAG).w(it, "USB sendRaw failed") }
+        }.onFailure { Timber.w(it, "USB sendRaw failed") }
     }
 
     private suspend fun gateBetweenFrames() {
@@ -210,12 +210,12 @@ class UsbSerialTransport @Inject constructor(
             while (true) {
                 val n = p.read(buf, READ_TIMEOUT_MS)
                 if (n <= 0) continue
-                Timber.tag(TAG).d("RX raw %dB %s", n, hexPreview(buf, n))
+                Timber.d("RX raw %dB %s", n, hexPreview(buf, n))
                 pending += buf.copyOfRange(0, n)
                 pending = drainFrames(pending)
             }
         } catch (e: IOException) {
-            Timber.tag(TAG).e(e, "USB read error")
+            Timber.e(e, "USB read error")
         } finally {
             port?.runCatching { close() }
             port = null
@@ -227,7 +227,7 @@ class UsbSerialTransport @Inject constructor(
         while (true) {
             if (remaining.size < Frame.HEADER_BYTES) return remaining
             if (remaining[0] != Frame.SOF_MARKER) {
-                Timber.tag(TAG).w(
+                Timber.w(
                     "Non-Gladen byte at frame start: 0x%02X",
                     remaining[0].toInt() and 0xFF,
                 )
@@ -239,7 +239,7 @@ class UsbSerialTransport @Inject constructor(
             val portByte = remaining[2]
             val status = StatusByte(remaining[3])
             val expected = FrameLengths.replyLengthFor(cmd, status, portByte) ?: run {
-                Timber.tag(TAG).d("Unknown opcode 0x%02X, resyncing", cmd.toInt() and 0xFF)
+                Timber.d("Unknown opcode 0x%02X, resyncing", cmd.toInt() and 0xFF)
                 remaining = remaining.copyOfRange(1, remaining.size)
                 continue
             }
@@ -248,7 +248,7 @@ class UsbSerialTransport @Inject constructor(
             when (val result = Frame.decode(remaining, length = expected)) {
                 is Frame.DecodeResult.Ok -> {
                     val f = result.frame
-                    Timber.tag(TAG).d(
+                    Timber.d(
                         "RX ← cmd=0x%02X port=0x%02X status=0x%02X payload=%dB",
                         f.cmd.toInt() and 0xFF,
                         f.port.toInt() and 0xFF,
@@ -260,7 +260,7 @@ class UsbSerialTransport @Inject constructor(
                 }
 
                 is Frame.DecodeResult.Invalid -> {
-                    Timber.tag(TAG).d("Skip %d bytes: %s", result.bytesToSkip, result.reason)
+                    Timber.d("Skip %d bytes: %s", result.bytesToSkip, result.reason)
                     remaining = remaining.copyOfRange(result.bytesToSkip, remaining.size)
                 }
 
@@ -283,7 +283,7 @@ class UsbSerialTransport @Inject constructor(
             override fun onReceive(ctx: Context, intent: Intent) {
                 if (intent.action != ACTION_USB_PERMISSION) return
                 val ok = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                Timber.tag(TAG).i(
+                Timber.i(
                     "USB permission %s for %s",
                     if (ok) "granted" else "denied",
                     device.deviceName,
@@ -311,7 +311,7 @@ class UsbSerialTransport @Inject constructor(
             Intent(ACTION_USB_PERMISSION).setPackage(context.packageName),
             flags,
         )
-        Timber.tag(TAG).i("Requesting USB permission for %s", device.deviceName)
+        Timber.i("Requesting USB permission for %s", device.deviceName)
         manager.requestPermission(device, intent)
 
         val ok = withTimeoutOrNull(PERMISSION_TIMEOUT_MS) { granted.await() } ?: false
@@ -337,7 +337,6 @@ class UsbSerialTransport @Inject constructor(
     companion object {
         const val USB_ADDRESS_PREFIX = "usb:"
 
-        private const val TAG = "UsbSerial"
         private const val ACTION_USB_PERMISSION = "com.github.iscle.gladendsp.USB_PERMISSION"
 
         // 38400 8N1 matches the rate the PC `SerialCom.cs` opens the COM port at.

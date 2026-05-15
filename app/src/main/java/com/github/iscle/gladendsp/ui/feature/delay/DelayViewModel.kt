@@ -104,7 +104,7 @@ class DelayViewModel @Inject constructor(
                 }
             }
             .onFailure { e ->
-                Timber.tag("DelayVM").w(e, "apply computed delays failed")
+                Timber.w(e, "apply computed delays failed")
                 calculator.update {
                     it.copy(
                         isApplying = false,

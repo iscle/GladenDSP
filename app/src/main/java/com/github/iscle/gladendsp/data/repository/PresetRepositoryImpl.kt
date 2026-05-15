@@ -69,7 +69,7 @@ class PresetRepositoryImpl @Inject constructor(
         withContext(io) {
             if (from == to) return@withContext
             val source = dao.getSlot(deviceAddress, from.ordinal) ?: run {
-                Timber.tag(TAG).w("copySlot: source slot %s empty", from)
+                Timber.w("copySlot: source slot %s empty", from)
                 return@withContext
             }
             dao.upsertSlot(
@@ -96,7 +96,7 @@ class PresetRepositoryImpl @Inject constructor(
         val preset = try {
             json.decodeFromString<Preset>(presetJson)
         } catch (e: Exception) {
-            Timber.tag(TAG).w(e, "failed to decode preset; using defaults")
+            Timber.w(e, "failed to decode preset; using defaults")
             Preset()
         }
         val slot = PresetSlot.entries.first { it.ordinal == slotIndex }
@@ -107,9 +107,5 @@ class PresetRepositoryImpl @Inject constructor(
             lastEditedAt = lastEditedAt,
             lastSyncedAt = lastSyncedAt,
         )
-    }
-
-    private companion object {
-        const val TAG = "PresetRepo"
     }
 }

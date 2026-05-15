@@ -93,7 +93,7 @@ class FirmwareViewModel @Inject constructor(
                     transient.update { it.copy(isUploading = false, isDone = true) }
 
                 is UpdateFirmwareUseCase.Event.Failed -> {
-                    Timber.tag("FirmwareVM").w("upload failed: %s", event.message)
+                    Timber.w("upload failed: %s", event.message)
                     transient.update { it.copy(isUploading = false, errorMessage = event.message) }
                 }
             }
