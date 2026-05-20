@@ -31,10 +31,6 @@ sealed interface Route {
     @Serializable
     data object Chart : Route
     @Serializable
-    data object Firmware : Route
-    @Serializable
-    data object Terminal : Route
-    @Serializable
     data object PickModel : Route
     @Serializable
     data object SyncOnConnect : Route

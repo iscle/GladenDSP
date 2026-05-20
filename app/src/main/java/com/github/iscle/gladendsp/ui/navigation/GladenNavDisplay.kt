@@ -26,7 +26,6 @@ import com.github.iscle.gladendsp.ui.feature.delay.DelayScreen
 import com.github.iscle.gladendsp.ui.feature.devices.DevicesScreen
 import com.github.iscle.gladendsp.ui.feature.eq.EqScreen
 import com.github.iscle.gladendsp.ui.feature.filters.FiltersScreen
-import com.github.iscle.gladendsp.ui.feature.firmware.FirmwareScreen
 import com.github.iscle.gladendsp.ui.feature.home.HomeScreen
 import com.github.iscle.gladendsp.ui.feature.levels.LevelsScreen
 import com.github.iscle.gladendsp.ui.feature.mixer.MixerScreen
@@ -35,7 +34,6 @@ import com.github.iscle.gladendsp.ui.feature.pickmodel.PickModelScreen
 import com.github.iscle.gladendsp.ui.feature.presets.PresetsScreen
 import com.github.iscle.gladendsp.ui.feature.settings.SettingsScreen
 import com.github.iscle.gladendsp.ui.feature.sync.SyncOnConnectScreen
-import com.github.iscle.gladendsp.ui.feature.terminal.TerminalScreen
 
 @Composable
 fun GladenNavDisplay(
@@ -118,8 +116,6 @@ fun GladenNavDisplay(
                     onOpenFilters = { backStack.add(Route.Filters) },
                     onOpenMixer = { backStack.add(Route.Mixer) },
                     onOpenChart = { backStack.add(Route.Chart) },
-                    onOpenFirmware = { backStack.add(Route.Firmware) },
-                    onOpenTerminal = { backStack.add(Route.Terminal) },
                     onOpenDevices = { backStack.add(Route.Devices) },
                     onOpenPresets = { backStack.add(Route.Presets) },
                     onOpenSettings = { backStack.add(Route.Settings) },
@@ -137,8 +133,6 @@ fun GladenNavDisplay(
             entry<Route.Levels> { LevelsScreen(onBack = popBack) }
             entry<Route.ChannelInspector> { ChannelInspectorScreen(onBack = popBack) }
             entry<Route.Chart> { ChartScreen(onBack = popBack) }
-            entry<Route.Firmware> { FirmwareScreen(onBack = popBack) }
-            entry<Route.Terminal> { TerminalScreen(onBack = popBack) }
             entry<Route.PickModel> {
                 PickModelScreen(
                     onBack = popBack,

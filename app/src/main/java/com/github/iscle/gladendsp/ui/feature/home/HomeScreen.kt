@@ -3,12 +3,11 @@ package com.github.iscle.gladendsp.ui.feature.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -24,15 +23,12 @@ import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speaker
-import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,8 +67,6 @@ fun HomeScreen(
     onOpenFilters: () -> Unit,
     onOpenMixer: () -> Unit,
     onOpenChart: () -> Unit,
-    onOpenFirmware: () -> Unit,
-    onOpenTerminal: () -> Unit,
     onOpenDevices: () -> Unit,
     onOpenPresets: () -> Unit,
     onOpenSettings: () -> Unit,
@@ -87,7 +81,7 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp),
+            contentPadding = PaddingValues(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             item {
@@ -144,16 +138,6 @@ fun HomeScreen(
                     onOpenSettings = onOpenSettings,
                 )
             }
-
-            item {
-                SectionLabel("Advanced")
-            }
-            item {
-                AdvancedCard(
-                    onOpenFirmware = onOpenFirmware,
-                    onOpenTerminal = onOpenTerminal,
-                )
-            }
         }
     }
 }
@@ -166,7 +150,6 @@ private fun ManageGrid(
 ) {
     TileListCard(
         listOf(
-            EditorTile("Devices", "Connect or switch", Icons.Default.Bluetooth, onOpenDevices),
             EditorTile("Presets", "Saved tunings", Icons.Default.Bookmarks, onOpenPresets),
             EditorTile("Settings", "App preferences", Icons.Default.Settings, onOpenSettings),
         )
@@ -408,38 +391,5 @@ private fun TileListRow(tile: EditorTile) {
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-@Composable
-private fun AdvancedCard(
-    onOpenFirmware: () -> Unit,
-    onOpenTerminal: () -> Unit,
-) {
-    Card(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                "Use these only with a real device.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onOpenFirmware) {
-                    Icon(Icons.Default.Update, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Firmware")
-                }
-                FilledTonalButton(onClick = onOpenTerminal) {
-                    Icon(Icons.Default.Terminal, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Terminal")
-                }
-            }
-        }
     }
 }
