@@ -19,7 +19,7 @@ import javax.inject.Singleton
  */
 @Singleton
 class BluetoothPermissions @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
 
     val required: Array<String> = if (Build.VERSION.SDK_INT >= 31) {

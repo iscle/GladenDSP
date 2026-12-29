@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,11 +30,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class BluetoothScanner @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
     private val permissions: BluetoothPermissions,
 ) {
 
-    data class Discovered(val address: String, val name: String?, val bonded: Boolean)
+    data class Discovered(val address: String, val name: String?)
 
     private val _devices = MutableStateFlow<List<Discovered>>(emptyList())
     val devices: StateFlow<List<Discovered>> = _devices.asStateFlow()
@@ -98,23 +99,12 @@ class BluetoothScanner @Inject constructor(
                         val entry = Discovered(
                             address = device.address,
                             name = runCatching { device.name }.getOrNull(),
-                            bonded = device.bondState == BluetoothDevice.BOND_BONDED,
                         )
                         _devices.update { current ->
                             if (current.any { it.address == entry.address }) {
-                                Timber.d(
-                                    "Re-emit ignored for %s (%s)",
-                                    entry.address,
-                                    entry.name ?: "?",
-                                )
                                 current
                             } else {
-                                Timber.i(
-                                    "Discovered %s (%s)%s",
-                                    entry.address,
-                                    entry.name ?: "no name",
-                                    if (entry.bonded) " · already paired" else "",
-                                )
+                                Timber.i("Discovered %s (%s)", entry.address, entry.name)
                                 current + entry
                             }
                         }
@@ -141,12 +131,10 @@ class BluetoothScanner @Inject constructor(
             addAction(BluetoothAdapter.ACTION_DISCOVERY_STARTED)
             addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
         }
-        if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("UnspecifiedRegisterReceiverFlag")
-            context.registerReceiver(r, filter)
-        }
+        // Exported, because the Bluetooth stack runs under its own UID and Android
+        // only delivers system-UID broadcasts to non-exported receivers. Only the
+        // system may send these actions.
+        ContextCompat.registerReceiver(context, r, filter, ContextCompat.RECEIVER_EXPORTED)
         receiver = r
     }
 
