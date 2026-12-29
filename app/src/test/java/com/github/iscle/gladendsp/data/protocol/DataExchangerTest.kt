@@ -3,8 +3,11 @@ package com.github.iscle.gladendsp.data.protocol
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PhaseSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.testing.FakeDspDevice
 import com.github.iscle.gladendsp.testing.hexToBytes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -16,7 +19,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataExchangerTest {
@@ -62,7 +64,7 @@ class DataExchangerTest {
         val exchanger = exchanger()
         device.rejectedOpcode = 0x70
         val result = exchanger.writePhase(PresetSlot.Preset1, PhaseSettings(5))
-        assertEquals("The DSP rejected the change (error 2)", result.exceptionOrNull()?.message)
+        assertEquals(Problem.Rejected(2), result.exceptionOrNull()?.problem)
     }
 
     @Test fun `leaves 20 ms between requests`() = runTest {

@@ -10,13 +10,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.connection.ConnectionEvent
+import com.github.iscle.gladendsp.ui.designsystem.UiText
+import com.github.iscle.gladendsp.ui.designsystem.text
 import com.github.iscle.gladendsp.ui.feature.connecting.ConnectingScreen
 import com.github.iscle.gladendsp.ui.feature.devices.DevicesScreen
 import com.github.iscle.gladendsp.ui.feature.onboarding.OnboardingScreen
@@ -31,6 +35,7 @@ fun AppNavigation(state: AppUiState, events: Flow<ConnectionEvent>) {
     @Suppress("UNCHECKED_CAST")
     val stack = rememberNavBackStack(state.startRoute) as NavBackStack<Route>
     val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
     val back: () -> Unit = { if (stack.size > 1) stack.removeLastOrNull() }
 
     LaunchedEffect(state.isLinked, state.hasSession) {
@@ -40,7 +45,8 @@ fun AppNavigation(state: AppUiState, events: Flow<ConnectionEvent>) {
     LaunchedEffect(events) {
         events.collect { event ->
             when (event) {
-                is ConnectionEvent.Lost -> snackbar.showSnackbar("Connection lost: ${event.reason}")
+                is ConnectionEvent.Lost ->
+                    snackbar.showSnackbar(UiText(R.string.connection_lost, listOf(event.reason.text)).resolve(resources))
             }
         }
     }

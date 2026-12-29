@@ -2,6 +2,8 @@ package com.github.iscle.gladendsp.data.presetio
 
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import com.github.iscle.gladendsp.domain.model.Preset
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.testing.desktopFile
 import com.github.iscle.gladendsp.testing.desktopPreset
 import com.github.iscle.gladendsp.testing.with
@@ -40,9 +42,11 @@ class PresetXmlCodecTest {
     }
 
     @Test fun `rejects anything else`() {
-        for (text in listOf("", "hello", "<html/>", "<PresetSettings/>", codec.encode(Preset()).dropLast(200))) {
-            assertTrue(text.take(20), codec.decode(text).isFailure)
+        for (text in listOf("", "hello", "<html/>", codec.encode(Preset()).dropLast(200))) {
+            assertEquals(text.take(20), Problem.NotAPreset, codec.decode(text).exceptionOrNull()?.problem)
         }
-        assertTrue(codec.decode(codec.encode(Preset()).replaceFirst("<Channels>1<", "<Channels>x<")).isFailure)
+        assertEquals(Problem.PresetDamaged, codec.decode("<PresetSettings/>").exceptionOrNull()?.problem)
+        val damaged = codec.encode(Preset()).replaceFirst("<Channels>1<", "<Channels>x<")
+        assertEquals(Problem.PresetDamaged, codec.decode(damaged).exceptionOrNull()?.problem)
     }
 }

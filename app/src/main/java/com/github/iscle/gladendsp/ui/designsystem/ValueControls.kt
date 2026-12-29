@@ -3,7 +3,6 @@ package com.github.iscle.gladendsp.ui.designsystem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,6 +47,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
+import com.github.iscle.gladendsp.R
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -79,9 +80,9 @@ fun ValueSlider(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            StepButton(Icons.Rounded.Remove, "Decrease $label") { onStep(-1) }
+            StepButton(Icons.Rounded.Remove, stringResource(R.string.value_decrease, label)) { onStep(-1) }
             EditableValue(label, value, entry)
-            StepButton(Icons.Rounded.Add, "Increase $label") { onStep(1) }
+            StepButton(Icons.Rounded.Add, stringResource(R.string.value_increase, label)) { onStep(1) }
         }
         ThinSlider(
             position,
@@ -111,7 +112,7 @@ fun EditableValue(label: String, value: String, entry: NumberEntry, modifier: Mo
         modifier
             .clip(MaterialTheme.shapes.extraSmall)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .clickable(role = Role.Button, onClickLabel = "Type $label") { editing = true }
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.value_type, label)) { editing = true }
             .padding(horizontal = 10.dp, vertical = 7.dp),
         style = MaterialTheme.typography.titleSmall,
         maxLines = 1,
@@ -164,8 +165,8 @@ private fun NumberDialog(label: String, entry: NumberEntry, onDismiss: () -> Uni
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         },
-        confirmButton = { TextButton(submit, enabled = number != null) { Text("Set") } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(submit, enabled = number != null) { Text(stringResource(R.string.value_set)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
     LaunchedEffect(Unit) { focus.requestFocus() }
 }

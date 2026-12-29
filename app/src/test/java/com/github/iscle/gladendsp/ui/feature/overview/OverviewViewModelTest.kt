@@ -30,8 +30,8 @@ class OverviewViewModelTest {
         assertEquals(6, state.outputs.size)
         assertEquals(2_500, state.outputs[0].highPass?.frequencyHz)
         assertNull(state.outputs[0].lowPass)
-        assertEquals("80 Hz – 2.5 kHz".length, bandLabel(state.outputs[2].highPass, state.outputs[2].lowPass).length)
-        assertEquals("Below 80 Hz", bandLabel(state.outputs[4].highPass, state.outputs[4].lowPass))
+        assertEquals(80 to 2_500, state.outputs[2].run { highPass?.frequencyHz to lowPass?.frequencyHz })
+        assertEquals(null to 80, state.outputs[4].run { highPass?.frequencyHz to lowPass?.frequencyHz })
     }
 
     @Test fun `curves can be hidden, and muted outputs have none`() {

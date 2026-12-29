@@ -18,8 +18,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType
 import com.github.iscle.gladendsp.domain.model.ChannelLayout
@@ -92,17 +94,28 @@ private fun TargetPicker(
         options = state.model.eqPairs,
         selected = state.pair,
         onSelect = onPair,
-        label = { if (it == ChannelLayout.INPUT_EQ_PAIR) "Input" else "${it * 2 + 1}+${it * 2 + 2}" },
+        label = { if (it == ChannelLayout.INPUT_EQ_PAIR) stringResource(R.string.sound_input) else "${it * 2 + 1}+${it * 2 + 2}" },
         color = { colors.getOrNull(it) },
     )
     if (state.isInput) return
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Segmented(Tool.entries, state.tool, onTool, Tool::name, Modifier.weight(1.4f))
+        Segmented(
+            options = Tool.entries,
+            selected = state.tool,
+            onSelect = onTool,
+            label = {
+                when (it) {
+                    Tool.Crossover -> stringResource(R.string.sound_crossover)
+                    Tool.Equalizer -> stringResource(R.string.sound_equalizer)
+                }
+            },
+            modifier = Modifier.weight(1.4f),
+        )
         Segmented(
             options = listOf(null, 0, 1),
             selected = state.side,
             onSelect = onSide,
-            label = { if (it == null) "Both" else "${state.pair * 2 + 1 + it}" },
+            label = { if (it == null) stringResource(R.string.sound_both) else "${state.pair * 2 + 1 + it}" },
             modifier = Modifier.weight(1f),
         )
     }
@@ -116,7 +129,9 @@ private fun SoundGraph(state: SoundUiState, accent: Color, viewModel: SoundViewM
         frequenciesHz = state.frequenciesHz,
         curves = neighbours + GraphCurve(state.curve, accent, filled = true),
         range = if (isCrossover) -36..12 else -15..15,
-        description = if (isCrossover) "Crossover response" else "Equalizer response",
+        description = stringResource(
+            if (isCrossover) R.string.sound_crossover_graph else R.string.sound_equalizer_graph,
+        ),
         modifier = modifier,
         handles = if (isCrossover) crossoverHandles(state, accent) else bandHandles(state, accent),
         onSelect = { id ->
@@ -169,16 +184,16 @@ private fun WhichSideDialog(pair: Int, onCopy: (Int) -> Unit, onDismiss: () -> U
     val first = pair * 2 + 1
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Outputs $first and ${first + 1} differ") },
-        text = { Text("To tune them together they need the same filters and equalizer. Whose should both get?") },
+        title = { Text(stringResource(R.string.sound_sides_title, first, first + 1)) },
+        text = { Text(stringResource(R.string.sound_sides_text)) },
         confirmButton = {
             Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.End, Alignment.CenterVertically) {
-                TextButton(onDismiss) { Text("Cancel") }
+                TextButton(onDismiss) { Text(stringResource(R.string.cancel)) }
                 for (side in 0..1) {
                     TextButton({
                         onDismiss()
                         onCopy(side)
-                    }) { Text("Output ${first + side}") }
+                    }) { Text(stringResource(R.string.output, first + side)) }
                 }
             }
         },

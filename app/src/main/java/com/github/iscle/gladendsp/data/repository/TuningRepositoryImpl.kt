@@ -8,6 +8,9 @@ import com.github.iscle.gladendsp.domain.connection.offlineAddress
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.PhoneCopies
 import com.github.iscle.gladendsp.domain.repository.PresetRepository
 import com.github.iscle.gladendsp.domain.repository.SyncStatus
@@ -15,6 +18,9 @@ import com.github.iscle.gladendsp.domain.repository.TuningRepository
 import com.github.iscle.gladendsp.domain.repository.TuningSession
 import com.github.iscle.gladendsp.domain.repository.TuningSource
 import com.github.iscle.gladendsp.domain.repository.UninitializedDeviceException
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -28,9 +34,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Keeps three copies of the tuning in step: what the user sees ([session]), what
@@ -139,7 +142,7 @@ class TuningRepositoryImpl @Inject constructor(
             Result.success(Unit)
         } catch (e: IOException) {
             Timber.w(e, "Could not send the changes")
-            setSync(SyncStatus.Failed(e.message.orEmpty()))
+            setSync(SyncStatus.Failed(e.problem))
             connection.verifyAlive()
             Result.failure(e)
         } finally {
@@ -334,7 +337,7 @@ class TuningRepositoryImpl @Inject constructor(
     private fun List<Preset>.withVolumeAdaption(enabled: Boolean): List<Preset> =
         map { if (it.mixer.volumeAdaption == enabled) it else it.copy(mixer = it.mixer.copy(volumeAdaption = enabled)) }
 
-    private fun noSession(): Result<Unit> = Result.failure(IOException("The DSP is not connected"))
+    private fun noSession(): Result<Unit> = Result.failure(ProblemException(Problem.NotConnected))
 
     private companion object {
         const val SAVE_DELAY_MS = 500L

@@ -10,14 +10,16 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import timber.log.Timber
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Wraps [BluetoothAdapter.startDiscovery] with a [BroadcastReceiver] that
@@ -48,15 +50,15 @@ class BluetoothScanner @Inject constructor(
     fun start(): Result<Unit> {
         if (!permissions.hasScan()) {
             Timber.w("start() denied: missing BLUETOOTH_SCAN permission")
-            return Result.failure(SecurityException("Missing BLUETOOTH_SCAN permission"))
+            return Result.failure(ProblemException(Problem.BluetoothPermissionMissing))
         }
         val adapter = adapter() ?: run {
             Timber.w("start() denied: no Bluetooth adapter on this device")
-            return Result.failure(IllegalStateException("Bluetooth not available"))
+            return Result.failure(ProblemException(Problem.BluetoothOff))
         }
         if (!adapter.isEnabled) {
             Timber.w("start() denied: Bluetooth adapter is off")
-            return Result.failure(IllegalStateException("Bluetooth is off"))
+            return Result.failure(ProblemException(Problem.BluetoothOff))
         }
 
         _devices.value = emptyList()
@@ -71,7 +73,7 @@ class BluetoothScanner @Inject constructor(
             Result.success(Unit)
         } else {
             Timber.w("startDiscovery() returned false — adapter rejected the request")
-            Result.failure(IllegalStateException("Could not start discovery"))
+            Result.failure(ProblemException(Problem.SearchFailed))
         }
     }
 

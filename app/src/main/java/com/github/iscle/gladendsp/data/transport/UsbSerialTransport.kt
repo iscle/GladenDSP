@@ -10,9 +10,14 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.github.iscle.gladendsp.di.IoDispatcher
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.driver.UsbSerialProber
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -27,9 +32,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
-import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * USB-host (OTG) serial link to the DSP.
@@ -50,8 +52,8 @@ class UsbSerialTransport @Inject constructor(
     private val _incoming = MutableSharedFlow<ByteArray>(extraBufferCapacity = 128)
     override val incoming: Flow<ByteArray> = _incoming.asSharedFlow()
 
-    private val _unexpectedDisconnects = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    override val unexpectedDisconnects: Flow<String> = _unexpectedDisconnects.asSharedFlow()
+    private val _unexpectedDisconnects = MutableSharedFlow<Problem>(extraBufferCapacity = 4)
+    override val unexpectedDisconnects: Flow<Problem> = _unexpectedDisconnects.asSharedFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + io)
     private var readerJob: Job? = null
@@ -75,22 +77,22 @@ class UsbSerialTransport @Inject constructor(
 
     private suspend fun open(address: String): UsbSerialPort {
         val manager = context.getSystemService(Context.USB_SERVICE) as? UsbManager
-            ?: throw IOException("this phone has no USB host support")
+            ?: throw ProblemException(Problem.UsbUnsupportedByPhone)
         val device = manager.deviceList.values.firstOrNull { it.usbAddress == address }
-            ?: throw IOException("the USB adapter is not plugged in")
+            ?: throw ProblemException(Problem.UsbNotPluggedIn)
         val serialPort = UsbSerialProber.getDefaultProber().probeDevice(device)?.ports?.firstOrNull()
-            ?: throw IOException("this USB adapter is not supported")
+            ?: throw ProblemException(Problem.UsbAdapterUnsupported)
         if (!manager.hasPermission(device) && !requestPermission(manager, device)) {
-            throw IOException("access to the USB adapter was not granted")
+            throw ProblemException(Problem.UsbAccessDenied)
         }
         val connection = manager.openDevice(device)
-            ?: throw IOException("the USB adapter could not be opened")
+            ?: throw ProblemException(Problem.UsbOpenFailed)
         try {
             serialPort.open(connection)
             serialPort.setParameters(BAUD_RATE, DATA_BITS, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
         } catch (e: IOException) {
             connection.close()
-            throw e
+            throw ProblemException(Problem.UsbOpenFailed, e)
         }
         return serialPort
     }
@@ -104,14 +106,14 @@ class UsbSerialTransport @Inject constructor(
     }
 
     override suspend fun send(bytes: ByteArray): Result<Unit> = withContext(io) {
-        val open = port ?: return@withContext Result.failure(IOException("USB is not connected"))
+        val open = port ?: return@withContext Result.failure(ProblemException(Problem.LinkBroken))
         try {
             Timber.d("TX %s", bytes.toHex())
             open.write(bytes, WRITE_TIMEOUT_MS)
             Result.success(Unit)
         } catch (e: IOException) {
             Timber.w(e, "USB write failed")
-            Result.failure(e)
+            Result.failure(ProblemException(Problem.LinkBroken, e))
         }
     }
 
@@ -133,7 +135,7 @@ class UsbSerialTransport @Inject constructor(
                 get = { port },
                 set = { port = it },
                 close = { it.close() },
-                onReleased = { _unexpectedDisconnects.tryEmit("the USB adapter was unplugged") },
+                onReleased = { _unexpectedDisconnects.tryEmit(Problem.UsbUnplugged) },
             )
         }
     }

@@ -17,14 +17,10 @@ import com.github.iscle.gladendsp.domain.model.withCrossover
  * @property minPairs output pairs the setup needs.
  */
 enum class CrossoverTemplate(
-    val displayName: String,
-    val description: String,
     val minPairs: Int,
     private val bands: List<Band>,
 ) {
     TwoWaySub(
-        "2-way front + subwoofer",
-        "1+2 tweeters above 2.5 kHz · 3+4 midbass 80 Hz to 2.5 kHz · 5+6 subwoofer below 80 Hz",
         minPairs = 3,
         listOf(
             Band(highPass = 2_500),
@@ -33,9 +29,6 @@ enum class CrossoverTemplate(
         ),
     ),
     ThreeWaySub(
-        "3-way front + subwoofer",
-        "1+2 tweeters above 3.5 kHz · 3+4 mids 350 Hz to 3.5 kHz · 5+6 midbass 80 to 350 Hz · " +
-            "7+8 subwoofer below 80 Hz",
         minPairs = 4,
         listOf(
             Band(highPass = 3_500),
@@ -45,8 +38,6 @@ enum class CrossoverTemplate(
         ),
     ),
     FrontRearSub(
-        "Front + rear + subwoofer",
-        "1+2 front and 3+4 rear fullrange above 80 Hz · 5+6 subwoofer below 80 Hz",
         minPairs = 3,
         listOf(
             Band(highPass = 80),
@@ -55,8 +46,6 @@ enum class CrossoverTemplate(
         ),
     ),
     Clear(
-        "No crossover",
-        "Removes every crossover filter, so all outputs play the full range",
         minPairs = 0,
         emptyList(),
     );

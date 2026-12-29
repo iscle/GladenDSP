@@ -1,3 +1,316 @@
-<resources>
-    <string name="app_name">Gladen DSP</string>
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The numbers lint sees before a word are either names of outputs and presets or never 1. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+    <string name="app_name" translatable="false">Gladen DSP</string>
+
+    <!-- Shared -->
+    <string name="cancel">Cancel</string>
+    <string name="reset">Reset</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="back">Back</string>
+    <string name="output">Output %1$d</string>
+    <string name="preset">Preset %1$d</string>
+    <string name="level">Level</string>
+    <string name="delay">Delay</string>
+    <string name="frequency">Frequency</string>
+    <string name="gain">Gain</string>
+    <string name="q_factor">Q (narrowness)</string>
+    <string name="bandwidth">Bandwidth</string>
+    <string name="optical">Optical</string>
+    <string name="value_range">%1$s to %2$s</string>
+    <string name="value_up_to">Up to %1$s</string>
+    <string name="value_decrease">Decrease %1$s</string>
+    <string name="value_increase">Increase %1$s</string>
+    <string name="value_type">Type %1$s</string>
+    <string name="value_set">Set</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Tune your sound from the driver\'s seat</string>
+    <string name="onboarding_subtitle">Everything the Gladen and Mosconi DSP software does on a PC, on your phone.</string>
+    <string name="onboarding_start">Get started</string>
+    <string name="onboarding_connect">Connect</string>
+    <string name="onboarding_connect_text">Plug in a USB serial cable, or pair a Bluetooth serial adapter.</string>
+    <string name="onboarding_live">Hear it live</string>
+    <string name="onboarding_live_text">Crossovers, equalizers, levels and delays change as you move them.</string>
+    <string name="onboarding_offline">Prepare offline</string>
+    <string name="onboarding_offline_text">Build a setup at home and send it to the car later.</string>
+    <string name="onboarding_graph">Four crossover bands from subwoofer to tweeter</string>
+
+    <!-- Devices -->
+    <string name="devices_title">Connect</string>
+    <string name="devices_subtitle">Choose the adapter your processor is plugged into.</string>
+    <string name="devices_offline">Work without a device</string>
+    <string name="devices_saved">Your processors</string>
+    <string name="devices_plugged_in">%1$s · plugged in</string>
+    <string name="devices_last_used">%1$s · last used %2$s</string>
+    <string name="devices_more">More for %1$s</string>
+    <string name="devices_rename">Rename</string>
+    <string name="devices_forget">Forget</string>
+    <string name="devices_forget_title">Forget %1$s?</string>
+    <string name="devices_forget_text">The presets this phone keeps for it are deleted too. The processor itself is not changed.</string>
+    <string name="devices_name">Name</string>
+    <string name="devices_name_save">Save</string>
+    <string name="devices_unnamed">Unnamed device</string>
+    <string name="devices_nearby">Nearby, not paired yet</string>
+    <string name="devices_usb">USB cable</string>
+    <string name="devices_usb_hint">Plug the adapter into your phone. It appears here on its own.</string>
+    <string name="devices_bluetooth">Bluetooth</string>
+    <string name="devices_bluetooth_unavailable">This phone has no Bluetooth. Use a USB cable instead.</string>
+    <string name="devices_bluetooth_permission">Allow access to nearby devices to see your adapters.</string>
+    <string name="devices_bluetooth_allow">Allow</string>
+    <string name="devices_bluetooth_off">Bluetooth is off.</string>
+    <string name="devices_bluetooth_turn_on">Turn on</string>
+    <string name="devices_bluetooth_empty">Pair the serial adapter in the Bluetooth settings, or search for it here.</string>
+    <string name="devices_searching">Searching…</string>
+    <string name="devices_search">Search nearby</string>
+    <string name="devices_bluetooth_settings">Open Bluetooth settings</string>
+
+    <!-- Choosing a model to work offline -->
+    <string name="model_title">Which processor?</string>
+    <string name="model_subtitle">Prepare a setup now and send it when you are connected. Each model keeps its own.</string>
+    <plurals name="model_outputs">
+        <item quantity="one">%1$d output</item>
+        <item quantity="other">%1$d outputs</item>
+    </plurals>
+    <string name="model_input_equalizer">input equalizer</string>
+    <string name="model_optical_input">optical input</string>
+
+    <!-- Connecting -->
+    <string name="connecting_title">Connecting</string>
+    <string name="connecting_failed">No connection</string>
+    <string name="connecting_pin">Enter the PIN</string>
+    <string name="connecting_pin_text">This processor is protected. Four digits unlock it.</string>
+    <string name="connecting_pin_wrong">That PIN is not right.</string>
+    <string name="connecting_retry">Try again</string>
+    <string name="connecting_other_device">Choose another device</string>
+    <string name="connecting_open_adapter">Open the adapter</string>
+    <string name="connecting_find_processor">Find the processor</string>
+    <string name="connecting_step_done">Done</string>
+    <string name="connecting_check">Things to check</string>
+    <string name="connecting_check_power">The amplifier or processor is switched on.</string>
+    <string name="connecting_check_adapter">The adapter sits firmly in the processor\'s control port.</string>
+    <string name="connecting_check_others">No other phone or PC is connected to it.</string>
+
+    <!-- Which presets to use after connecting -->
+    <string name="sync_sending">Sending presets</string>
+    <string name="sync_loading">Loading presets</string>
+    <string name="sync_transfer_text">The outputs are muted for a moment. Keep the phone connected.</string>
+    <string name="sync_erased">This processor has no presets yet. Choose what to put on it.</string>
+    <string name="sync_subtitle">Load the presets from the processor and start tuning.</string>
+    <string name="sync_write_factory">Write factory presets</string>
+    <string name="sync_load">Load from processor</string>
+    <string name="sync_replace">Or replace what is on it</string>
+    <string name="sync_replace_text">All four presets of the processor are overwritten.</string>
+    <string name="sync_send_phone">Send this phone\'s copy</string>
+    <string name="sync_send_phone_text">Saved %1$s</string>
+    <string name="sync_send_phone_unsent">Saved %1$s · has changes that never arrived</string>
+    <string name="sync_send_offline">Send the offline setup</string>
+    <string name="sync_send_offline_text">Prepared for this model %1$s</string>
+    <string name="sync_scratch">Start from scratch</string>
+    <string name="sync_scratch_text">No filters, no delays, everything flat</string>
+    <string name="sync_overwrite_title">Overwrite the processor?</string>
+    <string name="sync_overwrite_defaults">All four presets are erased, crossovers included. Tweeters without a crossover can be damaged: turn the volume down first.</string>
+    <string name="sync_overwrite_text">All four presets on the processor are replaced. This cannot be undone.</string>
+    <string name="sync_overwrite">Overwrite</string>
+    <string name="sync_unfinished">The presets were not sent completely. The unfinished one stays muted until you send it again.</string>
+    <string name="sync_failed_unfinished">%1$s The presets were not sent completely. The unfinished one stays muted until you send it again.</string>
+
+    <!-- Workspace -->
+    <string name="tab_overview">Overview</string>
+    <string name="tab_channels">Channels</string>
+    <string name="tab_sound">Sound</string>
+    <string name="tab_inputs">Inputs</string>
+    <string name="tab_presets">Presets</string>
+    <string name="status_offline">Offline · saved on this phone</string>
+    <string name="status_in_sync">Everything is on the processor</string>
+    <string name="status_sending">Sending…</string>
+    <string name="status_failed">Not on the processor</string>
+    <string name="workspace_changes_failed">Your last changes did not arrive. %1$s</string>
+    <string name="workspace_retry">Retry</string>
+    <string name="workspace_switch_failed">Could not switch to preset %1$d. %2$s</string>
+    <string name="connection_lost">Connection lost. %1$s</string>
+
+    <!-- Overview -->
+    <string name="overview_graph">Frequency response of all outputs</string>
+    <string name="overview_outputs">Outputs</string>
+    <string name="overview_curve">Curve of output %1$d</string>
+    <string name="overview_muted">Muted</string>
+    <string name="overview_inverted">Inverted</string>
+    <string name="band_above">Above %1$s</string>
+    <string name="band_below">Below %1$s</string>
+    <string name="band_full">Full range</string>
+
+    <!-- Channels -->
+    <string name="channels_level_of">Level of output %1$d</string>
+    <string name="channels_mute">Mute</string>
+    <string name="channels_mute_output">Mute output %1$d</string>
+    <string name="channels_unmute_output">Unmute output %1$d</string>
+    <string name="channels_invert">Invert</string>
+    <string name="channels_link">Move together</string>
+    <string name="channels_link_output">Output %1$d moves together</string>
+    <string name="channels_link_text">Chosen outputs follow each other in level, delay, mute and polarity. Their differences are kept.</string>
+    <string name="channels_align">Align by speaker distance</string>
+    <string name="align_title">Align by distance</string>
+    <string name="align_text">Measure from your head to each speaker. Closer speakers wait for the farthest one, so that all of them arrive together. Outputs you leave empty keep their delay.</string>
+    <string name="align_apply">Set delays</string>
+
+    <!-- Sound -->
+    <string name="sound_crossover">Crossover</string>
+    <string name="sound_equalizer">Equalizer</string>
+    <string name="sound_input">Input</string>
+    <string name="sound_both">Both</string>
+    <string name="sound_crossover_graph">Crossover response</string>
+    <string name="sound_equalizer_graph">Equalizer response</string>
+    <string name="sound_sides_title">Outputs %1$d and %2$d differ</string>
+    <string name="sound_sides_text">To tune them together they need the same filters and equalizer. Whose should both get?</string>
+    <string name="filter_high_pass">High-pass</string>
+    <string name="filter_low_pass">Low-pass</string>
+    <string name="filter_band_pass">Band-pass</string>
+    <string name="filter_notch">Notch</string>
+    <string name="filter_high_shelf">High shelf</string>
+    <string name="filter_low_shelf">Low shelf</string>
+    <string name="filter_eq">Parametric EQ</string>
+    <string name="filter_variable_q">Variable Q 12 dB</string>
+    <string name="filter_bandwidth">%1$d Hz wide</string>
+    <string name="filter_remove">Remove</string>
+    <string name="crossover_high_pass_text">Keeps the lows away from this speaker</string>
+    <string name="crossover_low_pass_text">Keeps the highs away from this speaker</string>
+    <string name="crossover_custom">Custom</string>
+    <string name="crossover_filters">Filters</string>
+    <string name="crossover_filters_used">%1$d of %2$d used</string>
+    <string name="crossover_add_filter">Add filter</string>
+    <string name="template_start">Start from a speaker setup</string>
+    <string name="template_title">Speaker setup</string>
+    <string name="template_text">Sets the crossovers of all outputs to a common starting point.</string>
+    <string name="template_confirm">This replaces the crossover filters of every output in this preset. Levels, delays and the equalizer stay. Turn the volume down first and check that your wiring matches:\n\n%1$s</string>
+    <string name="template_apply">Apply</string>
+    <string name="template_two_way">2-way front + subwoofer</string>
+    <string name="template_two_way_text">1+2 tweeters above 2.5 kHz · 3+4 midbass 80 Hz to 2.5 kHz · 5+6 subwoofer below 80 Hz</string>
+    <string name="template_three_way">3-way front + subwoofer</string>
+    <string name="template_three_way_text">1+2 tweeters above 3.5 kHz · 3+4 mids 350 Hz to 3.5 kHz · 5+6 midbass 80 to 350 Hz · 7+8 subwoofer below 80 Hz</string>
+    <string name="template_front_rear">Front + rear + subwoofer</string>
+    <string name="template_front_rear_text">1+2 front and 3+4 rear fullrange above 80 Hz · 5+6 subwoofer below 80 Hz</string>
+    <string name="template_clear">No crossover</string>
+    <string name="template_clear_text">Removes every crossover filter, so all outputs play the full range</string>
+    <string name="eq_bands">%1$d bands</string>
+    <string name="eq_band">Band %1$d</string>
+    <string name="eq_bypassed">Bypassed</string>
+    <string name="eq_gain_at">Gain at %1$s</string>
+    <string name="eq_reset_menu">Reset equalizer</string>
+    <string name="eq_reset_flat">Reset to flat</string>
+    <string name="eq_reset_fullrange">Reset for fullrange</string>
+    <string name="eq_reset_woofer">Reset for woofer</string>
+    <string name="eq_reset_midrange">Reset for midrange</string>
+    <string name="eq_reset_tweeter">Reset for tweeter</string>
+    <string name="eq_reset_title">Reset the equalizer?</string>
+    <string name="eq_reset_text">All %1$d bands go back to 0 dB and their standard frequencies.</string>
+
+    <!-- Inputs -->
+    <string name="inputs_main">Main</string>
+    <string name="inputs_unused">Not in use</string>
+    <string name="inputs_unused_text">Switch it on to give this source its own routing.</string>
+    <string name="inputs_main_text">Plays whenever no other source has taken over.</string>
+    <string name="inputs_routing">Routing</string>
+    <string name="inputs_routing_axes">Inputs across, outputs down</string>
+    <string name="inputs_cell">Input %1$s to outputs %2$s, %3$d percent</string>
+    <string name="inputs_cell_label">In %1$s → Out %2$s</string>
+    <string name="inputs_switch">Switch over automatically</string>
+    <string name="inputs_switch_optical">Plays as soon as the optical input receives music</string>
+    <string name="inputs_switch_aux">Plays as soon as there is a signal on input %1$d</string>
+    <string name="inputs_sensitivity">Sensitivity</string>
+    <string name="inputs_sensitivity_text">Raise it if the source does not take over, lower it if noise triggers it.</string>
+    <string name="inputs_volume">Follow the volume of inputs 1+2</string>
+    <string name="inputs_volume_text">For players without a volume control of their own. Applies to all four presets.</string>
+    <string name="inputs_hold">Return to Main after</string>
+    <string name="inputs_hold_text">How long a source that took over is kept after its signal stops.</string>
+
+    <!-- Presets -->
+    <string name="presets_hint">Presets exported for Windows open in the Mosconi Gladen software, and its .628 files can be imported here.</string>
+    <string name="presets_playing">Playing</string>
+    <string name="presets_switch">Switch to it</string>
+    <string name="presets_flat">Equalizer flat</string>
+    <plurals name="presets_bands_used">
+        <item quantity="one">%1$d equalizer band in use</item>
+        <item quantity="other">%1$d equalizer bands in use</item>
+    </plurals>
+    <string name="presets_options">Options for preset %1$d</string>
+    <string name="presets_copy_to">Copy to preset %1$d</string>
+    <string name="presets_import">Import from file</string>
+    <string name="presets_export_windows">Export for Windows (.628)</string>
+    <string name="presets_export_app">Export for this app</string>
+    <string name="presets_copy_title">Overwrite preset %1$d?</string>
+    <string name="presets_copy_text">Everything in it is replaced by preset %1$d.</string>
+    <string name="presets_copy">Copy</string>
+    <string name="presets_load_title">Load %1$s?</string>
+    <string name="presets_load_text">It replaces everything in preset %1$d.</string>
+    <string name="presets_load_other_model">It was made for the %1$s: check levels and crossovers before you play music.</string>
+    <string name="presets_load">Load</string>
+    <string name="presets_copied">Preset %1$d copied to %2$d</string>
+    <string name="presets_loaded">%1$s loaded into preset %2$d</string>
+    <string name="presets_exported">Preset %1$d exported</string>
+    <string name="presets_send_failed">Could not send the preset. %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_dismiss">Tap to dismiss</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_delay_unit">Show delays in</string>
+    <string name="settings_offline">Offline setup</string>
+    <string name="settings_offline_text">Connect to a processor to send this setup to it.</string>
+    <string name="settings_offline_leave">Close and choose a device</string>
+    <string name="settings_firmware">Firmware</string>
+    <string name="settings_sample_rate">Sample rate</string>
+    <string name="settings_sync">Load or overwrite presets</string>
+    <string name="settings_sync_text">Choose again which side to take the presets from</string>
+    <string name="settings_pin_remove">Remove the PIN</string>
+    <string name="settings_pin_remove_text">Anyone can connect</string>
+    <string name="settings_pin_set">Protect with a PIN</string>
+    <string name="settings_pin_set_text">Asked for on every connection</string>
+    <string name="settings_remote">Reset the remote control</string>
+    <string name="settings_remote_text">Undoes balance, fader and sub adjustments</string>
+    <string name="settings_remote_title">Reset the remote control?</string>
+    <string name="settings_remote_confirm">Volume, balance, fader and subwoofer level of the wired remote go to maximum. This can be loud: turn your radio down first. Your presets are not touched.</string>
+    <string name="settings_disconnect">Disconnect</string>
+    <string name="settings_font">Set in Geist, © The Geist Project Authors, SIL Open Font License 1.1.</string>
+    <string name="settings_pin_choose">Choose a PIN</string>
+    <string name="settings_pin_repeat">Enter it once more</string>
+    <string name="settings_pin_mismatch">The two did not match. Start again.</string>
+    <string name="settings_pin_text">Write it down. Without it nobody can change this processor.</string>
+    <string name="settings_done_pin_set">PIN set</string>
+    <string name="settings_done_pin_removed">PIN removed</string>
+    <string name="settings_done_remote">Remote control reset</string>
+    <string name="settings_failed">That did not work. %1$s</string>
+
+    <!-- Problems. Each is a full sentence, as it can follow another one. -->
+    <string name="problem_bluetooth_permission">The Bluetooth permission was not granted.</string>
+    <string name="problem_bluetooth_off">Bluetooth is off or unavailable.</string>
+    <string name="problem_bluetooth_unreachable">The Bluetooth adapter could not be reached.</string>
+    <string name="problem_bluetooth_lost">The Bluetooth link dropped.</string>
+    <string name="problem_search_failed">The search could not be started.</string>
+    <string name="problem_usb_unsupported_by_phone">This phone cannot use USB accessories.</string>
+    <string name="problem_usb_not_plugged_in">The USB adapter is not plugged in.</string>
+    <string name="problem_usb_adapter_unsupported">This USB adapter is not supported.</string>
+    <string name="problem_usb_access_denied">Access to the USB adapter was not granted.</string>
+    <string name="problem_usb_open_failed">The USB adapter could not be opened.</string>
+    <string name="problem_usb_unplugged">The USB adapter was unplugged.</string>
+    <string name="problem_link_broken">The link to the adapter is broken.</string>
+    <string name="problem_no_dsp_found">The adapter is connected, but no DSP answered. Check that the processor is switched on.</string>
+    <string name="problem_not_a_dsp">Something answered, but not like a Gladen or Mosconi DSP. Check that this is the right adapter.</string>
+    <string name="problem_not_connected">The DSP is not connected.</string>
+    <string name="problem_no_answer">The DSP did not answer.</string>
+    <string name="problem_stopped_answering">The DSP stopped answering.</string>
+    <string name="problem_unreadable_answer">The DSP sent an unreadable answer.</string>
+    <string name="problem_no_presets">The DSP has no valid presets yet.</string>
+    <string name="problem_rejected">The DSP rejected the change (error %1$d).</string>
+    <string name="problem_file_not_opened">The file could not be opened.</string>
+    <string name="problem_file_not_written">The file could not be written.</string>
+    <string name="problem_file_too_big">This file is too big to be a preset.</string>
+    <string name="problem_not_a_preset">This is not a preset file.</string>
+    <string name="problem_preset_damaged">This preset is damaged or incomplete.</string>
+    <string name="problem_preset_too_new">This preset was made with a newer version of the app.</string>
+    <string name="problem_unknown">Something went wrong.</string>
 </resources>

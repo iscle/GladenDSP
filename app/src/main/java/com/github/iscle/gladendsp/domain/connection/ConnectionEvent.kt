@@ -1,5 +1,7 @@
 package com.github.iscle.gladendsp.domain.connection
 
+import com.github.iscle.gladendsp.domain.model.Problem
+
 /**
  * One-shot events from the connection layer that don't fit cleanly into the
  * level-triggered [ConnectionState] flow.
@@ -17,5 +19,5 @@ sealed interface ConnectionEvent {
      * should surface [reason] to the user and bounce them back to device
      * selection.
      */
-    data class Lost(val reason: String) : ConnectionEvent
+    data class Lost(val reason: Problem) : ConnectionEvent
 }

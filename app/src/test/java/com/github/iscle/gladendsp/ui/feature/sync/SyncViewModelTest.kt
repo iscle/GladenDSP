@@ -1,6 +1,9 @@
 package com.github.iscle.gladendsp.ui.feature.sync
 
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.repository.PhoneCopies
 import com.github.iscle.gladendsp.domain.repository.TuningSource
 import com.github.iscle.gladendsp.domain.repository.UninitializedDeviceException
@@ -8,6 +11,8 @@ import com.github.iscle.gladendsp.testing.FakeConnectionRepository
 import com.github.iscle.gladendsp.testing.FakeTuningRepository
 import com.github.iscle.gladendsp.testing.ViewModelRule
 import com.github.iscle.gladendsp.testing.testDevice
+import com.github.iscle.gladendsp.ui.designsystem.UiText
+import com.github.iscle.gladendsp.ui.designsystem.text
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -15,7 +20,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.IOException
 
 class SyncViewModelTest {
 
@@ -54,10 +58,10 @@ class SyncViewModelTest {
         viewModel.send(TuningSource.Defaults)
         viewModel.cancel()
         assertNull(state.transfer)
-        assertTrue(state.error!!.contains("not sent completely"))
-        tuning.outcome = CompletableDeferred(Result.failure(IOException("No answer")))
+        assertEquals(UiText(R.string.sync_unfinished), state.error)
+        tuning.outcome = CompletableDeferred(Result.failure(ProblemException(Problem.NoAnswer)))
         viewModel.send(TuningSource.Defaults)
-        assertTrue(state.error!!.startsWith("No answer. "))
+        assertEquals(UiText(R.string.sync_failed_unfinished, listOf(Problem.NoAnswer.text)), state.error)
     }
 
     @Test fun `cancelling a download has no consequences`() {

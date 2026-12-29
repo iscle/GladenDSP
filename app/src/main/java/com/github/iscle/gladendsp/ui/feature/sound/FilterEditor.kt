@@ -26,7 +26,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType
 import com.github.iscle.gladendsp.domain.model.CrossoverAlignment
@@ -58,7 +60,7 @@ fun FilterEditor(
                 TextButton(
                     onRemove,
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                ) { Text("Remove") }
+                ) { Text(stringResource(R.string.filter_remove)) }
             }
             filter.alignment?.let { current ->
                 AlignmentPicker(current) { onChange(filter.withAlignment(it)) }
@@ -99,12 +101,16 @@ private fun AlignmentPicker(current: CrossoverAlignment, onPick: (CrossoverAlign
 private fun BandwidthSlider(bandwidthHz: Int, onChange: (Int) -> Unit, accent: Color) {
     val range = BiQuadFilter.NOTCH_BANDWIDTH_RANGE
     ValueSlider(
-        label = "Bandwidth",
+        label = stringResource(R.string.bandwidth),
         value = "$bandwidthHz Hz",
         position = BandwidthScale.position(bandwidthHz.toDouble()),
         onPosition = { onChange(BandwidthScale.value(it).toInt().coerceIn(range)) },
         onStep = { onChange((bandwidthHz + it).coerceIn(range)) },
-        entry = NumberEntry("$bandwidthHz", "Hz", "${range.first} to ${range.last} Hz") { onChange(it.toInt().coerceIn(range)) },
+        entry = NumberEntry(
+            "$bandwidthHz",
+            "Hz",
+            stringResource(R.string.value_range, "${range.first}", "${range.last} Hz"),
+        ) { onChange(it.toInt().coerceIn(range)) },
         accent = accent,
     )
 }

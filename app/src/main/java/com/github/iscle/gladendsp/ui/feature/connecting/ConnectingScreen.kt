@@ -16,15 +16,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.ui.designsystem.FlowScreen
 import com.github.iscle.gladendsp.ui.designsystem.Hint
 import com.github.iscle.gladendsp.ui.designsystem.Panel
 import com.github.iscle.gladendsp.ui.designsystem.PinField
 import com.github.iscle.gladendsp.ui.designsystem.PrimaryButton
 import com.github.iscle.gladendsp.ui.designsystem.SecondaryButton
+import com.github.iscle.gladendsp.ui.designsystem.text
 import com.github.iscle.gladendsp.ui.feature.connecting.ConnectingUiState.Phase
 
 /** Shown from choosing an adapter until the processor behind it is ready to use. */
@@ -56,38 +59,42 @@ private fun ConnectingContent(
     val phase = state.phase
     FlowScreen(
         title = when (phase) {
-            is Phase.Failed -> "No connection"
-            Phase.PinNeeded -> "Enter the PIN"
-            else -> "Connecting"
+            is Phase.Failed -> stringResource(R.string.connecting_failed)
+            Phase.PinNeeded -> stringResource(R.string.connecting_pin)
+            else -> stringResource(R.string.connecting_title)
         },
         subtitle = when (phase) {
-            is Phase.Failed -> phase.reason
-            Phase.PinNeeded -> "This processor is protected. Four digits unlock it."
+            is Phase.Failed -> phase.problem.text.text()
+            Phase.PinNeeded -> stringResource(R.string.connecting_pin_text)
             else -> name
         },
         onBack = onCancel,
         footer = {
-            if (phase is Phase.Failed) PrimaryButton("Try again", onRetry)
-            SecondaryButton(if (phase is Phase.Failed) "Choose another device" else "Cancel", onCancel, Modifier.fillMaxWidth())
+            if (phase is Phase.Failed) PrimaryButton(stringResource(R.string.connecting_retry), onRetry)
+            SecondaryButton(
+                stringResource(if (phase is Phase.Failed) R.string.connecting_other_device else R.string.cancel),
+                onCancel,
+                Modifier.fillMaxWidth(),
+            )
         },
     ) {
         when (phase) {
             Phase.Opening, Phase.Identifying -> Panel {
-                Step("Open the adapter", done = phase == Phase.Identifying, active = phase == Phase.Opening)
-                Step("Find the processor", done = false, active = phase == Phase.Identifying)
+                Step(stringResource(R.string.connecting_open_adapter), done = phase == Phase.Identifying, active = phase == Phase.Opening)
+                Step(stringResource(R.string.connecting_find_processor), done = false, active = phase == Phase.Identifying)
             }
 
             Phase.PinNeeded -> {
                 PinField(state.pin, onPinChange, isError = state.isPinWrong)
                 if (state.isPinWrong) {
-                    Text("That PIN is not right.", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.connecting_pin_wrong), color = MaterialTheme.colorScheme.error)
                 }
             }
 
-            is Phase.Failed -> Panel(title = "Things to check") {
-                Hint("The amplifier or processor is switched on.")
-                Hint("The adapter sits firmly in the processor's control port.")
-                Hint("No other phone or PC is connected to it.")
+            is Phase.Failed -> Panel(title = stringResource(R.string.connecting_check)) {
+                Hint(stringResource(R.string.connecting_check_power))
+                Hint(stringResource(R.string.connecting_check_adapter))
+                Hint(stringResource(R.string.connecting_check_others))
             }
         }
     }
@@ -101,7 +108,7 @@ private fun Step(text: String, done: Boolean, active: Boolean) {
         } else {
             Icon(
                 Icons.Rounded.CheckCircle,
-                contentDescription = if (done) "Done" else null,
+                contentDescription = if (done) stringResource(R.string.connecting_step_done) else null,
                 Modifier.size(22.dp),
                 tint = if (done) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.surfaceContainerHighest,
             )

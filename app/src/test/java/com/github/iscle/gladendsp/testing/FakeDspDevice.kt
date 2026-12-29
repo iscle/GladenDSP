@@ -3,9 +3,10 @@ package com.github.iscle.gladendsp.testing
 import com.github.iscle.gladendsp.data.protocol.Checksum
 import com.github.iscle.gladendsp.data.transport.SerialTransport
 import com.github.iscle.gladendsp.domain.model.DspModel
+import com.github.iscle.gladendsp.domain.model.Problem
+import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import java.io.IOException
 
 /**
  * A DSP at the far end of a serial link.
@@ -59,8 +60,8 @@ class FakeDspDevice(
     var onRequest: (ByteArray) -> Unit = {}
 
     override val incoming = MutableSharedFlow<ByteArray>(extraBufferCapacity = 1024)
-    private val disconnects = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    override val unexpectedDisconnects: Flow<String> = disconnects
+    private val disconnects = MutableSharedFlow<Problem>(extraBufferCapacity = 4)
+    override val unexpectedDisconnects: Flow<Problem> = disconnects
     private var isOpen = false
 
     override suspend fun connect(address: String): Result<Unit> {
@@ -75,7 +76,7 @@ class FakeDspDevice(
     }
 
     /** The cable is pulled or the phone walks out of range. */
-    fun dropLink(reason: String) {
+    fun dropLink(reason: Problem) {
         isOpen = false
         disconnects.tryEmit(reason)
     }

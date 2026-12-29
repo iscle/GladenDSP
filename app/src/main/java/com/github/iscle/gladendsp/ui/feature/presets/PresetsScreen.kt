@@ -31,19 +31,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.repository.PresetFormat
 import com.github.iscle.gladendsp.ui.designsystem.ConfirmDialog
 import com.github.iscle.gladendsp.ui.designsystem.Hint
 import com.github.iscle.gladendsp.ui.designsystem.Panel
 import com.github.iscle.gladendsp.ui.designsystem.ReadableWidth
+import com.github.iscle.gladendsp.ui.designsystem.UiText
 import com.github.iscle.gladendsp.ui.feature.overview.bandLabel
 
 /** The four memories of the processor, and moving presets between them and files. */
 @Composable
-fun PresetsScreen(viewModel: PresetsViewModel, onActivate: (PresetSlot) -> Unit, onMessage: suspend (String) -> Unit) {
+fun PresetsScreen(viewModel: PresetsViewModel, onActivate: (PresetSlot) -> Unit, onMessage: suspend (UiText) -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -89,7 +93,7 @@ fun PresetsScreen(viewModel: PresetsViewModel, onActivate: (PresetSlot) -> Unit,
                 )
             }
             Hint(
-                "Presets exported for Windows open in the Mosconi Gladen software, and its .628 files can be imported here.",
+                stringResource(R.string.presets_hint),
                 Modifier.padding(horizontal = 8.dp),
             )
         }
@@ -97,23 +101,22 @@ fun PresetsScreen(viewModel: PresetsViewModel, onActivate: (PresetSlot) -> Unit,
 
     copying?.let { (from, to) ->
         ConfirmDialog(
-            title = "Overwrite preset ${to.number}?",
-            text = "Everything in it is replaced by preset ${from.number}.",
-            confirmLabel = "Copy",
+            title = stringResource(R.string.presets_copy_title, to.number),
+            text = stringResource(R.string.presets_copy_text, from.number),
+            confirmLabel = stringResource(R.string.presets_copy),
             onConfirm = { viewModel.copy(from, to) },
             onDismiss = { copying = null },
         )
     }
     state.imported?.let { import ->
         ConfirmDialog(
-            title = "Load ${import.file.name}?",
-            text = buildString {
-                append("It replaces everything in preset ${import.slot.number}.")
-                if (import.isForAnother(state.model)) {
-                    append(" It was made for the ${import.file.model?.displayName}: check levels and crossovers before you play music.")
-                }
-            },
-            confirmLabel = "Load",
+            title = stringResource(R.string.presets_load_title, import.file.name),
+            text = listOfNotNull(
+                stringResource(R.string.presets_load_text, import.slot.number),
+                import.file.model?.takeIf { import.isForAnother(state.model) }
+                    ?.let { stringResource(R.string.presets_load_other_model, it.displayName) },
+            ).joinToString(" "),
+            confirmLabel = stringResource(R.string.presets_load),
             onConfirm = viewModel::confirmImport,
             onDismiss = viewModel::cancelImport,
         )
@@ -131,12 +134,12 @@ private fun PresetCard(
     onExport: (PresetFormat) -> Unit,
 ) {
     Panel(
-        title = "Preset ${preset.slot.number}",
+        title = stringResource(R.string.preset, preset.slot.number),
         trailing = {
             if (isActive) {
-                Text("Playing", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
+                Text(stringResource(R.string.presets_playing), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.tertiary)
             } else {
-                TextButton(onActivate, enabled = !isBusy) { Text("Switch to it") }
+                TextButton(onActivate, enabled = !isBusy) { Text(stringResource(R.string.presets_switch)) }
             }
             PresetMenu(preset.slot, enabled = !isBusy, onCopy, onImport, onExport)
         },
@@ -145,7 +148,13 @@ private fun PresetCard(
             preset.bands.forEachIndexed { pair, (highPass, lowPass) ->
                 Hint("${pair * 2 + 1}+${pair * 2 + 2}   ${bandLabel(highPass, lowPass)}")
             }
-            Hint(if (preset.equalizedBands == 0) "Equalizer flat" else "${preset.equalizedBands} equalizer bands in use")
+            Hint(
+                if (preset.equalizedBands == 0) {
+                    stringResource(R.string.presets_flat)
+                } else {
+                    pluralStringResource(R.plurals.presets_bands_used, preset.equalizedBands, preset.equalizedBands)
+                },
+            )
         }
     }
 }
@@ -169,13 +178,17 @@ private fun PresetMenu(
         },
     )
     Box {
-        IconButton({ open = true }, enabled = enabled) { Icon(Icons.Rounded.MoreVert, "Options for preset ${slot.number}") }
+        IconButton({ open = true }, enabled = enabled) {
+            Icon(Icons.Rounded.MoreVert, stringResource(R.string.presets_options, slot.number))
+        }
         DropdownMenu(open, onDismissRequest = { open = false }) {
-            PresetSlot.entries.filter { it != slot }.forEach { target -> item("Copy to preset ${target.number}") { onCopy(target) } }
+            PresetSlot.entries.filter { it != slot }.forEach { target ->
+                item(stringResource(R.string.presets_copy_to, target.number)) { onCopy(target) }
+            }
             HorizontalDivider()
-            item("Import from file", onImport)
-            item("Export for Windows (.628)") { onExport(PresetFormat.Windows) }
-            item("Export for this app") { onExport(PresetFormat.App) }
+            item(stringResource(R.string.presets_import), onImport)
+            item(stringResource(R.string.presets_export_windows)) { onExport(PresetFormat.Windows) }
+            item(stringResource(R.string.presets_export_app)) { onExport(PresetFormat.App) }
         }
     }
 }

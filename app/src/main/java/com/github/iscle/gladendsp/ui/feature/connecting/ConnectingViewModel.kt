@@ -3,16 +3,17 @@ package com.github.iscle.gladendsp.ui.feature.connecting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.model.Problem
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.ui.designsystem.PIN_LENGTH
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class ConnectingUiState(
     val phase: Phase = Phase.Opening,
@@ -23,7 +24,7 @@ data class ConnectingUiState(
         data object Opening : Phase
         data object Identifying : Phase
         data object PinNeeded : Phase
-        data class Failed(val reason: String) : Phase
+        data class Failed(val problem: Problem) : Phase
     }
 }
 
@@ -39,7 +40,7 @@ class ConnectingViewModel @Inject constructor(private val connection: Connection
             val phase = when (state) {
                 is ConnectionState.Handshaking -> ConnectingUiState.Phase.Identifying
                 is ConnectionState.Locked -> ConnectingUiState.Phase.PinNeeded
-                is ConnectionState.Error -> ConnectingUiState.Phase.Failed(state.message)
+                is ConnectionState.Error -> ConnectingUiState.Phase.Failed(state.problem)
                 else -> ConnectingUiState.Phase.Opening
             }
             ConnectingUiState(phase, pin, wrong)

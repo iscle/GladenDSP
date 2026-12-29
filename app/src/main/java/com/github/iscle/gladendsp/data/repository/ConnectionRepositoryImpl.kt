@@ -12,8 +12,15 @@ import com.github.iscle.gladendsp.domain.connection.offlineAddress
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.DeviceRepository
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -33,11 +40,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
-import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 @Singleton
 class ConnectionRepositoryImpl @Inject constructor(
@@ -103,13 +105,13 @@ class ConnectionRepositoryImpl @Inject constructor(
 
     private suspend fun open(address: String, alias: String?) {
         transport.connect(address).onFailure {
-            _state.value = ConnectionState.Error("Could not connect: ${it.message}.")
+            _state.value = ConnectionState.Error(it.problem)
             return
         }
         _state.value = ConnectionState.Handshaking(address)
         val found = identify(address).getOrElse {
             transport.disconnect()
-            _state.value = ConnectionState.Error(it.message.orEmpty())
+            _state.value = ConnectionState.Error(it.problem)
             return
         }
         device = found
@@ -117,7 +119,7 @@ class ConnectionRepositoryImpl @Inject constructor(
             .onSuccess { pin = it }
             .onFailure {
                 transport.disconnect()
-                _state.value = ConnectionState.Error("The DSP stopped answering. Try again.")
+                _state.value = ConnectionState.Error(Problem.StoppedAnswering)
                 return
             }
         devices.remember(address, alias, found)
@@ -141,7 +143,7 @@ class ConnectionRepositoryImpl @Inject constructor(
                 heardSomething = heardSomething || exchanger.receivedNoise
             }
         }
-        return Result.failure(IOException(if (heardSomething) UNKNOWN_LANGUAGE else NO_ANSWER))
+        return Result.failure(ProblemException(if (heardSomething) Problem.NotADsp else Problem.NoDspFound))
     }
 
     override suspend fun disconnect() = lifecycle.withLock { close() }
@@ -175,7 +177,7 @@ class ConnectionRepositoryImpl @Inject constructor(
 
     override suspend fun setPin(pin: String?): Result<Unit> = lifecycle.withLock {
         val connected = _state.value as? ConnectionState.Connected
-            ?: return@withLock Result.failure(IOException("The DSP is not connected"))
+            ?: return@withLock Result.failure(ProblemException(Problem.NotConnected))
         onEveryPreset { exchanger.writePin(it, pin) }.onSuccess {
             this.pin = pin
             _state.value = connected.copy(hasPin = pin != null)
@@ -196,7 +198,7 @@ class ConnectionRepositoryImpl @Inject constructor(
      */
     suspend fun verifyAlive() {
         val model = device?.model ?: return
-        if (exchanger.identify(model).isFailure) onLost("the DSP stopped answering")
+        if (exchanger.identify(model).isFailure) onLost(Problem.StoppedAnswering)
     }
 
     private suspend fun keepAlive() {
@@ -206,7 +208,7 @@ class ConnectionRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun onLost(reason: String) {
+    private fun onLost(reason: Problem) {
         // Its own coroutine, because closing the link may cancel the caller.
         scope.launch {
             lifecycle.withLock {
@@ -222,9 +224,5 @@ class ConnectionRepositoryImpl @Inject constructor(
         const val HANDSHAKE_ROUNDS = 2
         val KEEP_ALIVE_CHECK = 5.seconds
         val IDLE_BEFORE_CHECK = 20.seconds
-        const val NO_ANSWER =
-            "The adapter is connected, but no DSP answered. Check that the processor is switched on."
-        const val UNKNOWN_LANGUAGE =
-            "Something answered, but not like a Gladen or Mosconi DSP. Check that this is the right adapter."
     }
 }

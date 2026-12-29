@@ -23,9 +23,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
 import com.github.iscle.gladendsp.domain.repository.DelayUnit
 import com.github.iscle.gladendsp.domain.repository.ThemeMode
@@ -39,6 +41,7 @@ import com.github.iscle.gladendsp.ui.designsystem.Panel
 import com.github.iscle.gladendsp.ui.designsystem.PinField
 import com.github.iscle.gladendsp.ui.designsystem.Segmented
 import com.github.iscle.gladendsp.ui.designsystem.symbol
+import com.github.iscle.gladendsp.ui.designsystem.text
 
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onSyncAgain: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
@@ -46,19 +49,32 @@ fun SettingsScreen(onBack: () -> Unit, onSyncAgain: () -> Unit, viewModel: Setti
     var choosingPin by remember { mutableStateOf(false) }
     var resettingRemote by remember { mutableStateOf(false) }
 
-    FlowScreen(title = "Settings", onBack = onBack) {
+    FlowScreen(title = stringResource(R.string.settings_title), onBack = onBack) {
         state.message?.let { message ->
-            Panel { ActionRow(message, viewModel::messageShown, description = "Tap to dismiss") }
+            Panel { ActionRow(message.text(), viewModel::messageShown, description = stringResource(R.string.settings_dismiss)) }
         }
-        Panel(title = "Appearance") { Segmented(ThemeMode.entries, state.settings.theme, viewModel::setTheme, ThemeMode::name) }
-        Panel(title = "Show delays in") {
+        Panel(title = stringResource(R.string.settings_appearance)) {
+            Segmented(
+                options = ThemeMode.entries,
+                selected = state.settings.theme,
+                onSelect = viewModel::setTheme,
+                label = {
+                    when (it) {
+                        ThemeMode.System -> stringResource(R.string.settings_theme_system)
+                        ThemeMode.Light -> stringResource(R.string.settings_theme_light)
+                        ThemeMode.Dark -> stringResource(R.string.settings_theme_dark)
+                    }
+                },
+            )
+        }
+        Panel(title = stringResource(R.string.settings_delay_unit)) {
             Segmented(DelayUnit.entries, state.settings.delayUnit, viewModel::setDelayUnit, { it.symbol })
         }
         val device = state.device
         if (device == null) {
-            Panel(title = "Offline setup") {
-                Hint("Connect to a processor to send this setup to it.")
-                ActionRow("Close and choose a device", viewModel::leave, icon = Icons.AutoMirrored.Rounded.Logout)
+            Panel(title = stringResource(R.string.settings_offline)) {
+                Hint(stringResource(R.string.settings_offline_text))
+                ActionRow(stringResource(R.string.settings_offline_leave), viewModel::leave, icon = Icons.AutoMirrored.Rounded.Logout)
             }
         } else {
             DevicePanel(
@@ -71,16 +87,15 @@ fun SettingsScreen(onBack: () -> Unit, onSyncAgain: () -> Unit, viewModel: Setti
                 onDisconnect = viewModel::leave,
             )
         }
-        Hint("Set in Geist, © The Geist Project Authors, SIL Open Font License 1.1.")
+        Hint(stringResource(R.string.settings_font))
     }
 
     if (choosingPin) NewPinSheet(viewModel::setPin) { choosingPin = false }
     if (resettingRemote) {
         ConfirmDialog(
-            title = "Reset the remote control?",
-            text = "Volume, balance, fader and subwoofer level of the wired remote go to maximum. This can be loud: " +
-                "turn your radio down first. Your presets are not touched.",
-            confirmLabel = "Reset",
+            title = stringResource(R.string.settings_remote_title),
+            text = stringResource(R.string.settings_remote_confirm),
+            confirmLabel = stringResource(R.string.reset),
             destructive = true,
             onConfirm = viewModel::resetRemote,
             onDismiss = { resettingRemote = false },
@@ -99,33 +114,38 @@ private fun DevicePanel(
     onDisconnect: () -> Unit,
 ) {
     Panel(title = device.model.displayName) {
-        Fact("Firmware", Format.decimal(device.firmwareVersion, 2))
-        Fact("Sample rate", "${Format.decimal(device.sampleRateHz / 1000.0, 1)} kHz")
+        Fact(stringResource(R.string.settings_firmware), Format.decimal(device.firmwareVersion, 2))
+        Fact(stringResource(R.string.settings_sample_rate), "${Format.decimal(device.sampleRateHz / 1000.0, 1)} kHz")
         Column {
             ActionRow(
-                "Load or overwrite presets",
+                stringResource(R.string.settings_sync),
                 onSyncAgain,
-                description = "Choose again which side to take the presets from",
+                description = stringResource(R.string.settings_sync_text),
                 icon = Icons.Rounded.Sync,
             )
             if (hasPin) {
-                ActionRow("Remove the PIN", onRemovePin, description = "Anyone can connect", icon = Icons.Rounded.LockOpen)
+                ActionRow(
+                    stringResource(R.string.settings_pin_remove),
+                    onRemovePin,
+                    description = stringResource(R.string.settings_pin_remove_text),
+                    icon = Icons.Rounded.LockOpen,
+                )
             } else {
                 ActionRow(
-                    "Protect with a PIN",
+                    stringResource(R.string.settings_pin_set),
                     onSetPin,
-                    description = "Asked for on every connection",
+                    description = stringResource(R.string.settings_pin_set_text),
                     icon = Icons.Rounded.Lock,
                 )
             }
             ActionRow(
-                "Reset the remote control",
+                stringResource(R.string.settings_remote),
                 onResetRemote,
-                description = "Undoes balance, fader and sub adjustments",
+                description = stringResource(R.string.settings_remote_text),
                 icon = Icons.Rounded.SettingsRemote,
             )
             ActionRow(
-                "Disconnect",
+                stringResource(R.string.settings_disconnect),
                 onDisconnect,
                 icon = Icons.AutoMirrored.Rounded.Logout,
                 color = MaterialTheme.colorScheme.error,
@@ -154,7 +174,10 @@ private fun NewPinSheet(onSet: (String) -> Unit, onDismiss: () -> Unit) {
             Modifier.imePadding().padding(horizontal = 20.dp).padding(bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(if (first == null) "Choose a PIN" else "Enter it once more", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                stringResource(if (first == null) R.string.settings_pin_choose else R.string.settings_pin_repeat),
+                style = MaterialTheme.typography.headlineSmall,
+            )
             PinField(
                 typed,
                 isError = mismatch,
@@ -177,9 +200,7 @@ private fun NewPinSheet(onSet: (String) -> Unit, onDismiss: () -> Unit) {
                     }
                 },
             )
-            Hint(
-                if (mismatch) "The two did not match. Start again." else "Write it down. Without it nobody can change this processor.",
-            )
+            Hint(stringResource(if (mismatch) R.string.settings_pin_mismatch else R.string.settings_pin_text))
         }
     }
 }

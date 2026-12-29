@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,9 +25,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 import com.github.iscle.gladendsp.domain.repository.DelayUnit
@@ -53,11 +54,8 @@ fun AlignmentSheet(model: DspModel, delayUnit: DelayUnit, onApply: (List<Double?
             Modifier.imePadding().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Align by distance", style = MaterialTheme.typography.headlineSmall)
-            Hint(
-                "Measure from your head to each speaker. Closer speakers wait for the farthest one, so that all of " +
-                    "them arrive together. Outputs you leave empty keep their delay.",
-            )
+            Text(stringResource(R.string.align_title), style = MaterialTheme.typography.headlineSmall)
+            Hint(stringResource(R.string.align_text))
             model.outputs.chunked(2).forEach { pair ->
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     pair.forEach { channel ->
@@ -65,7 +63,7 @@ fun AlignmentSheet(model: DspModel, delayUnit: DelayUnit, onApply: (List<Double?
                             value = distances[channel],
                             onValueChange = { distances[channel] = it },
                             modifier = Modifier.weight(1f),
-                            label = { Text("Output ${channel + 1}") },
+                            label = { Text(stringResource(R.string.output, channel + 1)) },
                             leadingIcon = { Box(Modifier.size(8.dp).background(channelColor(channel), CircleShape), Alignment.Center) {} },
                             suffix = { Text(if (isInches) "in" else "cm") },
                             isError = distances[channel].isNotBlank() && parsed[channel] == null,
@@ -76,7 +74,7 @@ fun AlignmentSheet(model: DspModel, delayUnit: DelayUnit, onApply: (List<Double?
                 }
             }
             PrimaryButton(
-                "Set delays",
+                stringResource(R.string.align_apply),
                 {
                     onApply(parsed.map { it?.times(if (isInches) TimeDelaySettings.CM_PER_INCH else 1.0) })
                     onDismiss()

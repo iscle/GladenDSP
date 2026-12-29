@@ -3,6 +3,7 @@ package com.github.iscle.gladendsp.domain.repository
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -57,7 +58,7 @@ data class TuningSession(
 sealed interface SyncStatus {
     data object InSync : SyncStatus
     data object Sending : SyncStatus
-    data class Failed(val reason: String) : SyncStatus
+    data class Failed(val reason: Problem) : SyncStatus
 }
 
 enum class TuningSource {

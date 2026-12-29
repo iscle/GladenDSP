@@ -17,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.dsp.FrequencyResponse
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
@@ -34,10 +36,10 @@ import com.github.iscle.gladendsp.ui.theme.channelColor
 @Composable
 fun OnboardingScreen(onContinue: () -> Unit, viewModel: OnboardingViewModel = hiltViewModel()) {
     FlowScreen(
-        title = "Tune your sound from the driver's seat",
-        subtitle = "Everything the Gladen and Mosconi DSP software does on a PC, on your phone.",
+        title = stringResource(R.string.onboarding_title),
+        subtitle = stringResource(R.string.onboarding_subtitle),
         footer = {
-            PrimaryButton("Get started", onClick = {
+            PrimaryButton(stringResource(R.string.onboarding_start), onClick = {
                 viewModel.complete()
                 onContinue()
             })
@@ -45,9 +47,9 @@ fun OnboardingScreen(onContinue: () -> Unit, viewModel: OnboardingViewModel = hi
     ) {
         Panel { SampleGraph() }
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Feature(Icons.Rounded.Cable, "Connect", "Plug in a USB serial cable, or pair a Bluetooth serial adapter.")
-            Feature(Icons.Rounded.GraphicEq, "Hear it live", "Crossovers, equalizers, levels and delays change as you move them.")
-            Feature(Icons.Rounded.CloudOff, "Prepare offline", "Build a setup at home and send it to the car later.")
+            Feature(Icons.Rounded.Cable, stringResource(R.string.onboarding_connect), stringResource(R.string.onboarding_connect_text))
+            Feature(Icons.Rounded.GraphicEq, stringResource(R.string.onboarding_live), stringResource(R.string.onboarding_live_text))
+            Feature(Icons.Rounded.CloudOff, stringResource(R.string.onboarding_offline), stringResource(R.string.onboarding_offline_text))
         }
     }
 }
@@ -64,7 +66,7 @@ private fun SampleGraph() {
         frequenciesHz = axis,
         curves = curves.mapIndexed { i, curve -> GraphCurve(curve, channelColor(i * 2), filled = true) },
         range = -36..12,
-        description = "Four crossover bands from subwoofer to tweeter",
+        description = stringResource(R.string.onboarding_graph),
         modifier = Modifier.fillMaxWidth().height(190.dp),
     )
 }

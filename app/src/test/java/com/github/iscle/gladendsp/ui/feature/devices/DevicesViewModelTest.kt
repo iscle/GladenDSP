@@ -3,6 +3,8 @@ package com.github.iscle.gladendsp.ui.feature.devices
 import com.github.iscle.gladendsp.data.repository.FakeDeviceRepository
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
 import com.github.iscle.gladendsp.domain.model.DspModel
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.repository.Adapter
 import com.github.iscle.gladendsp.testing.FakeAdapterRepository
 import com.github.iscle.gladendsp.testing.ViewModelRule
@@ -37,9 +39,9 @@ class DevicesViewModelTest {
     }
 
     @Test fun `a scan that cannot start says why, until one does`() {
-        adapters.scanResult = Result.failure(IllegalStateException("Bluetooth is off"))
+        adapters.scanResult = Result.failure(ProblemException(Problem.BluetoothOff))
         viewModel.scan()
-        assertEquals("Bluetooth is off", state.scanError)
+        assertEquals(Problem.BluetoothOff, state.scanError)
         adapters.scanResult = Result.success(Unit)
         viewModel.scan()
         assertNull(state.scanError)

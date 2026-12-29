@@ -17,8 +17,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.repository.TuningSource
 import com.github.iscle.gladendsp.ui.designsystem.ActionRow
 import com.github.iscle.gladendsp.ui.designsystem.ConfirmDialog
@@ -27,6 +29,7 @@ import com.github.iscle.gladendsp.ui.designsystem.Hint
 import com.github.iscle.gladendsp.ui.designsystem.Panel
 import com.github.iscle.gladendsp.ui.designsystem.PrimaryButton
 import com.github.iscle.gladendsp.ui.designsystem.SecondaryButton
+import com.github.iscle.gladendsp.ui.designsystem.text
 
 /**
  * Decides which side is right when phone and processor meet: the presets in the
@@ -52,9 +55,9 @@ private fun SyncContent(
     val transfer = state.transfer
     if (transfer != null) {
         FlowScreen(
-            title = if (transfer.isUpload) "Sending presets" else "Loading presets",
-            subtitle = "The outputs are muted for a moment. Keep the phone connected.",
-            footer = { SecondaryButton("Cancel", onCancel, Modifier.fillMaxWidth()) },
+            title = stringResource(if (transfer.isUpload) R.string.sync_sending else R.string.sync_loading),
+            subtitle = stringResource(R.string.sync_transfer_text),
+            footer = { SecondaryButton(stringResource(R.string.cancel), onCancel, Modifier.fillMaxWidth()) },
         ) {
             Panel {
                 Text("${(transfer.progress * 100).toInt()} %", style = MaterialTheme.typography.displaySmall)
@@ -72,43 +75,46 @@ private fun SyncContent(
     FlowScreen(
         title = state.deviceName,
         subtitle = if (state.isErased) {
-            "This processor has no presets yet. Choose what to put on it."
+            stringResource(R.string.sync_erased)
         } else {
-            "Load the presets from the processor and start tuning."
+            stringResource(R.string.sync_subtitle)
         },
         onBack = onLeave,
         footer = {
-            state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.error?.let { Text(it.text(), color = MaterialTheme.colorScheme.error) }
             if (state.isErased) {
-                PrimaryButton("Write factory presets", { onSend(TuningSource.Defaults) })
+                PrimaryButton(stringResource(R.string.sync_write_factory), { onSend(TuningSource.Defaults) })
             } else {
-                PrimaryButton("Load from processor", onLoad)
+                PrimaryButton(stringResource(R.string.sync_load), onLoad)
             }
         },
     ) {
-        Panel(title = "Or replace what is on it") {
-            Hint("All four presets of the processor are overwritten.")
+        Panel(title = stringResource(R.string.sync_replace)) {
+            Hint(stringResource(R.string.sync_replace_text))
             state.copies.thisDeviceEditedAt?.let { editedAt ->
                 val age = DateUtils.getRelativeTimeSpanString(editedAt)
                 ActionRow(
-                    title = "Send this phone's copy",
-                    description = "Saved $age" + if (state.copies.thisDeviceUnsent) " · has changes that never arrived" else "",
+                    title = stringResource(R.string.sync_send_phone),
+                    description = stringResource(
+                        if (state.copies.thisDeviceUnsent) R.string.sync_send_phone_unsent else R.string.sync_send_phone_text,
+                        age,
+                    ),
                     icon = Icons.Rounded.PhoneAndroid,
                     onClick = { confirming = TuningSource.ThisDevice },
                 )
             }
             state.copies.offlineEditedAt?.let { editedAt ->
                 ActionRow(
-                    title = "Send the offline setup",
-                    description = "Prepared for this model ${DateUtils.getRelativeTimeSpanString(editedAt)}",
+                    title = stringResource(R.string.sync_send_offline),
+                    description = stringResource(R.string.sync_send_offline_text, DateUtils.getRelativeTimeSpanString(editedAt)),
                     icon = Icons.Rounded.UploadFile,
                     onClick = { confirming = TuningSource.Offline },
                 )
             }
             if (!state.isErased) {
                 ActionRow(
-                    title = "Start from scratch",
-                    description = "No filters, no delays, everything flat",
+                    title = stringResource(R.string.sync_scratch),
+                    description = stringResource(R.string.sync_scratch_text),
                     icon = Icons.Rounded.RestartAlt,
                     onClick = { confirming = TuningSource.Defaults },
                 )
@@ -117,14 +123,13 @@ private fun SyncContent(
     }
     confirming?.let { source ->
         ConfirmDialog(
-            title = "Overwrite the processor?",
+            title = stringResource(R.string.sync_overwrite_title),
             text = when (source) {
                 TuningSource.Defaults ->
-                    "All four presets are erased, crossovers included. Tweeters without a crossover can be damaged: " +
-                        "turn the volume down first."
-                else -> "All four presets on the processor are replaced. This cannot be undone."
+                    stringResource(R.string.sync_overwrite_defaults)
+                else -> stringResource(R.string.sync_overwrite_text)
             },
-            confirmLabel = "Overwrite",
+            confirmLabel = stringResource(R.string.sync_overwrite),
             destructive = true,
             onConfirm = { onSend(source) },
             onDismiss = { confirming = null },

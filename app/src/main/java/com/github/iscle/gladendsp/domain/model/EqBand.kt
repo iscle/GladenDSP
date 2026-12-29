@@ -37,11 +37,11 @@ data class EqBand(
  * bands an octave apart; the others put them a third of an octave apart in the
  * range the speaker covers.
  */
-enum class EqRange(val label: String, private val firstThirdOctave: Int?) {
-    Fullrange("Fullrange", null),
-    Woofer("Woofer", 3),
-    Midrange("Midrange", 12),
-    Tweeter("Tweeter", 21);
+enum class EqRange(private val firstThirdOctave: Int?) {
+    Fullrange(null),
+    Woofer(3),
+    Midrange(12),
+    Tweeter(21);
 
     /** Default centre frequencies for the bands of [pair]. */
     fun frequencies(pair: Int): List<Int> = when {

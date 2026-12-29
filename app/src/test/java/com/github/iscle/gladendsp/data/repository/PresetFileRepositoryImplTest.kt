@@ -4,14 +4,16 @@ import android.app.Application
 import com.github.iscle.gladendsp.data.presetio.PresetJsonCodec
 import com.github.iscle.gladendsp.data.presetio.PresetXmlCodec
 import com.github.iscle.gladendsp.domain.model.DspModel
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.PresetFormat
 import com.github.iscle.gladendsp.testing.desktopFile
 import com.github.iscle.gladendsp.testing.desktopPreset
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -19,7 +21,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
@@ -52,8 +53,10 @@ class PresetFileRepositoryImplTest {
     }
 
     @Test fun `refuses files that cannot be presets`() = runTest {
-        assertTrue(repository.read(file("photo.jpg", "\u0000\u0001").toURI().toString()).isFailure)
-        assertTrue(repository.read(file("movie.628", "<".repeat(2_000_001)).toURI().toString()).isFailure)
-        assertTrue(repository.read(File(folder.root, "gone.628").toURI().toString()).isFailure)
+        assertEquals(Problem.NotAPreset, problemOf(file("photo.jpg", "\u0000\u0001")))
+        assertEquals(Problem.FileTooBig, problemOf(file("movie.628", "<".repeat(2_000_001))))
+        assertEquals(Problem.FileNotOpened, problemOf(File(folder.root, "gone.628")))
     }
+
+    private suspend fun problemOf(file: File) = repository.read(file.toURI().toString()).exceptionOrNull()?.problem
 }

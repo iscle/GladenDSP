@@ -9,6 +9,7 @@ import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.model.PresetSlot.Preset1
 import com.github.iscle.gladendsp.domain.model.PresetSlot.Preset2
 import com.github.iscle.gladendsp.domain.model.PresetSlot.Preset3
+import com.github.iscle.gladendsp.domain.model.Problem
 import com.github.iscle.gladendsp.domain.repository.SyncStatus
 import com.github.iscle.gladendsp.domain.repository.TuningSession
 import com.github.iscle.gladendsp.domain.repository.TuningSource
@@ -204,7 +205,7 @@ class TuningRepositoryImplTest {
         setup.device.rejectedOpcode = 0x67
         setup.tuning.edit { it.copy(levels = it.levels.withLevel(0, 7)) }
         advanceTimeBy(1_500)
-        assertEquals(SyncStatus.Failed("The DSP rejected the change (error 2)"), setup.session.sync)
+        assertEquals(SyncStatus.Failed(Problem.Rejected(2)), setup.session.sync)
         assertTrue(storage.stored.getValue(ADDRESS to Preset1).unsent)
 
         setup.device.rejectedOpcode = null

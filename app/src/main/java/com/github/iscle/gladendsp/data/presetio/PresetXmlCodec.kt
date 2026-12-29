@@ -11,13 +11,15 @@ import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.MixerSettings
 import com.github.iscle.gladendsp.domain.model.PhaseSettings
 import com.github.iscle.gladendsp.domain.model.Preset
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
-import org.w3c.dom.Element
-import org.xml.sax.InputSource
-import org.xml.sax.SAXException
 import java.io.StringReader
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
+import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 
 /**
  * Reads and writes the `.628` preset files of the Windows app, which are its
@@ -36,16 +38,18 @@ class PresetXmlCodec @Inject constructor() {
     fun decode(text: String): Result<Preset> = try {
         Result.success(parse(text.removePrefix(BOM)).normalized())
     } catch (e: SAXException) {
-        Result.failure(IllegalArgumentException("This is not a valid preset file", e))
-    } catch (e: IllegalArgumentException) {
+        Result.failure(ProblemException(Problem.NotAPreset, e))
+    } catch (e: ProblemException) {
         Result.failure(e)
+    } catch (e: IllegalArgumentException) {
+        Result.failure(ProblemException(Problem.PresetDamaged, e))
     }
 
     private fun parse(text: String): Preset {
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(InputSource(StringReader(text)))
             .documentElement
-        require(root.tagName == "PresetSettings") { "This is not a preset of the Windows app" }
+        if (root.tagName != "PresetSettings") throw ProblemException(Problem.NotAPreset)
 
         val levels = root.child("Section-GainLevel").ints("Channels", ChannelLayout.OUTPUT_COUNT)
         val phase = root.child("Section-Phaseshift").ints("Channels", ChannelLayout.OUTPUT_COUNT)

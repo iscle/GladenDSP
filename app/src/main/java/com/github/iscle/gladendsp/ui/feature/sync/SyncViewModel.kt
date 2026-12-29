@@ -2,20 +2,24 @@ package com.github.iscle.gladendsp.ui.feature.sync
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.PhoneCopies
 import com.github.iscle.gladendsp.domain.repository.TuningRepository
 import com.github.iscle.gladendsp.domain.repository.TuningSource
 import com.github.iscle.gladendsp.domain.repository.UninitializedDeviceException
+import com.github.iscle.gladendsp.ui.designsystem.UiText
+import com.github.iscle.gladendsp.ui.designsystem.text
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * @property isErased the processor has never held presets, so there is nothing to load.
@@ -26,7 +30,7 @@ data class SyncUiState(
     val copies: PhoneCopies = PhoneCopies(),
     val isErased: Boolean = false,
     val transfer: Transfer? = null,
-    val error: String? = null,
+    val error: UiText? = null,
     val isDone: Boolean = false,
 ) {
     /** @property progress 0..1. */
@@ -59,7 +63,7 @@ class SyncViewModel @Inject constructor(
 
     fun cancel() {
         job?.cancel()
-        _uiState.update { it.copy(transfer = null, error = UNFINISHED.takeIf { _ -> it.transfer?.isUpload == true }) }
+        _uiState.update { it.copy(transfer = null, error = UiText(R.string.sync_unfinished).takeIf { _ -> it.transfer?.isUpload == true }) }
     }
 
     fun disconnect() {
@@ -79,15 +83,11 @@ class SyncViewModel @Inject constructor(
                     isErased = state.isErased || error is UninitializedDeviceException,
                     error = when {
                         error == null || error is UninitializedDeviceException -> null
-                        isUpload -> "${error.message}. $UNFINISHED"
-                        else -> "${error.message}."
+                        isUpload -> UiText(R.string.sync_failed_unfinished, listOf(error.problem.text))
+                        else -> error.problem.text
                     },
                 )
             }
         }
-    }
-
-    private companion object {
-        const val UNFINISHED = "The presets were not sent completely. The unfinished one stays muted until you send it again."
     }
 }

@@ -1,7 +1,7 @@
 package com.github.iscle.gladendsp.ui
 
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasContentDescription
@@ -26,6 +26,7 @@ import com.github.iscle.gladendsp.di.HardwareModule
 import com.github.iscle.gladendsp.di.Usb
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType
 import com.github.iscle.gladendsp.domain.model.CrossoverSlope
+import com.github.iscle.gladendsp.domain.model.Problem
 import com.github.iscle.gladendsp.domain.model.crossoverEdge
 import com.github.iscle.gladendsp.domain.repository.Adapter
 import com.github.iscle.gladendsp.domain.repository.AdapterRepository
@@ -39,6 +40,7 @@ import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import dagger.hilt.android.testing.UninstallModules
+import javax.inject.Inject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -48,7 +50,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import javax.inject.Inject
 
 /** The whole app, from the screen down to the bytes a processor receives. */
 @HiltAndroidTest
@@ -99,8 +100,8 @@ class AppTest {
 
     @Test fun `pulling the cable leads back to the devices`() {
         connectAndLoad()
-        dsp.dropLink("cable unplugged")
-        waitFor("Connection lost: cable unplugged")
+        dsp.dropLink(Problem.UsbUnplugged)
+        waitFor("Connection lost. The USB adapter was unplugged.")
         waitFor("Your processors").assertIsDisplayed()
     }
 

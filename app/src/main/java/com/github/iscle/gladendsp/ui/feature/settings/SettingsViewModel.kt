@@ -1,29 +1,34 @@
 package com.github.iscle.gladendsp.ui.feature.settings
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.ConnectionRepository
 import com.github.iscle.gladendsp.domain.repository.DelayUnit
 import com.github.iscle.gladendsp.domain.repository.Settings
 import com.github.iscle.gladendsp.domain.repository.SettingsRepository
 import com.github.iscle.gladendsp.domain.repository.ThemeMode
+import com.github.iscle.gladendsp.ui.designsystem.UiText
+import com.github.iscle.gladendsp.ui.designsystem.text
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** @property device the connected processor, null while offline. */
 data class SettingsUiState(
     val settings: Settings = Settings(),
     val device: DeviceInfo? = null,
     val hasPin: Boolean = false,
-    val message: String? = null,
+    val message: UiText? = null,
 )
 
 @HiltViewModel
@@ -32,7 +37,7 @@ class SettingsViewModel @Inject constructor(
     private val connection: ConnectionRepository,
 ) : ViewModel() {
 
-    private val message = MutableStateFlow<String?>(null)
+    private val message = MutableStateFlow<UiText?>(null)
 
     val uiState: StateFlow<SettingsUiState> =
         combine(settings.settings, connection.state, message) { settings, state, message ->
@@ -49,9 +54,9 @@ class SettingsViewModel @Inject constructor(
     }
 
     /** @param pin four digits, or null to remove the protection. */
-    fun setPin(pin: String?) = run(if (pin == null) "PIN removed" else "PIN set") { connection.setPin(pin) }
+    fun setPin(pin: String?) = run(if (pin == null) R.string.settings_done_pin_removed else R.string.settings_done_pin_set) { connection.setPin(pin) }
 
-    fun resetRemote() = run("Remote control reset") { connection.resetRemoteLevels() }
+    fun resetRemote() = run(R.string.settings_done_remote) { connection.resetRemoteLevels() }
 
     fun leave() {
         viewModelScope.launch { connection.disconnect() }
@@ -61,9 +66,9 @@ class SettingsViewModel @Inject constructor(
         message.value = null
     }
 
-    private fun run(success: String, action: suspend () -> Result<Unit>) {
+    private fun run(@StringRes success: Int, action: suspend () -> Result<Unit>) {
         viewModelScope.launch {
-            message.value = action().fold({ success }, { "That did not work: ${it.message}" })
+            message.value = action().fold({ UiText(success) }, { UiText(R.string.settings_failed, listOf(it.problem.text)) })
         }
     }
 }

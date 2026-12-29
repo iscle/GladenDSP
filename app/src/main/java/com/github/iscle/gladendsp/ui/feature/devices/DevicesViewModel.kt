@@ -3,18 +3,20 @@ package com.github.iscle.gladendsp.ui.feature.devices
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.github.iscle.gladendsp.domain.connection.SavedDevice
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.domain.repository.Adapter
 import com.github.iscle.gladendsp.domain.repository.AdapterRepository
 import com.github.iscle.gladendsp.domain.repository.BluetoothStatus
 import com.github.iscle.gladendsp.domain.repository.DeviceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * @property saved processors used before, with whether their adapter is in sight.
@@ -25,7 +27,7 @@ data class DevicesUiState(
     val others: List<Adapter> = emptyList(),
     val bluetooth: BluetoothStatus = BluetoothStatus.Ready,
     val isScanning: Boolean = false,
-    val scanError: String? = null,
+    val scanError: Problem? = null,
 ) {
     data class KnownDevice(val device: SavedDevice, val isPluggedIn: Boolean) {
         val isUsb: Boolean get() = device.address.startsWith("usb:")
@@ -38,7 +40,7 @@ class DevicesViewModel @Inject constructor(
     private val adapters: AdapterRepository,
 ) : ViewModel() {
 
-    private val scanError = MutableStateFlow<String?>(null)
+    private val scanError = MutableStateFlow<Problem?>(null)
 
     val bluetoothPermissions: Array<String> = adapters.bluetoothPermissions.toTypedArray()
 
@@ -67,7 +69,7 @@ class DevicesViewModel @Inject constructor(
     fun refresh() = adapters.refresh()
 
     fun scan() {
-        scanError.value = adapters.startScan().exceptionOrNull()?.message
+        scanError.value = adapters.startScan().exceptionOrNull()?.problem
     }
 
     fun stopScan() = adapters.stopScan()

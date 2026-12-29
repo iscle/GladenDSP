@@ -2,6 +2,7 @@ package com.github.iscle.gladendsp.domain.connection
 
 import com.github.iscle.gladendsp.domain.model.DeviceInfo
 import com.github.iscle.gladendsp.domain.model.DspModel
+import com.github.iscle.gladendsp.domain.model.Problem
 
 /**
  * Where the app stands with the processor.
@@ -24,7 +25,7 @@ sealed interface ConnectionState {
     ) : ConnectionState
 
     data class OfflineEditing(val model: DspModel) : ConnectionState
-    data class Error(val message: String) : ConnectionState
+    data class Error(val problem: Problem) : ConnectionState
 }
 
 /** Key under which the presets of an offline session for this model are stored. */

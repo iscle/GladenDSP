@@ -2,9 +2,11 @@ package com.github.iscle.gladendsp.data.presetio
 
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
+import javax.inject.Inject
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import javax.inject.Inject
 
 /**
  * The app's own preset file, `.gldn.json`. Unlike a `.628` it keeps the settings
@@ -24,10 +26,12 @@ class PresetJsonCodec @Inject constructor() {
 
     fun decode(text: String): Result<Decoded> = try {
         val file = json.decodeFromString<PresetFile>(text)
-        require(file.schemaVersion <= SCHEMA_VERSION) { "This preset was made with a newer version of the app" }
+        if (file.schemaVersion > SCHEMA_VERSION) throw ProblemException(Problem.PresetTooNew)
         Result.success(Decoded(file.preset.normalized(), DspModel.byKey(file.modelKey)))
-    } catch (e: IllegalArgumentException) {
+    } catch (e: ProblemException) {
         Result.failure(e)
+    } catch (e: IllegalArgumentException) {
+        Result.failure(ProblemException(Problem.PresetDamaged, e))
     }
 
     /** @property model the processor the preset was made for, null when unknown to this version. */

@@ -9,16 +9,18 @@ import com.github.iscle.gladendsp.data.presetio.PresetXmlCodec
 import com.github.iscle.gladendsp.di.IoDispatcher
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.repository.PresetFile
 import com.github.iscle.gladendsp.domain.repository.PresetFileRepository
 import com.github.iscle.gladendsp.domain.repository.PresetFormat
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.withContext
 
 @Singleton
 class PresetFileRepositoryImpl @Inject constructor(
@@ -28,11 +30,11 @@ class PresetFileRepositoryImpl @Inject constructor(
     @param:IoDispatcher private val io: CoroutineDispatcher,
 ) : PresetFileRepository {
 
-    override suspend fun read(uri: String): Result<PresetFile> = attempt {
+    override suspend fun read(uri: String): Result<PresetFile> = attempt(Problem.FileNotOpened) {
         val document = uri.toUri()
         val text = context.contentResolver.openInputStream(document)
             ?.use { it.readAtMost(MAX_FILE_BYTES) }
-            ?: throw IOException("The file could not be opened")
+            ?: throw ProblemException(Problem.FileNotOpened)
         val name = displayName(document)
         if (text.trimStart('\uFEFF', ' ', '\r', '\n').startsWith("{")) {
             json.decode(text).getOrThrow().let { PresetFile(name, it.preset, it.model) }
@@ -41,7 +43,7 @@ class PresetFileRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun write(uri: String, format: PresetFormat, preset: Preset, model: DspModel) = attempt {
+    override suspend fun write(uri: String, format: PresetFormat, preset: Preset, model: DspModel) = attempt(Problem.FileNotWritten) {
         val text = when (format) {
             PresetFormat.Windows -> xml.encode(preset)
             PresetFormat.App -> json.encode(preset, model)
@@ -49,18 +51,21 @@ class PresetFileRepositoryImpl @Inject constructor(
         // "wt" truncates; plain "w" would leave the tail of a longer file behind.
         context.contentResolver.openOutputStream(uri.toUri(), "wt")
             ?.use { it.write(text.toByteArray()) }
-            ?: throw IOException("The file could not be written")
+            ?: throw ProblemException(Problem.FileNotWritten)
     }
 
-    private suspend fun <T> attempt(block: () -> T): Result<T> = withContext(io) {
+    /** @param otherwise what to report when the system refuses access or fails midway. */
+    private suspend fun <T> attempt(otherwise: Problem, block: () -> T): Result<T> = withContext(io) {
         try {
             Result.success(block())
+        } catch (e: ProblemException) {
+            Result.failure(e)
         } catch (e: IOException) {
-            Result.failure(e)
+            Result.failure(ProblemException(otherwise, e))
         } catch (e: IllegalArgumentException) {
-            Result.failure(e)
+            Result.failure(ProblemException(otherwise, e))
         } catch (e: SecurityException) {
-            Result.failure(e)
+            Result.failure(ProblemException(otherwise, e))
         }
     }
 
@@ -77,7 +82,7 @@ class PresetFileRepositoryImpl @Inject constructor(
             if (n < 0) break
             size += n
         }
-        require(size <= limit) { "This file is too big to be a preset" }
+        if (size > limit) throw ProblemException(Problem.FileTooBig)
         return String(buffer, 0, size)
     }
 

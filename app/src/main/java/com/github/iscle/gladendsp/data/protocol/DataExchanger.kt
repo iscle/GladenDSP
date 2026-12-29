@@ -18,8 +18,15 @@ import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.MixerSettings
 import com.github.iscle.gladendsp.domain.model.PhaseSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 import com.github.iscle.gladendsp.domain.repository.UninitializedDeviceException
+import java.io.IOException
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -29,11 +36,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
-import java.io.IOException
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 
 /**
  * Request/response layer over the raw serial link; the only code that talks to
@@ -176,7 +178,7 @@ class DataExchanger(
         timeout = timeout,
     ) { reply ->
         val code = reply.payload[0].toInt() and 0xFF
-        if (code != 0) throw IOException("The DSP rejected the change (error $code)")
+        if (code != 0) throw ProblemException(Problem.Rejected(code))
     }
 
     private suspend fun <T : Any> call(
@@ -186,14 +188,14 @@ class DataExchanger(
         attempts: Int = ATTEMPTS,
         decode: (Frame) -> T?,
     ): Result<T> = mutex.withLock {
-        var failure: Exception = IOException("The DSP did not answer")
+        var failure: Exception = ProblemException(Problem.NoAnswer)
         for (attempt in 1..attempts) {
             if (attempt > 1) delay(RETRY_DELAY)
             try {
                 val reply = exchange(request, expected, timeout)
-                    ?: throw IOException("The DSP did not answer")
+                    ?: throw ProblemException(Problem.NoAnswer)
                 return@withLock Result.success(
-                    decode(reply) ?: throw IOException("The DSP sent an unreadable answer"),
+                    decode(reply) ?: throw ProblemException(Problem.UnreadableAnswer),
                 )
             } catch (e: UninitializedDeviceException) {
                 return@withLock Result.failure(e)

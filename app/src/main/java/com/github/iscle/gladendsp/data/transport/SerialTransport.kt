@@ -1,5 +1,6 @@
 package com.github.iscle.gladendsp.data.transport
 
+import com.github.iscle.gladendsp.domain.model.Problem
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -11,8 +12,8 @@ interface SerialTransport {
     /** Bytes as they arrive, in chunks of arbitrary size. */
     val incoming: Flow<ByteArray>
 
-    /** Emits a reason when the link dies without a call to [disconnect]. */
-    val unexpectedDisconnects: Flow<String>
+    /** Emits the cause when the link dies without a call to [disconnect]. */
+    val unexpectedDisconnects: Flow<Problem>
 
     /** Opens the link, closing any earlier one first. */
     suspend fun connect(address: String): Result<Unit>

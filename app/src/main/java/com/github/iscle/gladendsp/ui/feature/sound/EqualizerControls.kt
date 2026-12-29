@@ -1,10 +1,10 @@
 package com.github.iscle.gladendsp.ui.feature.sound
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
 import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.EqRange
@@ -45,10 +47,10 @@ import com.github.iscle.gladendsp.ui.designsystem.TogglePill
 @Composable
 fun EqualizerControls(state: SoundUiState, accent: Color, viewModel: SoundViewModel) {
     Panel(
-        title = "${state.bands.size} bands",
+        title = stringResource(R.string.eq_bands, state.bands.size),
         trailing = {
             val anyOn = state.bands.any { it.enabled }
-            TogglePill(if (anyOn) "On" else "Bypassed", anyOn, viewModel::setAllBandsEnabled)
+            TogglePill(stringResource(if (anyOn) R.string.on else R.string.eq_bypassed), anyOn, viewModel::setAllBandsEnabled)
             ResetMenu(state, viewModel::resetBands)
         },
     ) {
@@ -57,9 +59,13 @@ fun EqualizerControls(state: SoundUiState, accent: Color, viewModel: SoundViewMo
     val band = state.band ?: return
     val index = state.selectedBand
     Panel(
-        title = "Band ${index + 1}",
+        title = stringResource(R.string.eq_band, index + 1),
         trailing = {
-            TogglePill(if (band.enabled) "On" else "Off", band.enabled, { on -> viewModel.setBand(index) { it.copy(enabled = on) } })
+            TogglePill(
+                stringResource(if (band.enabled) R.string.on else R.string.off),
+                band.enabled,
+                { on -> viewModel.setBand(index) { it.copy(enabled = on) } },
+            )
         },
     ) {
         GainSlider(band.gainDb, { gain -> viewModel.setBand(index) { it.copy(gainDb = gain) } }, accent)
@@ -107,7 +113,7 @@ private fun BandFader(band: EqBand, accent: Color, isSelected: Boolean, onSelect
         Fader(
             position = (band.gainDb - range.start) / span,
             onPosition = { onGain((range.start + it * span).toHalfDecibels()) },
-            label = "Gain at ${Format.frequency(band.frequencyHz)}",
+            label = stringResource(R.string.eq_gain_at, Format.frequency(band.frequencyHz)),
             value = "$value dB",
             color = accent,
             detent = 0.5f,
@@ -132,11 +138,11 @@ private fun ResetMenu(state: SoundUiState, onReset: (EqRange) -> Unit) {
     // The large equalizers cover the whole range already.
     val ranges = EqRange.entries.distinctBy { it.frequencies(state.pair) }.takeUnless { state.isInput } ?: listOf(EqRange.Fullrange)
     Box {
-        IconButton({ open = true }) { Icon(Icons.Rounded.MoreVert, "Reset equalizer") }
+        IconButton({ open = true }) { Icon(Icons.Rounded.MoreVert, stringResource(R.string.eq_reset_menu)) }
         DropdownMenu(open, onDismissRequest = { open = false }) {
             ranges.forEach { range ->
                 DropdownMenuItem(
-                    text = { Text(if (ranges.size == 1) "Reset to flat" else "Reset for ${range.label.lowercase()}") },
+                    text = { Text(stringResource(if (ranges.size == 1) R.string.eq_reset_flat else range.resetLabel)) },
                     onClick = {
                         open = false
                         confirming = range
@@ -147,12 +153,21 @@ private fun ResetMenu(state: SoundUiState, onReset: (EqRange) -> Unit) {
     }
     confirming?.let { range ->
         ConfirmDialog(
-            title = "Reset the equalizer?",
-            text = "All ${state.bands.size} bands go back to 0 dB and their standard frequencies.",
-            confirmLabel = "Reset",
+            title = stringResource(R.string.eq_reset_title),
+            text = stringResource(R.string.eq_reset_text, state.bands.size),
+            confirmLabel = stringResource(R.string.reset),
             destructive = true,
             onConfirm = { onReset(range) },
             onDismiss = { confirming = null },
         )
     }
 }
+
+@get:StringRes
+private val EqRange.resetLabel: Int
+    get() = when (this) {
+        EqRange.Fullrange -> R.string.eq_reset_fullrange
+        EqRange.Woofer -> R.string.eq_reset_woofer
+        EqRange.Midrange -> R.string.eq_reset_midrange
+        EqRange.Tweeter -> R.string.eq_reset_tweeter
+    }

@@ -1,6 +1,7 @@
 package com.github.iscle.gladendsp.ui.feature.connecting
 
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
+import com.github.iscle.gladendsp.domain.model.Problem
 import com.github.iscle.gladendsp.testing.FakeConnectionRepository
 import com.github.iscle.gladendsp.testing.ViewModelRule
 import com.github.iscle.gladendsp.testing.testDevice
@@ -35,8 +36,8 @@ class ConnectingViewModelTest {
 
     @Test fun `a failure can be retried`() {
         viewModel.start("usb:1", null)
-        connection.state.value = ConnectionState.Error("No answer")
-        assertEquals(Phase.Failed("No answer"), state.phase)
+        connection.state.value = ConnectionState.Error(Problem.NoAnswer)
+        assertEquals(Phase.Failed(Problem.NoAnswer), state.phase)
         viewModel.retry()
         assertEquals(2, connection.connects.size)
         assertEquals(Phase.Opening, state.phase)

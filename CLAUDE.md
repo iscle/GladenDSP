@@ -71,6 +71,7 @@ Test layout mirrors source: `app/src/test/java/.../<package>/XxxTest.kt`. Run wi
 
 - One screen = `XxxScreen.kt` (stateless except for hoisted state) + `XxxViewModel.kt` (Hilt). Use `FlowScreen` for pages outside the workspace and `TwoPane` for its tabs.
 - Every number the user can change is a `ValueSlider` (drag, step, or type) and is formatted by `Format`.
+- No text in code: strings live in `res/values`. Units, numbers and names such as "Butterworth" stay in code. ViewModels hold a `UiText`; layers below report a `Problem`, whose text is a full sentence so that it can follow another one.
 - Respect large fonts: labels in a fixed space use `FittingText`.
 - ViewModels expose a single `StateFlow<UiState>` via `stateIn(viewModelScope, WhileSubscribed(5_000), …)`. Use `data class UiState` even when it's one field — it future-proofs the contract.
 - Screens collect with `collectAsStateWithLifecycle()`. Don't `collectAsState()`.

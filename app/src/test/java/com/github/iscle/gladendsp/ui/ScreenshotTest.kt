@@ -1,10 +1,12 @@
 package com.github.iscle.gladendsp.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.performClick
 import com.github.iscle.gladendsp.MainActivity
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.EqBand
@@ -19,6 +21,7 @@ import com.github.iscle.gladendsp.testing.saveScreenshot
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
+import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
@@ -27,7 +30,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import javax.inject.Inject
 
 /**
  * Draws every screen with a realistic setup, in both themes and layouts, to
@@ -60,10 +62,10 @@ class ScreenshotTest {
 
     private fun drawAll(name: String, theme: ThemeMode) {
         runBlocking { settings.setTheme(theme) }
-        waitFor("Get started")
+        waitFor(R.string.onboarding_start)
         draw(name, "onboarding")
-        click("Get started")
-        waitFor("USB cable")
+        click(R.string.onboarding_start)
+        waitFor(R.string.devices_usb)
         draw(name, "devices")
 
         runBlocking { connection.enterOfflineMode(DspModel.Mode6to8) }
@@ -80,26 +82,30 @@ class ScreenshotTest {
                     )
                 }
         }
-        waitFor("Outputs")
+        waitFor(R.string.overview_outputs)
         draw(name, "overview")
-        click("Channels")
+        click(R.string.tab_channels)
         draw(name, "channels")
-        click("Sound")
+        click(R.string.tab_sound)
         draw(name, "crossover")
-        click("Equalizer")
+        click(R.string.sound_equalizer)
         draw(name, "equalizer")
-        click("Inputs")
+        click(R.string.tab_inputs)
         draw(name, "inputs-main")
         click("AUX 5")
         draw(name, "inputs-aux")
-        click("Presets")
+        click(R.string.tab_presets)
         draw(name, "presets")
-        compose.onNode(hasContentDescription("Settings")).performClick()
-        waitFor("Appearance")
+        compose.onNode(hasContentDescription(compose.activity.getString(R.string.settings_title))).performClick()
+        waitFor(R.string.settings_appearance)
         draw(name, "settings")
     }
 
     private fun EqBand.shaped(index: Int) = copy(gainDb = listOf(0f, 0f, 0f, 2.5f, 4f, 1.5f, 0f, -2f, -4.5f, -1f).getOrElse(index % 13) { 0f })
+
+    private fun waitFor(@StringRes text: Int) = waitFor(compose.activity.getString(text))
+
+    private fun click(@StringRes text: Int) = click(compose.activity.getString(text))
 
     private fun waitFor(text: String) =
         compose.waitUntil(TIMEOUT) { compose.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }

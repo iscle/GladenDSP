@@ -97,15 +97,14 @@ data class BiQuadFilter(
 
 /** The high/low-pass responses of the Windows app, with the exact Q it sends. */
 enum class CrossoverAlignment(
-    val label: String,
     val slewRate: BiQuadFilter.SlewRate,
     val qSelection: BiQuadFilter.QSelection,
     val q: Double,
 ) {
-    LinkwitzRiley12("Linkwitz-Riley 12 dB", BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Linkwitz, 0.5),
-    Bessel12("Bessel 12 dB", BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Bessel, sqrt(1.0 / 3.0)),
-    Butterworth6("Butterworth 6 dB", BiQuadFilter.SlewRate.SR6dB, BiQuadFilter.QSelection.Butterworth, sqrt(0.5)),
-    Butterworth12("Butterworth 12 dB", BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Butterworth, sqrt(0.5)),
-    Chebyshev12("Chebyshev 12 dB", BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Tschebyscheff, 1.0),
-    VariableQ("Variable Q 12 dB", BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.VariableQ, 1.0),
+    LinkwitzRiley12(BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Linkwitz, 0.5),
+    Bessel12(BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Bessel, sqrt(1.0 / 3.0)),
+    Butterworth6(BiQuadFilter.SlewRate.SR6dB, BiQuadFilter.QSelection.Butterworth, sqrt(0.5)),
+    Butterworth12(BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Butterworth, sqrt(0.5)),
+    Chebyshev12(BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.Tschebyscheff, 1.0),
+    VariableQ(BiQuadFilter.SlewRate.SR12dB, BiQuadFilter.QSelection.VariableQ, 1.0),
 }

@@ -10,7 +10,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
 import com.github.iscle.gladendsp.di.IoDispatcher
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.IOException
+import java.util.UUID
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -23,10 +29,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
-import java.io.IOException
-import java.util.UUID
-import javax.inject.Inject
-import javax.inject.Singleton
 
 /**
  * Bluetooth Classic SPP (RFCOMM) link to the DSP.
@@ -46,8 +48,8 @@ class BluetoothSppTransport @Inject constructor(
     private val _incoming = MutableSharedFlow<ByteArray>(extraBufferCapacity = 128)
     override val incoming: Flow<ByteArray> = _incoming.asSharedFlow()
 
-    private val _unexpectedDisconnects = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    override val unexpectedDisconnects: Flow<String> = _unexpectedDisconnects.asSharedFlow()
+    private val _unexpectedDisconnects = MutableSharedFlow<Problem>(extraBufferCapacity = 4)
+    override val unexpectedDisconnects: Flow<Problem> = _unexpectedDisconnects.asSharedFlow()
 
     private val scope = CoroutineScope(SupervisorJob() + io)
     private var readerJob: Job? = null
@@ -60,11 +62,11 @@ class BluetoothSppTransport @Inject constructor(
         disconnect()
 
         if (!hasConnectPermission()) {
-            return@withContext Result.failure(IOException("the Bluetooth permission was not granted"))
+            return@withContext Result.failure(ProblemException(Problem.BluetoothPermissionMissing))
         }
         val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager)?.adapter
         if (adapter == null || !adapter.isEnabled) {
-            return@withContext Result.failure(IOException("Bluetooth is off or unavailable"))
+            return@withContext Result.failure(ProblemException(Problem.BluetoothOff))
         }
 
         try {
@@ -80,7 +82,7 @@ class BluetoothSppTransport @Inject constructor(
         } catch (e: IOException) {
             Timber.w(e, "RFCOMM connect to %s failed", address)
             disconnect()
-            Result.failure(e)
+            Result.failure(ProblemException(Problem.BluetoothUnreachable, e))
         }
     }
 
@@ -117,7 +119,7 @@ class BluetoothSppTransport @Inject constructor(
 
     override suspend fun send(bytes: ByteArray): Result<Unit> = withContext(io) {
         val out = socket?.outputStream
-            ?: return@withContext Result.failure(IOException("Bluetooth is not connected"))
+            ?: return@withContext Result.failure(ProblemException(Problem.LinkBroken))
         try {
             Timber.d("TX %s", bytes.toHex())
             out.write(bytes)
@@ -125,13 +127,12 @@ class BluetoothSppTransport @Inject constructor(
             Result.success(Unit)
         } catch (e: IOException) {
             Timber.w(e, "Bluetooth write failed")
-            Result.failure(e)
+            Result.failure(ProblemException(Problem.LinkBroken, e))
         }
     }
 
     private suspend fun readLoop(owned: BluetoothSocket) {
         val buf = ByteArray(READ_BUFFER_BYTES)
-        var reason = "the Bluetooth link was closed"
         try {
             val input = owned.inputStream
             while (true) {
@@ -142,14 +143,13 @@ class BluetoothSppTransport @Inject constructor(
             }
         } catch (e: IOException) {
             Timber.w(e, "Bluetooth read failed")
-            reason = "the Bluetooth link dropped"
         } finally {
             releaseIfStillOwned(
                 owned = owned,
                 get = { socket },
                 set = { socket = it },
                 close = { it.close() },
-                onReleased = { _unexpectedDisconnects.tryEmit(reason) },
+                onReleased = { _unexpectedDisconnects.tryEmit(Problem.BluetoothLost) },
             )
         }
     }

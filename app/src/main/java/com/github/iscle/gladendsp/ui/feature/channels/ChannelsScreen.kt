@@ -28,12 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
@@ -70,7 +72,7 @@ fun ChannelsScreen(viewModel: ChannelsViewModel) {
             ChannelPanel(channel, state, viewModel)
             LinkPanel(state, viewModel::toggleLink)
             SecondaryButton(
-                "Align by speaker distance",
+                stringResource(R.string.channels_align),
                 { aligning = true },
                 Modifier.fillMaxWidth(),
                 icon = Icons.Rounded.Straighten,
@@ -105,7 +107,7 @@ private fun RowScope.ChannelStrip(
         Fader(
             position = LevelScale.position(channel.rawLevel),
             onPosition = { viewModel.setLevel(channel.index, LevelScale.raw(it)) },
-            label = "Level of output ${channel.index + 1}",
+            label = stringResource(R.string.channels_level_of, channel.index + 1),
             value = level,
             color = color,
             highlighted = isSelected,
@@ -128,6 +130,10 @@ private fun RowScope.ChannelStrip(
 @Composable
 private fun MuteButton(channel: ChannelsUiState.Channel, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    val description = stringResource(
+        if (channel.isMuted) R.string.channels_unmute_output else R.string.channels_mute_output,
+        channel.index + 1,
+    )
     Box(
         Modifier
             .fillMaxWidth()
@@ -136,9 +142,7 @@ private fun MuteButton(channel: ChannelsUiState.Channel, onClick: () -> Unit) {
             .clip(MaterialTheme.shapes.extraSmall)
             .background(if (channel.isMuted) colors.error else colors.surfaceContainerHighest)
             .clickable(role = Role.Switch, onClick = onClick)
-            .semantics {
-                contentDescription = if (channel.isMuted) "Unmute output ${channel.index + 1}" else "Mute output ${channel.index + 1}"
-            },
+            .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -153,10 +157,20 @@ private fun MuteButton(channel: ChannelsUiState.Channel, onClick: () -> Unit) {
 private fun ChannelPanel(channel: ChannelsUiState.Channel, state: ChannelsUiState, viewModel: ChannelsViewModel) {
     val color = channelColor(channel.index)
     Panel(
-        title = "Output ${channel.index + 1}",
+        title = stringResource(R.string.output, channel.index + 1),
         trailing = {
-            TogglePill("Mute", channel.isMuted, { viewModel.setMuted(channel.index, it) }, accent = MaterialTheme.colorScheme.error)
-            TogglePill("Invert", channel.isInverted, { viewModel.setInverted(channel.index, it) }, accent = color)
+            TogglePill(
+                stringResource(R.string.channels_mute),
+                channel.isMuted,
+                { viewModel.setMuted(channel.index, it) },
+                accent = MaterialTheme.colorScheme.error,
+            )
+            TogglePill(
+                stringResource(R.string.channels_invert),
+                channel.isInverted,
+                { viewModel.setInverted(channel.index, it) },
+                accent = color,
+            )
         },
     ) {
         LevelSlider(channel, state.model, color) { viewModel.setLevel(channel.index, it) }
@@ -169,7 +183,7 @@ private fun ChannelPanel(channel: ChannelsUiState.Channel, state: ChannelsUiStat
 private fun LevelSlider(channel: ChannelsUiState.Channel, model: DspModel, color: Color, onChange: (Int) -> Unit) {
     val range = LevelSettings.RAW_RANGE
     ValueSlider(
-        label = "Level",
+        label = stringResource(R.string.level),
         value = "${Format.decibels(channel.levelDb)} dB",
         position = LevelScale.position(channel.rawLevel),
         onPosition = { onChange(LevelScale.raw(it)) },
@@ -178,7 +192,11 @@ private fun LevelSlider(channel: ChannelsUiState.Channel, model: DspModel, color
         entry = NumberEntry(
             current = Format.decimal(channel.levelDb, 1),
             unit = "dB",
-            hint = "${Format.decibels(model.levelDb(range.last), 0)} to ${Format.decibels(model.levelDb(range.first), 0)} dB",
+            hint = stringResource(
+                R.string.value_range,
+                Format.decibels(model.levelDb(range.last), 0),
+                "${Format.decibels(model.levelDb(range.first), 0)} dB",
+            ),
             signed = true,
         ) { onChange(model.levelRaw(it)) },
         accent = color,
@@ -191,7 +209,7 @@ private fun DelaySlider(units: Int, unit: DelayUnit, color: Color, onChange: (In
     val span = (range.last - range.first).toFloat()
     val value = Format.delay(units, unit)
     ValueSlider(
-        label = "Delay",
+        label = stringResource(R.string.delay),
         value = value,
         position = (units - range.first) / span,
         onPosition = { onChange(range.first + Math.round(it * span)) },
@@ -199,7 +217,7 @@ private fun DelaySlider(units: Int, unit: DelayUnit, color: Color, onChange: (In
         entry = NumberEntry(
             current = value.substringBefore(' '),
             unit = unit.symbol,
-            hint = "Up to ${Format.delay(range.last, unit)}",
+            hint = stringResource(R.string.value_up_to, Format.delay(range.last, unit)),
         ) { onChange(Format.delayUnits(it, unit)) },
         accent = color,
     )
@@ -208,19 +226,20 @@ private fun DelaySlider(units: Int, unit: DelayUnit, color: Color, onChange: (In
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LinkPanel(state: ChannelsUiState, onToggle: (Int) -> Unit) {
-    Panel(title = "Move together") {
+    Panel(title = stringResource(R.string.channels_link)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.channels.forEach { channel ->
+                val description = stringResource(R.string.channels_link_output, channel.index + 1)
                 TogglePill(
                     "${channel.index + 1}",
                     channel.index in state.linked,
                     { onToggle(channel.index) },
-                    Modifier.semantics { contentDescription = "Output ${channel.index + 1} moves together" },
+                    Modifier.semantics { contentDescription = description },
                     accent = channelColor(channel.index),
                     dot = channelColor(channel.index),
                 )
             }
         }
-        Hint("Chosen outputs follow each other in level, delay, mute and polarity. Their differences are kept.")
+        Hint(stringResource(R.string.channels_link_text))
     }
 }

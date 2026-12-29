@@ -22,11 +22,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.CrossoverEdge
 import com.github.iscle.gladendsp.domain.repository.DelayUnit
 import com.github.iscle.gladendsp.ui.designsystem.ActionRow
@@ -49,7 +51,7 @@ fun OverviewScreen(viewModel: OverviewViewModel, onOpenOutput: (Int) -> Unit) {
                     frequenciesHz = state.frequenciesHz,
                     curves = state.outputs.filter { it.isShown }.map { GraphCurve(it.curve, channelColor(it.channel)) },
                     range = -36..12,
-                    description = "Frequency response of all outputs",
+                    description = stringResource(R.string.overview_graph),
                     modifier = Modifier.fillMaxWidth().height(height),
                 )
                 Row(Modifier.fillMaxWidth()) {
@@ -58,7 +60,7 @@ fun OverviewScreen(viewModel: OverviewViewModel, onOpenOutput: (Int) -> Unit) {
             }
         },
         controls = {
-            Panel(title = "Outputs") {
+            Panel(title = stringResource(R.string.overview_outputs)) {
                 Column {
                     state.outputs.forEach { output ->
                         ActionRow(
@@ -89,13 +91,14 @@ fun OverviewScreen(viewModel: OverviewViewModel, onOpenOutput: (Int) -> Unit) {
 @Composable
 private fun RowScope.CurveToggle(output: OverviewUiState.Output, onToggle: () -> Unit) {
     val color = channelColor(output.channel)
+    val description = stringResource(R.string.overview_curve, output.channel + 1)
     Column(
         Modifier
             .weight(1f)
             .heightIn(min = 44.dp)
             .clip(MaterialTheme.shapes.small)
             .toggleable(output.isShown, enabled = !output.isMuted, role = Role.Checkbox) { onToggle() }
-            .semantics { contentDescription = "Curve of output ${output.channel + 1}" }
+            .semantics { contentDescription = description }
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -112,17 +115,19 @@ private fun RowScope.CurveToggle(output: OverviewUiState.Output, onToggle: () ->
 }
 
 /** The range between two crossover edges in words. */
+@Composable
 internal fun bandLabel(highPass: CrossoverEdge?, lowPass: CrossoverEdge?): String = when {
     highPass != null && lowPass != null ->
         "${Format.frequency(highPass.frequencyHz)} – ${Format.frequency(lowPass.frequencyHz)}"
-    highPass != null -> "Above ${Format.frequency(highPass.frequencyHz)}"
-    lowPass != null -> "Below ${Format.frequency(lowPass.frequencyHz)}"
-    else -> "Full range"
+    highPass != null -> stringResource(R.string.band_above, Format.frequency(highPass.frequencyHz))
+    lowPass != null -> stringResource(R.string.band_below, Format.frequency(lowPass.frequencyHz))
+    else -> stringResource(R.string.band_full)
 }
 
+@Composable
 private fun OverviewUiState.Output.summary(unit: DelayUnit): String = listOfNotNull(
-    "Muted".takeIf { isMuted },
+    stringResource(R.string.overview_muted).takeIf { isMuted },
     "${Format.decibels(levelDb)} dB",
     Format.delay(delayUnits, unit),
-    "Inverted".takeIf { isInverted },
+    stringResource(R.string.overview_inverted).takeIf { isInverted },
 ).joinToString(" · ")

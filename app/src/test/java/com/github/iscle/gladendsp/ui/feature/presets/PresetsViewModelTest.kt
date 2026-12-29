@@ -1,14 +1,20 @@
 package com.github.iscle.gladendsp.ui.feature.presets
 
+import com.github.iscle.gladendsp.R
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.domain.repository.PresetFile
 import com.github.iscle.gladendsp.domain.repository.PresetFileRepository
 import com.github.iscle.gladendsp.domain.repository.PresetFormat
 import com.github.iscle.gladendsp.testing.FakeTuningRepository
 import com.github.iscle.gladendsp.testing.ViewModelRule
 import com.github.iscle.gladendsp.testing.desktopPreset
+import com.github.iscle.gladendsp.ui.designsystem.UiText
+import com.github.iscle.gladendsp.ui.designsystem.text
+import java.io.IOException
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,7 +23,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import java.io.IOException
 
 class PresetsViewModelTest {
 
@@ -45,7 +50,7 @@ class PresetsViewModelTest {
     @Test fun `copies the active preset to another slot`() {
         viewModel.copy(PresetSlot.Preset1, PresetSlot.Preset4)
         assertEquals(desktopPreset, tuning.session.value!!.presets[3])
-        assertEquals("Preset 1 copied to 4", state.message)
+        assertEquals(UiText(R.string.presets_copied, listOf(1, 4)), state.message)
         viewModel.messageShown()
         assertNull(state.message)
     }
@@ -62,19 +67,19 @@ class PresetsViewModelTest {
     }
 
     @Test fun `a file that cannot be read changes nothing`() {
-        Files.content = Result.failure(IOException("not a preset"))
+        Files.content = Result.failure(ProblemException(Problem.NotAPreset))
         viewModel.openFile("content://x", PresetSlot.Preset2)
         assertNull(state.imported)
-        assertEquals("Could not read the file: not a preset", state.message)
+        assertEquals(Problem.NotAPreset.text, state.message)
     }
 
     @Test fun `shows that a preset is on its way and why it failed`() {
         tuning.outcome = CompletableDeferred()
         viewModel.copy(PresetSlot.Preset1, PresetSlot.Preset2)
         assertTrue(state.isWriting)
-        tuning.outcome.complete(Result.failure(IOException("no answer")))
+        tuning.outcome.complete(Result.failure(ProblemException(Problem.NoAnswer)))
         assertFalse(state.isWriting)
-        assertEquals("Could not send the preset: no answer", state.message)
+        assertEquals(UiText(R.string.presets_send_failed, listOf(Problem.NoAnswer.text)), state.message)
     }
 
     @Test fun `exports the chosen slot`() {

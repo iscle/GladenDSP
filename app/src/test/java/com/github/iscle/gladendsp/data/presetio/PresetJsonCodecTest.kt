@@ -1,10 +1,11 @@
 package com.github.iscle.gladendsp.data.presetio
 
 import com.github.iscle.gladendsp.domain.model.DspModel
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.problem
 import com.github.iscle.gladendsp.testing.desktopPreset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PresetJsonCodecTest {
@@ -32,8 +33,10 @@ class PresetJsonCodecTest {
     }
 
     @Test fun `rejects newer files and garbage`() {
-        assertTrue(codec.decode(file.replaceFirst("\"schemaVersion\": 1", "\"schemaVersion\": 2")).isFailure)
-        assertTrue(codec.decode("{}").isFailure)
-        assertTrue(codec.decode("nope").isFailure)
+        assertEquals(Problem.PresetTooNew, problemOf(file.replaceFirst("\"schemaVersion\": 1", "\"schemaVersion\": 2")))
+        assertEquals(Problem.PresetDamaged, problemOf("{}"))
+        assertEquals(Problem.PresetDamaged, problemOf("nope"))
     }
+
+    private fun problemOf(text: String) = codec.decode(text).exceptionOrNull()?.problem
 }

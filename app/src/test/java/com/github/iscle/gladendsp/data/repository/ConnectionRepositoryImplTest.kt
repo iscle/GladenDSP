@@ -7,6 +7,8 @@ import com.github.iscle.gladendsp.domain.connection.SavedDevice
 import com.github.iscle.gladendsp.domain.connection.offlineAddress
 import com.github.iscle.gladendsp.domain.model.DspModel
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.model.Problem
+import com.github.iscle.gladendsp.domain.model.ProblemException
 import com.github.iscle.gladendsp.testing.FakeDspDevice
 import com.github.iscle.gladendsp.testing.hexToBytes
 import com.github.iscle.gladendsp.testing.toHex
@@ -21,7 +23,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.IOException
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConnectionRepositoryImplTest {
@@ -65,19 +66,19 @@ class ConnectionRepositoryImplTest {
     }
 
     @Test fun `explains why a connection failed`() = runTest {
-        val off = repository(FakeDspDevice().apply { openError = IOException("Bluetooth is off") })
+        val off = repository(FakeDspDevice().apply { openError = ProblemException(Problem.BluetoothOff) })
         off.connect(ADDRESS, alias = null)
-        assertEquals(ConnectionState.Error("Could not connect: Bluetooth is off."), off.state.value)
+        assertEquals(ConnectionState.Error(Problem.BluetoothOff), off.state.value)
 
         val silent = repository(FakeDspDevice().apply { isPowered = false })
         silent.connect(ADDRESS, alias = null)
-        assertTrue((silent.state.value as ConnectionState.Error).message.contains("no DSP answered"))
+        assertEquals(ConnectionState.Error(Problem.NoDspFound), silent.state.value)
 
         val stranger = FakeDspDevice().apply { isPowered = false }
         stranger.onRequest = { stranger.incoming.tryEmit("4F 4B 0D 0A".hexToBytes()) }
         val confused = repository(stranger)
         confused.connect(ADDRESS, alias = null)
-        assertTrue((confused.state.value as ConnectionState.Error).message.contains("Something answered"))
+        assertEquals(ConnectionState.Error(Problem.NotADsp), confused.state.value)
     }
 
     @Test fun `a PIN keeps the device locked`() = runTest {
@@ -118,10 +119,10 @@ class ConnectionRepositoryImplTest {
         val repository = repository(device)
         repository.connect(ADDRESS, alias = null)
         repository.events.test {
-            device.dropLink("the USB adapter was unplugged")
-            assertEquals(ConnectionEvent.Lost("the USB adapter was unplugged"), awaitItem())
+            device.dropLink(Problem.UsbUnplugged)
+            assertEquals(ConnectionEvent.Lost(Problem.UsbUnplugged), awaitItem())
             assertEquals(ConnectionState.Disconnected, repository.state.value)
-            device.dropLink("again")
+            device.dropLink(Problem.UsbUnplugged)
             expectNoEvents()
         }
     }
@@ -136,7 +137,7 @@ class ConnectionRepositoryImplTest {
         device.isPowered = false
         repository.events.test {
             advanceTimeBy(30_000)
-            assertEquals(ConnectionEvent.Lost("the DSP stopped answering"), awaitItem())
+            assertEquals(ConnectionEvent.Lost(Problem.StoppedAnswering), awaitItem())
         }
         assertEquals(ConnectionState.Disconnected, repository.state.value)
     }
