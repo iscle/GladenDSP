@@ -32,7 +32,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Draws every screen with a realistic setup, in both themes and layouts, to
+ * Draws every screen with a realistic setup, in both themes, layouts and
+ * languages, to
  * `app/build/outputs/screenshots`.
  */
 @HiltAndroidTest
@@ -59,6 +60,12 @@ class ScreenshotTest {
 
     @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f)
     fun `small phone with large text`() = drawAll("small-large-text", ThemeMode.Dark)
+
+    @Test @Config(qualifiers = "es-w411dp-h891dp-420dpi")
+    fun `phone, Spanish`() = drawAll("phone-spanish", ThemeMode.Light)
+
+    @Test @Config(qualifiers = "es-w360dp-h640dp-320dpi", fontScale = 1.3f)
+    fun `small phone with large Spanish text`() = drawAll("small-large-spanish", ThemeMode.Dark)
 
     private fun drawAll(name: String, theme: ThemeMode) {
         runBlocking { settings.setTheme(theme) }

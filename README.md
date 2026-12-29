@@ -17,6 +17,7 @@ Android tuner for Mosconi / Gladen DSPs. It does what the Windows software does,
 - Four presets: switch, copy, import and export, including the `.628` files of the Windows software
 - PIN protection and reset of the wired remote
 - Offline setups to prepare at home and send later
+- In English and Spanish, following the language of the phone
 
 Delays are shown as the processor plays them. The Windows software rounds its steps, so for the same tuning it shows about 4 % less.
 

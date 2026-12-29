@@ -20,4 +20,14 @@ class UiTextTest {
 
     @Test fun `a message contains its reason`() =
         assertEquals("Could not switch to preset 2. The DSP rejected the change (error 5).", message.resolve(resources))
+
+    @Test @Config(qualifiers = "es")
+    fun `both are in the language of the phone`() =
+        assertEquals("No se pudo cambiar al preset 2. El DSP rechazó el cambio (error 5).", message.resolve(resources))
+
+    @Test @Config(qualifiers = "es")
+    fun `figures use the decimal separator of the language`() = assertEquals("2,5 kHz", Format.frequency(2_500))
+
+    @Test @Config(qualifiers = "de")
+    fun `other languages get English`() = assertEquals("Settings", UiText(R.string.settings_title).resolve(resources))
 }

@@ -34,6 +34,11 @@ android {
         }
     }
 
+    // Lets Android 13 and newer offer the languages of the app in the system settings.
+    androidResources {
+        generateLocaleConfig = true
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.findByName("release")
