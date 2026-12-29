@@ -83,7 +83,7 @@ Test layout mirrors source: `app/src/test/java/.../<package>/XxxTest.kt`. Run wi
 `TuningRepositoryImpl` keeps the state the device has confirmed. `planWrites(from, to)` lists the writes that lead from there to what the user sees; the repository sends the first one and plans again. That makes edits, preset copies and retries after an error the same thing. Full transfers (`PresetTransfer`) mute the outputs like the Windows app does.
 
 Traps:
-- Levels are attenuations: raw 0 is loudest. Delays start at 1, not 0.
+- Levels are attenuations: raw 0 is loudest. Delays start at 1, not 0, and a unit is exactly 1/48 ms at every sample rate; the Windows app shows it as 0.02 ms.
 - Trigger thresholds run backwards: a lower value is more sensitive.
 - The volume-adaption flag exists once per device, and can only be read from the identification reply.
 - The input equalizer is mono but stored twice; both copies must stay equal.

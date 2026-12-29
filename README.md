@@ -18,6 +18,8 @@ Android tuner for Mosconi / Gladen DSPs. It does what the Windows software does,
 - PIN protection and reset of the wired remote
 - Offline setups to prepare at home and send later
 
+Delays are shown as the processor plays them. The Windows software rounds its steps, so for the same tuning it shows about 4 % less.
+
 Supported models: 4to6, 6to8, 6to8 V8, 6to8 Pro, D2-80.6, D2-100.4, One 60.8 DSP and One 130.4 DSP.
 
 Connect with a USB serial cable (USB OTG) or a Bluetooth serial (SPP) adapter. Android 6.0 or newer.

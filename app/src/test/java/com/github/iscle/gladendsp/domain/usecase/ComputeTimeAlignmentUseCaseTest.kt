@@ -24,6 +24,6 @@ class ComputeTimeAlignmentUseCaseTest {
 
     @Test fun `delays stop at the limit of the device`() {
         val result = align(TimeDelaySettings(), List(8) { it * 200.0 })
-        assertEquals(TimeDelaySettings.MAX_MS, result.ms(0), 1e-9)
+        assertEquals(TimeDelaySettings.UNIT_RANGE.last, result.unitsPerChannel[0])
     }
 }

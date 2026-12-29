@@ -6,10 +6,10 @@ import kotlin.math.roundToInt
 /**
  * Per-channel time alignment (`Gladen.Six2Eight.DataStructs.DataTimeDelay`).
  *
- * Stored in device units exactly like the Windows app: 1 is "no delay" and every
- * further unit adds 0.02 ms, up to 15 ms. A unit is one sample at 48 kHz, so the
- * true step is 1/48 ms; we keep the desktop's rounded figure so that both apps
- * show the same number for the same tuning.
+ * Stored in device units exactly like the Windows app: 1 is "no delay" and 751 the
+ * longest. A unit is one sample at 48 kHz and lasts 1/48 ms whatever rate the
+ * processor runs at. The Windows app counts it as 0.02 ms, so for the same tuning
+ * it shows 4 % less than what the processor does.
  */
 @Serializable
 data class TimeDelaySettings(
@@ -32,15 +32,14 @@ data class TimeDelaySettings(
     companion object {
         const val CHANNEL_COUNT = ChannelLayout.OUTPUT_COUNT
         const val MIN_UNITS = 1
-        const val MS_PER_UNIT = 0.02
-        const val MAX_MS = 15.0
+        const val UNITS_PER_MS = 48
         const val CM_PER_MS = 34.3
         const val CM_PER_INCH = 2.54
-        val UNIT_RANGE = MIN_UNITS..MIN_UNITS + (MAX_MS / MS_PER_UNIT).roundToInt()
+        val UNIT_RANGE = MIN_UNITS..751
 
         fun unitsFromMs(ms: Double): Int =
-            ((ms / MS_PER_UNIT).roundToInt() + MIN_UNITS).coerceIn(UNIT_RANGE)
+            ((ms * UNITS_PER_MS).roundToInt() + MIN_UNITS).coerceIn(UNIT_RANGE)
 
-        fun unitsToMs(units: Int): Double = (units - MIN_UNITS).coerceAtLeast(0) * MS_PER_UNIT
+        fun unitsToMs(units: Int): Double = (units - MIN_UNITS).coerceAtLeast(0) / UNITS_PER_MS.toDouble()
     }
 }

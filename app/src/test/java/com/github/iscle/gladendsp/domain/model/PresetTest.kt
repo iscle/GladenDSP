@@ -74,8 +74,9 @@ class PresetTest {
 
     @Test fun `delays convert between units and milliseconds`() {
         assertEquals(1, TimeDelaySettings.unitsFromMs(0.0))
-        assertEquals(51, TimeDelaySettings.unitsFromMs(1.0))
-        assertEquals(751, TimeDelaySettings.unitsFromMs(15.0))
+        assertEquals(49, TimeDelaySettings.unitsFromMs(1.0))
+        assertEquals(721, TimeDelaySettings.unitsFromMs(15.0))
+        assertEquals(15.625, TimeDelaySettings.unitsToMs(751), 0.0)
         assertEquals(751, TimeDelaySettings.unitsFromMs(20.0))
         for (units in TimeDelaySettings.UNIT_RANGE) {
             assertEquals(units, TimeDelaySettings.unitsFromMs(TimeDelaySettings.unitsToMs(units)))

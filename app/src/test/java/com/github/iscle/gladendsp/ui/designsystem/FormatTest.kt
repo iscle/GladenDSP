@@ -33,9 +33,9 @@ class FormatTest {
 
     @Test fun `delays read the same in every unit`() {
         assertEquals("0.00 ms", Format.delay(TimeDelaySettings.MIN_UNITS, DelayUnit.Milliseconds))
-        assertEquals("1.00 ms", Format.delay(51, DelayUnit.Milliseconds))
-        assertEquals("34.3 cm", Format.delay(51, DelayUnit.Centimeters))
-        assertEquals("13.5 in", Format.delay(51, DelayUnit.Inches))
+        assertEquals("1.00 ms", Format.delay(49, DelayUnit.Milliseconds))
+        assertEquals("34.3 cm", Format.delay(49, DelayUnit.Centimeters))
+        assertEquals("13.5 in", Format.delay(49, DelayUnit.Inches))
         for (unit in DelayUnit.entries) for (units in TimeDelaySettings.UNIT_RANGE) {
             assertEquals(units, Format.delayUnits(Format.delayValue(units, unit), unit))
         }

@@ -75,6 +75,15 @@ class CodecsTest {
 
     // region Channels
 
+    @Test fun `a millisecond is a millisecond at every sample rate`() {
+        val delays = TimeDelaySettings().withChannel(1, TimeDelaySettings.unitsFromMs(1.0))
+        for (rate in SampleRate.entries) {
+            val wire = TimeDelayCodec.encodeWrite(Preset1, delays, rate).payload.map { it.toInt() and 0xFF }
+            val samples = (wire[2] * 256 + wire[3]) - (wire[0] * 256 + wire[1])
+            assertEquals(rate.hz / 1_000, samples)
+        }
+    }
+
     @Test fun `delays are sent as samples at the device's rate`() {
         val delays = TimeDelaySettings().withChannel(1, 751).withChannel(7, 2)
         assertFrame(
