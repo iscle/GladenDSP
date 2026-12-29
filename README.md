@@ -35,6 +35,16 @@ Connect with a USB serial cable (USB OTG) or a Bluetooth serial (SPP) adapter. A
 
 The conventions are in [CLAUDE.md](CLAUDE.md).
 
+## Release
+
+Raise `versionCode` and `versionName` in `app/build.gradle.kts`, then push a tag with the same version:
+
+```sh
+git tag v1.0 && git push origin v1.0
+```
+
+The [Release workflow](.github/workflows/release.yml) runs the checks, signs the APK and publishes it as a GitHub release. Started by hand, it only builds the signed APK and attaches it to the run. It needs the repository secrets `SIGNING_KEY_STORE_BASE64`, `SIGNING_STORE_PASSWORD` and `SIGNING_KEY_ALIAS`.
+
 ## Licences
 
 The [Geist](https://github.com/vercel/geist-font) typeface is used under the [SIL Open Font License 1.1](licenses/Geist-OFL.txt).

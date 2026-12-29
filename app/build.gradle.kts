@@ -20,8 +20,23 @@ android {
         versionName = "1.0"
     }
 
+    // Without these variables the release build is left unsigned.
+    val signingKeyStore = System.getenv("SIGNING_KEY_STORE_PATH")
+    signingConfigs {
+        if (signingKeyStore != null) {
+            create("release") {
+                storeFile = file(signingKeyStore)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                // The store is PKCS12, where the key shares the password of the store.
+                keyPassword = storePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
