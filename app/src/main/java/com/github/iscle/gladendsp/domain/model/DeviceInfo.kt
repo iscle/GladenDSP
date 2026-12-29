@@ -1,22 +1,16 @@
 package com.github.iscle.gladendsp.domain.model
 
-import kotlinx.serialization.Serializable
-
 /**
- * Snapshot of what we know about a connected (or previously-seen) DSP.
+ * What a connected DSP reports about itself.
  *
- * - [firmwareVersion] is the float decoded from the identification reply
- *   (`major.minor` where minor is "low nibble / 10").
- * - [sampleRateHz] is one of 48000, 96000, 144000, 192000.
- * - [is8VVersion] reflects the 0x80 flag set by the device on the
- *   identification reply.
- * - [guid] is the 16-byte device-unique ID; null until queried.
+ * @property activePreset the preset that was playing when the device answered.
+ * @property volumeAdaption the device-wide "trigger volume on input 1+2" flag.
+ *   The identification reply is the only place it can be read from.
  */
-@Serializable
 data class DeviceInfo(
     val model: DspModel,
     val firmwareVersion: Double,
     val sampleRateHz: Int,
-    val is8VVersion: Boolean,
-    val guid: String? = null,
+    val activePreset: PresetSlot = PresetSlot.Preset1,
+    val volumeAdaption: Boolean = false,
 )

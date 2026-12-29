@@ -7,73 +7,48 @@ import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 /**
- * Opcode 0x67 / 0xE7 — channel gain and mute.
+ * Opcode 0x67 / 0xE7: channel gain and mute.
  *
- * Payload is 16 bytes: 8 levels + 8 raw values.
- *
- *   - When a channel is muted, byte[ch] = 0xFF. Byte[ch+8] is 0x28 (40 = 0 dB
- *     reference) on firmware ≤ 1.1, or the channel's level on newer firmware
- *     (so the device remembers the pre-mute level).
- *   - When unmuted, byte[ch] = level (0..255 raw scalar), byte[ch+8] = 0x28.
+ * The 16-byte payload holds eight levels followed by eight companions. A muted
+ * channel sends 0xFF as its level; on firmware newer than 1.1 the companion then
+ * carries the real level so the device can restore it. In every other case the
+ * companion is the constant 0x28.
  */
 object LevelCodec {
 
-    fun encodeWrite(
-        preset: PresetSlot,
-        levels: LevelSettings,
-        firmwareVersion: Double,
-    ): Frame {
+    fun encodeWrite(preset: PresetSlot, levels: LevelSettings, firmwareVersion: Double): Frame {
         val payload = ByteArray(PAYLOAD_BYTES)
         for (ch in 0 until LevelSettings.CHANNEL_COUNT) {
-            if (levels.mutes[ch]) {
-                payload[ch] = 0xFF.toByte()
-                payload[ch + 8] =
-                    if (firmwareVersion <= 1.1) ZERO_DB_REFERENCE
-                    else levels.rawLevels[ch].toByte()
-            } else {
-                payload[ch] = levels.rawLevels[ch].toByte()
-                payload[ch + 8] = ZERO_DB_REFERENCE
-            }
+            val level = levels.rawLevels[ch].coerceIn(LevelSettings.RAW_RANGE).toByte()
+            val muted = levels.mutes[ch]
+            payload[ch] = if (muted) MUTED else level
+            payload[ch + LevelSettings.CHANNEL_COUNT] =
+                if (muted && firmwareVersion > LAST_FIRMWARE_WITHOUT_MUTE_LEVEL) level else NO_LEVEL
         }
-        return Frame(
-            cmd = Opcodes.GAIN_LEVEL_TX,
-            port = 1,
-            status = StatusByte(preset),
-            payload = payload,
-        )
+        return Frame(Opcodes.GAIN_LEVEL_TX, port = 1, StatusByte(preset), payload)
     }
 
     fun encodeRead(preset: PresetSlot): Frame =
-        Frame(
-            cmd = Opcodes.GAIN_LEVEL_TX,
-            port = 1,
-            status = StatusByte(preset).withReadRequest(true),
-            payload = ByteArray(0),
-        )
+        Frame(Opcodes.GAIN_LEVEL_TX, port = 1, StatusByte(preset).asReadRequest())
 
     fun decodeRead(reply: Frame): LevelSettings? {
-        if (reply.cmd != Opcodes.GAIN_LEVEL_RX) return null
         if (reply.payload.size < PAYLOAD_BYTES) return null
         val raw = IntArray(LevelSettings.CHANNEL_COUNT)
         val mutes = BooleanArray(LevelSettings.CHANNEL_COUNT)
         for (ch in 0 until LevelSettings.CHANNEL_COUNT) {
-            val main = reply.payload[ch].toInt() and 0xFF
-            val secondary = reply.payload[ch + 8].toInt() and 0xFF
-            if (main == 0xFF) {
-                mutes[ch] = true
-                // Pre-mute level lives in byte[ch+8] on FW > 1.1 (anything that isn't
-                // 0x28 = "0 dB reference" or 0xFF = "no info"); older firmware always
-                // sends 0x28 here, so we have no pre-mute value to recover.
-                raw[ch] = if (secondary != 0x28 && secondary != 0xFF) secondary
-                else LevelSettings.DEFAULT_RAW
-            } else {
-                mutes[ch] = false
-                raw[ch] = main
-            }
+            val level = reply.payload[ch]
+            val companion = reply.payload[ch + LevelSettings.CHANNEL_COUNT]
+            mutes[ch] = level == MUTED
+            // Old firmware forgets the level of a muted channel and answers 0x28.
+            val known = if (mutes[ch]) companion else level
+            raw[ch] = (known.toInt() and 0xFF).coerceIn(LevelSettings.RAW_RANGE)
         }
         return LevelSettings(rawLevels = raw, mutes = mutes)
     }
 
-    const val PAYLOAD_BYTES = 16
-    private const val ZERO_DB_REFERENCE: Byte = 0x28 // 40
+    const val REPLY_LENGTH = 22
+    private const val PAYLOAD_BYTES = 16
+    private const val MUTED: Byte = 0xFF.toByte()
+    private const val NO_LEVEL: Byte = 0x28
+    private const val LAST_FIRMWARE_WITHOUT_MUTE_LEVEL = 1.1
 }

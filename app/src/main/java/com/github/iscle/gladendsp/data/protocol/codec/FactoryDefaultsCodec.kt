@@ -6,12 +6,12 @@ import com.github.iscle.gladendsp.data.protocol.StatusByte
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 /**
- * Opcode 0x44 / 0xC4 — restore factory defaults for the given preset.
+ * Opcode 0x44 / 0xC4: resets what the wired remote control has adjusted (level,
+ * balance, fader, sub level) and the headroom of the addressed preset.
  *
- * Wire format from the PC source: `[07][44][01][status][FF][0D][csum]`. The
- * device responds 0xC4 after committing the EEPROM write — which can take
- * a couple of seconds, so callers should use a longer timeout (2.5 s in the
- * Windows source).
+ * Despite its name in the Windows source this does **not** restore the tuning:
+ * filters, EQ, delays and routing stay as they are. The device answers only after
+ * committing to EEPROM, which takes up to 2.5 s.
  */
 object FactoryDefaultsCodec {
 
@@ -22,26 +22,4 @@ object FactoryDefaultsCodec {
             status = StatusByte(preset),
             payload = byteArrayOf(0xFF.toByte()),
         )
-
-    fun decodeAck(reply: Frame): Result<Unit> {
-        if (reply.cmd != Opcodes.FACTORY_DEFAULTS_RX) {
-            return Result.failure(
-                IllegalArgumentException(
-                    "expected 0xC4, got 0x${
-                        reply.cmd.toUByte().toString(16)
-                    }"
-                )
-            )
-        }
-        if (reply.payload.isNotEmpty() && (reply.payload[0].toInt() and 0xFF) != 0) {
-            return Result.failure(
-                IllegalStateException(
-                    "device error 0x${
-                        reply.payload[0].toUByte().toString(16)
-                    }"
-                )
-            )
-        }
-        return Result.success(Unit)
-    }
 }

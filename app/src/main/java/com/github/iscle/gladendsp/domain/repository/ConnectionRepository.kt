@@ -3,34 +3,30 @@ package com.github.iscle.gladendsp.domain.repository
 import com.github.iscle.gladendsp.domain.connection.ConnectionEvent
 import com.github.iscle.gladendsp.domain.connection.ConnectionState
 import com.github.iscle.gladendsp.domain.model.DspModel
-import com.github.iscle.gladendsp.domain.model.PresetSlot
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The single source of truth for connection lifecycle and the active preset.
- *
- * Connection flow: [connect] opens the Bluetooth socket then walks every
- * supported [com.github.iscle.gladendsp.domain.model.DspModel] until one
- * responds to the identification handshake. The matching reply populates
- * [ConnectionState.Connected.device].
- *
- * [enterOfflineMode] is an alternative "no device" path — the user picks a
- * DSP variant from a list (mirroring the Windows app's startup picker) and
- * gets a synthetic editing session keyed by `"offline:<model.key>"`.
+ * Owns the link to the processor: opening it, identifying the model, checking
+ * the PIN, noticing when it goes away.
  */
 interface ConnectionRepository {
     val state: StateFlow<ConnectionState>
-    val activePreset: StateFlow<PresetSlot>
 
-    /**
-     * One-shot events that complement [state] — currently only fired when a
-     * transport dies without an explicit [disconnect] call.
-     */
+    /** One-shot notices that complement [state], such as the reason a link dropped. */
     val events: Flow<ConnectionEvent>
 
-    suspend fun connect(address: String)
+    /** Opens [address] and identifies the device; the outcome is reported through [state]. */
+    suspend fun connect(address: String, alias: String?)
     suspend fun disconnect()
     suspend fun enterOfflineMode(model: DspModel)
-    suspend fun setActivePreset(preset: PresetSlot): Result<PresetSlot>
+
+    /** Unlocks a [ConnectionState.Locked] device. False when [pin] is wrong. */
+    suspend fun unlock(pin: String): Boolean
+
+    /** Protects the device with a four-digit [pin], or removes the protection when null. */
+    suspend fun setPin(pin: String?): Result<Unit>
+
+    /** Returns the level, balance, fader and sub adjustments of the wired remote to maximum. */
+    suspend fun resetRemoteLevels(): Result<Unit>
 }

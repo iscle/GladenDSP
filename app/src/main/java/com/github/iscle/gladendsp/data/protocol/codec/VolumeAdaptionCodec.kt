@@ -19,26 +19,4 @@ object VolumeAdaptionCodec {
             status = StatusByte(preset),
             payload = byteArrayOf(if (enabled) 1.toByte() else 0.toByte()),
         )
-
-    fun decodeAck(reply: Frame): Result<Unit> {
-        if (reply.cmd != Opcodes.VOLUME_ADAPTION_RX) {
-            return Result.failure(
-                IllegalArgumentException(
-                    "expected 0xC1, got 0x${
-                        reply.cmd.toUByte().toString(16)
-                    }"
-                )
-            )
-        }
-        if (reply.payload.isNotEmpty() && (reply.payload[0].toInt() and 0xFF) != 0) {
-            return Result.failure(
-                IllegalStateException(
-                    "device error 0x${
-                        reply.payload[0].toUByte().toString(16)
-                    }"
-                )
-            )
-        }
-        return Result.success(Unit)
-    }
 }

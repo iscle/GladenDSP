@@ -2,40 +2,58 @@ package com.github.iscle.gladendsp.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.github.iscle.gladendsp.data.db.dao.DeviceDao
-import com.github.iscle.gladendsp.data.db.dao.EventLogDao
 import com.github.iscle.gladendsp.data.db.dao.PresetDao
 import com.github.iscle.gladendsp.data.db.entity.DeviceEntity
-import com.github.iscle.gladendsp.data.db.entity.EventLogEntity
-import com.github.iscle.gladendsp.data.db.entity.PresetLibraryEntity
 import com.github.iscle.gladendsp.data.db.entity.PresetSlotEntity
 
-/**
- * Room database for everything Gladen DSP persists locally:
- *
- * - Known Bluetooth targets we've seen
- * - One row per `(device, slot 0..3)` preset slot (with dirty / sync flags)
- * - Device-independent preset library entries
- * - An append-only event log used by the offline-sync replay
- */
+/** Known devices and the phone's copy of their presets. */
 @Database(
-    version = 1,
-    // exportSchema=false until we add migrations; flip back on once we do, with
-    // `ksp { arg("room.schemaLocation", "$projectDir/schemas") }` in build.gradle.kts.
+    version = 2,
     exportSchema = false,
-    entities = [
-        DeviceEntity::class,
-        PresetSlotEntity::class,
-        PresetLibraryEntity::class,
-        EventLogEntity::class,
-    ],
+    entities = [DeviceEntity::class, PresetSlotEntity::class],
 )
 abstract class GladenDatabase : RoomDatabase() {
     abstract fun deviceDao(): DeviceDao
     abstract fun presetDao(): PresetDao
-    abstract fun eventLogDao(): EventLogDao
 
     companion object {
         const val NAME = "gladen.db"
+
+        /** Drops the tables and columns nothing ever read. */
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("DROP TABLE event_log")
+                db.execSQL("DROP TABLE preset_library")
+
+                db.execSQL(
+                    "CREATE TABLE device_new (btAddress TEXT NOT NULL, alias TEXT, modelKey TEXT NOT NULL, " +
+                        "lastConnectedAt INTEGER NOT NULL, firmwareVersion REAL NOT NULL, " +
+                        "sampleRateHz INTEGER NOT NULL, PRIMARY KEY(btAddress))",
+                )
+                db.execSQL(
+                    "INSERT INTO device_new SELECT btAddress, alias, modelKey, lastConnectedAt, " +
+                        "firmwareVersion, sampleRateHz FROM device",
+                )
+                db.execSQL(
+                    "CREATE TABLE preset_slot_new (deviceBtAddress TEXT NOT NULL, slotIndex INTEGER NOT NULL, " +
+                        "presetJson TEXT NOT NULL, lastEditedAt INTEGER NOT NULL, dirty INTEGER NOT NULL, " +
+                        "PRIMARY KEY(deviceBtAddress, slotIndex), " +
+                        "FOREIGN KEY(deviceBtAddress) REFERENCES device(btAddress) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE)",
+                )
+                db.execSQL(
+                    "INSERT INTO preset_slot_new SELECT deviceBtAddress, slotIndex, presetJson, " +
+                        "lastEditedAt, dirty FROM preset_slot",
+                )
+                // Children first: dropping a parent table would cascade into them.
+                db.execSQL("DROP TABLE preset_slot")
+                db.execSQL("DROP TABLE device")
+                db.execSQL("ALTER TABLE device_new RENAME TO device")
+                db.execSQL("ALTER TABLE preset_slot_new RENAME TO preset_slot")
+            }
+        }
     }
 }

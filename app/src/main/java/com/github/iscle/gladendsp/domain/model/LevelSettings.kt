@@ -3,15 +3,15 @@ package com.github.iscle.gladendsp.domain.model
 import kotlinx.serialization.Serializable
 
 /**
- * Per-channel gain and mute. Ports `Gladen.Six2Eight.DataStructs.DataLevel`.
+ * Per-channel gain and mute (`Gladen.Six2Eight.DataStructs.DataLevel`).
  *
- * Wire format encodes mute as 0xFF in the level byte; gain is a raw 0..255
- * scalar (or 0..80 depending on firmware) that maps to about -∞..+12 dB.
- * The display dB curve and the wire encoding live in the protocol layer.
+ * Levels are **attenuations** in 0.5 dB steps: 0 is wide open, 254 is −127 dB.
+ * [DspModel.levelDb] converts them to the figure shown to the user. 255 is not a
+ * level: the device reads it as "muted".
  */
 @Serializable
 data class LevelSettings(
-    val rawLevels: IntArray = IntArray(CHANNEL_COUNT) { DEFAULT_RAW },
+    val rawLevels: IntArray = IntArray(CHANNEL_COUNT),
     val mutes: BooleanArray = BooleanArray(CHANNEL_COUNT),
 ) {
     init {
@@ -20,10 +20,12 @@ data class LevelSettings(
     }
 
     fun withLevel(channel: Int, raw: Int): LevelSettings =
-        copy(rawLevels = rawLevels.copyOf().also { it[channel] = raw.coerceIn(0, 255) })
+        copy(rawLevels = rawLevels.copyOf().also { it[channel] = raw.coerceIn(RAW_RANGE) })
 
     fun withMute(channel: Int, muted: Boolean): LevelSettings =
         copy(mutes = mutes.copyOf().also { it[channel] = muted })
+
+    fun allMuted(): LevelSettings = copy(mutes = BooleanArray(CHANNEL_COUNT) { true })
 
     override fun equals(other: Any?): Boolean =
         other is LevelSettings &&
@@ -33,7 +35,7 @@ data class LevelSettings(
     override fun hashCode(): Int = 31 * rawLevels.contentHashCode() + mutes.contentHashCode()
 
     companion object {
-        const val CHANNEL_COUNT = 8
-        const val DEFAULT_RAW = 40 // 0x28 — the "0 dB" reference used by the PC app
+        const val CHANNEL_COUNT = ChannelLayout.OUTPUT_COUNT
+        val RAW_RANGE = 0..254
     }
 }

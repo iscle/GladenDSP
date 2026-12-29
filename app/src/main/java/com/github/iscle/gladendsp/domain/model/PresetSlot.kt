@@ -15,7 +15,8 @@ enum class PresetSlot(val wireValue: Int) {
     Preset3(2),
     Preset4(3);
 
-    fun next(): PresetSlot = entries[(ordinal + 1) % entries.size]
+    /** Position as shown to the user, 1..4. */
+    val number: Int get() = ordinal + 1
 
     companion object {
         fun fromWire(value: Int): PresetSlot? =

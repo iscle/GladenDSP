@@ -7,65 +7,36 @@ import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
 /**
- * Native preset file format. JSON wrapping a [Preset] alongside metadata so
- * we can refuse imports targeted at a different DSP variant.
- *
- * File extension: `.gldn.json`.
- *
- * Schema notes:
- *  - [schemaVersion] mirrors [Preset.SCHEMA_VERSION] and is bumped lockstep
- *    when the preset model changes shape; the decoder rejects newer schemas
- *    rather than guessing at fields it doesn't understand.
- *  - [modelKey] is `DspModel.key` (e.g. `"6to8"`, `"6t8p"`) — the importer
- *    checks compatibility with the connected device.
- *  - [createdAt] / [appVersion] are advisory only, surfaced in the UI when
- *    asking the user to confirm an import.
+ * The app's own preset file, `.gldn.json`. Unlike a `.628` it keeps the settings
+ * of filters that are switched off and records which model it was made for.
  */
-@Serializable
-data class PresetFile(
-    val schemaVersion: Int = Preset.SCHEMA_VERSION,
-    val name: String,
-    val modelKey: String,
-    val createdAt: Long,
-    val appVersion: String,
-    val preset: Preset,
-)
-
 class PresetJsonCodec @Inject constructor() {
 
     private val json = Json {
         prettyPrint = true
-        ignoreUnknownKeys = false
+        ignoreUnknownKeys = true
         encodeDefaults = true
-        explicitNulls = false
-        // Older presets may still contain enum values that have since been
-        // removed (e.g. `FilterType.None`). Coerce those back to the field's
-        // default so loading doesn't fail outright.
+        // Files from older app versions may name enum values that no longer exist.
         coerceInputValues = true
     }
 
-    fun encode(file: PresetFile): String = json.encodeToString(file)
+    fun encode(preset: Preset, model: DspModel): String = json.encodeToString(PresetFile(SCHEMA_VERSION, model.key, preset))
 
-    fun decode(text: String): Result<PresetFile> = runCatching {
-        val parsed = json.decodeFromString<PresetFile>(text)
-        require(parsed.schemaVersion <= Preset.SCHEMA_VERSION) {
-            "Preset file is schema v${parsed.schemaVersion}; this app understands up to v${Preset.SCHEMA_VERSION}."
-        }
-        parsed
+    fun decode(text: String): Result<Decoded> = try {
+        val file = json.decodeFromString<PresetFile>(text)
+        require(file.schemaVersion <= SCHEMA_VERSION) { "This preset was made with a newer version of the app" }
+        Result.success(Decoded(file.preset.normalized(), DspModel.byKey(file.modelKey)))
+    } catch (e: IllegalArgumentException) {
+        Result.failure(e)
     }
 
-    /** Convenience: build a [PresetFile] around an existing [Preset]. */
-    fun wrap(preset: Preset, name: String, model: DspModel, appVersion: String): PresetFile =
-        PresetFile(
-            name = name,
-            modelKey = model.key,
-            createdAt = System.currentTimeMillis(),
-            appVersion = appVersion,
-            preset = preset,
-        )
+    /** @property model the processor the preset was made for, null when unknown to this version. */
+    data class Decoded(val preset: Preset, val model: DspModel?)
 
-    companion object {
-        const val MIME_TYPE = "application/json"
-        const val FILE_EXTENSION = "gldn.json"
+    @Serializable
+    private data class PresetFile(val schemaVersion: Int, val modelKey: String, val preset: Preset)
+
+    private companion object {
+        const val SCHEMA_VERSION = 1
     }
 }

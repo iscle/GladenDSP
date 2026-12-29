@@ -1,6 +1,11 @@
 package com.github.iscle.gladendsp.data.presetio
 
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
+import com.github.iscle.gladendsp.domain.model.BiQuadFilter.FilterType
+import com.github.iscle.gladendsp.domain.model.BiQuadFilter.QSelection
+import com.github.iscle.gladendsp.domain.model.BiQuadFilter.SlewRate
+import com.github.iscle.gladendsp.domain.model.ChannelLayout
+import com.github.iscle.gladendsp.domain.model.CrossoverAlignment
 import com.github.iscle.gladendsp.domain.model.EqBand
 import com.github.iscle.gladendsp.domain.model.LevelSettings
 import com.github.iscle.gladendsp.domain.model.MixerSettings
@@ -8,316 +13,260 @@ import com.github.iscle.gladendsp.domain.model.PhaseSettings
 import com.github.iscle.gladendsp.domain.model.Preset
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 import org.w3c.dom.Element
-import org.w3c.dom.Node
-import org.w3c.dom.NodeList
 import org.xml.sax.InputSource
+import org.xml.sax.SAXException
 import java.io.StringReader
-import java.io.StringWriter
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * Windows-compatible XML preset codec.
+ * Reads and writes the `.628` preset files of the Windows app, which are its
+ * `DataSettingsOverview` run through .NET's `XmlSerializer`.
  *
- * Produces and consumes the same `DataSettingsOverview` element shape that the
- * MOSCONI GLADEN DSP v1 PC app uses, so a `.xml` file written by us round-trips
- * through the desktop app and vice versa.
- *
- * The implementation uses **`javax.xml.parsers`** DOM, which is part of the
- * JDK and available on both Android (via the platform's DOM impl) and the
- * unit-test JVM — so the same code path is exercised by unit tests.
- *
- * The decode side is intentionally lenient — any missing section falls back
- * to the [Preset] defaults rather than throwing.
+ * Quirks of the format, all reproduced here:
+ *  - a muted channel stores its level with the high byte set to 0xFF;
+ *  - every filter and EQ list has the size of the largest pair, unused or not;
+ *  - an unused filter has type `None` and zeroes for parameters;
+ *  - matrices are listed by input and then output, transposed from the wire.
  */
 class PresetXmlCodec @Inject constructor() {
 
-    fun encode(preset: Preset): String {
-        val w = StringWriter()
-        w.write("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
-        w.write("<DataSettingsOverview>\n")
-        writeTimeDelay(w, preset.timeDelay)
-        writeLevels(w, preset.levels)
-        writePhase(w, preset.phase)
-        writeFilters(w, preset.filters)
-        writeEqs(w, preset.eqs)
-        writeMixer(w, preset.mixer)
-        w.write("</DataSettingsOverview>\n")
-        return w.toString()
+    // region Reading
+
+    fun decode(text: String): Result<Preset> = try {
+        Result.success(parse(text.removePrefix(BOM)).normalized())
+    } catch (e: SAXException) {
+        Result.failure(IllegalArgumentException("This is not a valid preset file", e))
+    } catch (e: IllegalArgumentException) {
+        Result.failure(e)
     }
 
-    fun decode(xml: String): Result<Preset> = runCatching {
-        val factory = DocumentBuilderFactory.newInstance().apply {
-            isNamespaceAware = false
-            isValidating = false
-        }
-        val doc = factory.newDocumentBuilder().parse(InputSource(StringReader(xml)))
-        val root = doc.documentElement
-            ?: error("Missing <DataSettingsOverview> root element")
-        require(root.tagName == "DataSettingsOverview") {
-            "Unexpected root element: ${root.tagName}"
-        }
+    private fun parse(text: String): Preset {
+        val root = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(InputSource(StringReader(text)))
+            .documentElement
+        require(root.tagName == "PresetSettings") { "This is not a preset of the Windows app" }
 
-        var timeDelay = TimeDelaySettings()
-        var levels = LevelSettings()
-        var phase = PhaseSettings()
-        var filters = Preset.FilterBank()
-        var eqs = Preset.EqBank()
-        var mixer = MixerSettings()
-
-        for (child in root.elementChildren()) {
-            when (child.tagName) {
-                "Section-TimeDelay" -> timeDelay = parseTimeDelay(child)
-                "Section-GainLevel" -> levels = parseLevels(child)
-                "Section-Phaseshift" -> phase = parsePhase(child)
-                "Section-Filters" -> filters = parseFilters(child)
-                "Section-EQ" -> eqs = parseEqs(child)
-                "Mixer-Settings" -> mixer = parseMixer(child)
+        val levels = root.child("Section-GainLevel").ints("Channels", ChannelLayout.OUTPUT_COUNT)
+        val phase = root.child("Section-Phaseshift").ints("Channels", ChannelLayout.OUTPUT_COUNT)
+        var preset = Preset(
+            timeDelay = TimeDelaySettings(
+                root.child("Section-TimeDelay").ints("Channels", ChannelLayout.OUTPUT_COUNT).toIntArray(),
+            ),
+            levels = LevelSettings(
+                rawLevels = levels.map { it and 0xFF }.toIntArray(),
+                mutes = levels.map { it and MUTE_FLAG != 0 }.toBooleanArray(),
+            ),
+            phase = phase.foldIndexed(PhaseSettings()) { ch, acc, value -> acc.withChannel(ch, value != 0) },
+            mixer = root.child("Mixer-Settings").toMixer(),
+        )
+        root.child("Section-Filters").child("FilterPairList").children("DataFilterChannelPairs")
+            .take(ChannelLayout.OUTPUT_PAIR_COUNT)
+            .forEachIndexed { pair, element ->
+                element.child("ChannelFilterPair").children("DataFilterSet").take(2).forEachIndexed { side, set ->
+                    val filters = set.child("SingleChannelFilterList").children("DataSingleBiQuad").map { it.toFilter() }
+                    preset = preset.editFilters(pair, sides = listOf(side)) { filters }
+                }
             }
+        root.child("Section-EQ").child("ChannelsByPair").children("DataEQChannelPair")
+            .take(ChannelLayout.EQ_PAIR_COUNT)
+            .forEachIndexed { pair, element ->
+                element.child("ChannelPair").children("DataEQBands").take(2).forEachIndexed { side, set ->
+                    val bands = set.child("EQBandSettings").children("DataSingleEQ").map { it.toBand() }
+                    if (side in ChannelLayout.sides(pair)) preset = preset.editEq(pair, listOf(side)) { bands }
+                }
+            }
+        return preset
+    }
+
+    private fun Element.toFilter(): BiQuadFilter {
+        val type = FilterType.entries.firstOrNull { it.name == text("FilterType") } ?: return BiQuadFilter()
+        val filter = BiQuadFilter(
+            enabled = text("Enabled").toBoolean(),
+            type = type,
+            slewRate = when (text("SlewRate")) {
+                "SRUndefined" -> SlewRate.Undefined
+                "SR6DB" -> SlewRate.SR6dB
+                else -> SlewRate.SR12dB
+            },
+            frequencyHz = number("FilterFrequence").toInt(),
+            q = number("Q-Factor"),
+            gainDb = number("Gain").toFloat(),
+            qSelection = QSelection.entries.firstOrNull { it.name == text("Predefined-Q") } ?: QSelection.Undefined,
+        )
+        val named = filter.alignment?.takeIf { it != CrossoverAlignment.VariableQ } ?: return filter
+        return filter.withAlignment(named)
+    }
+
+    private fun Element.toBand() = EqBand(
+        enabled = text("Enabled").toBoolean(),
+        frequencyHz = number("FilterFrequence").toInt(),
+        q = number("Q-Factor"),
+        gainDb = number("Gain").toFloat(),
+    )
+
+    private fun Element.toMixer(): MixerSettings {
+        val inputs = children("MixerMatrix").map { source ->
+            val threshold = source.number("Threshold").toInt()
+            val byInput = source.children("DataMatrix").map { it.ints("MatrixData", MixerSettings.MATRIX_DIM) }
+            require(byInput.size >= MixerSettings.MATRIX_DIM) { "A mixer matrix is incomplete" }
+            MixerSettings.MixerInput(
+                matrix = IntArray(MixerSettings.MATRIX_CELLS) {
+                    byInput[it % MixerSettings.MATRIX_DIM][it / MixerSettings.MATRIX_DIM]
+                },
+                threshold = if (threshold in MixerSettings.THRESHOLD_RANGE) threshold else MixerSettings.THRESHOLD_DEFAULT,
+                enabled = source.text("Enabled").toBoolean(),
+            )
         }
-        Preset(
-            timeDelay = timeDelay,
-            levels = levels,
-            phase = phase,
-            filters = filters,
-            eqs = eqs,
-            mixer = mixer,
+        require(inputs.size >= MixerSettings.INPUT_COUNT) { "The mixer settings are incomplete" }
+        return MixerSettings(
+            inputs = inputs.take(MixerSettings.INPUT_COUNT),
+            volumeAdaption = text("TriggerVolume").toBoolean(),
+            offDelaySteps = number("SwitchingOffDelay").toInt(),
         )
     }
 
-    // ---- writers ----
+    private fun Element.children(name: String): List<Element> =
+        (0 until childNodes.length).map(childNodes::item).filterIsInstance<Element>().filter { it.tagName == name }
 
-    private fun writeTimeDelay(w: StringWriter, td: TimeDelaySettings) {
-        w.write("  <Section-TimeDelay>\n")
-        for (ch in td.unitsPerChannel.indices) {
-            w.write("    <Channel Index=\"$ch\" Value=\"${td.unitsPerChannel[ch]}\" />\n")
-        }
-        w.write("  </Section-TimeDelay>\n")
+    private fun Element.child(name: String): Element =
+        requireNotNull(children(name).firstOrNull()) { "The preset has no $name" }
+
+    private fun Element.text(name: String): String = child(name).textContent.trim()
+
+    private fun Element.number(name: String): Double =
+        requireNotNull(text(name).toDoubleOrNull()?.takeIf { it.isFinite() }) { "$name is not a number" }
+
+    private fun Element.ints(name: String, count: Int): List<Int> {
+        val values = children(name).map { requireNotNull(it.textContent.trim().toIntOrNull()) { "$name is not a number" } }
+        require(values.size >= count) { "The preset has too few $name" }
+        return values.take(count)
     }
 
-    private fun writeLevels(w: StringWriter, levels: LevelSettings) {
-        w.write("  <Section-GainLevel>\n")
-        for (ch in levels.rawLevels.indices) {
-            w.write(
-                "    <Channel Index=\"$ch\" Value=\"${levels.rawLevels[ch]}\"" +
-                        " Muted=\"${levels.mutes[ch]}\" />\n",
-            )
-        }
-        w.write("  </Section-GainLevel>\n")
-    }
+    // endregion
 
-    private fun writePhase(w: StringWriter, p: PhaseSettings) {
-        w.write("  <Section-Phaseshift Mask=\"${p.invertMask}\" />\n")
-    }
+    // region Writing
 
-    private fun writeFilters(w: StringWriter, fb: Preset.FilterBank) {
-        w.write("  <Section-Filters>\n")
-        for ((pairIndex, pair) in fb.pairs.withIndex()) {
-            w.write("    <Pair Index=\"$pairIndex\">\n")
-            writeFilterChannel(w, "A", pair.channelA)
-            writeFilterChannel(w, "B", pair.channelB)
-            w.write("    </Pair>\n")
-        }
-        w.write("  </Section-Filters>\n")
-    }
-
-    private fun writeFilterChannel(w: StringWriter, channel: String, list: List<BiQuadFilter>) {
-        w.write("      <Channel Name=\"$channel\">\n")
-        for ((index, f) in list.withIndex()) {
-            w.write(
-                "        <Filter Index=\"$index\" Enabled=\"${f.enabled}\" Type=\"${f.type}\"" +
-                        " SlewRate=\"${f.slewRate}\" QSelection=\"${f.qSelection}\"" +
-                        " FilterFrequence=\"${f.frequencyHz}\" Q-Factor=\"${f.q}\"" +
-                        " Gain=\"${f.gainDb}\" />\n",
-            )
-        }
-        w.write("      </Channel>\n")
-    }
-
-    private fun writeEqs(w: StringWriter, eq: Preset.EqBank) {
-        w.write("  <Section-EQ>\n")
-        for ((pairIndex, pair) in eq.pairs.withIndex()) {
-            w.write("    <Pair Index=\"$pairIndex\">\n")
-            writeEqChannel(w, "A", pair.channelA)
-            writeEqChannel(w, "B", pair.channelB)
-            w.write("    </Pair>\n")
-        }
-        w.write("  </Section-EQ>\n")
-    }
-
-    private fun writeEqChannel(w: StringWriter, channel: String, list: List<EqBand>) {
-        w.write("      <Channel Name=\"$channel\">\n")
-        for ((index, b) in list.withIndex()) {
-            w.write(
-                "        <Band Index=\"$index\" Enabled=\"${b.enabled}\"" +
-                        " FilterFrequence=\"${b.frequencyHz}\" Q-Factor=\"${b.q}\"" +
-                        " Gain=\"${b.gainDb}\" />\n",
-            )
-        }
-        w.write("      </Channel>\n")
-    }
-
-    private fun writeMixer(w: StringWriter, mixer: MixerSettings) {
-        w.write("  <Mixer-Settings VolumeAdaption=\"${mixer.volumeAdaption}\" Delay=\"${mixer.delay}\">\n")
-        for ((i, input) in mixer.inputs.withIndex()) {
-            w.write(
-                "    <Input Index=\"$i\" Threshold=\"${input.threshold}\"" +
-                        " Enabled=\"${input.enabled}\">\n",
-            )
-            w.write("      <Matrix>${input.matrix.joinToString(",")}</Matrix>\n")
-            w.write("    </Input>\n")
-        }
-        w.write("  </Mixer-Settings>\n")
-    }
-
-    // ---- parsers (DOM) ----
-
-    private fun parseTimeDelay(node: Element): TimeDelaySettings {
-        val mm = IntArray(TimeDelaySettings.CHANNEL_COUNT)
-        for (child in node.elementChildren()) {
-            if (child.tagName != "Channel") continue
-            val idx = child.intAttr("Index")
-            val v = child.intAttr("Value")
-            if (idx in mm.indices) mm[idx] = v
-        }
-        return TimeDelaySettings(mm)
-    }
-
-    private fun parseLevels(node: Element): LevelSettings {
-        val raw = IntArray(LevelSettings.CHANNEL_COUNT) { LevelSettings.DEFAULT_RAW }
-        val mute = BooleanArray(LevelSettings.CHANNEL_COUNT)
-        for (child in node.elementChildren()) {
-            if (child.tagName != "Channel") continue
-            val idx = child.intAttr("Index")
-            if (idx in raw.indices) {
-                raw[idx] = child.intAttr("Value", default = LevelSettings.DEFAULT_RAW)
-                mute[idx] = child.boolAttr("Muted")
+    fun encode(preset: Preset): String = Writer().apply {
+        element(
+            "PresetSettings",
+            """ xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema"""",
+        ) {
+            element("Section-TimeDelay", component("Delay")) {
+                preset.timeDelay.unitsPerChannel.forEach { value("Channels", it) }
             }
+            element("Section-GainLevel", component("Gain")) {
+                preset.levels.rawLevels.forEachIndexed { ch, raw ->
+                    value("Channels", if (preset.levels.mutes[ch]) raw or MUTE_FLAG else raw)
+                }
+            }
+            element("Section-Filters") { filters(preset) }
+            element("Section-EQ") { equalizers(preset) }
+            element("Section-Phaseshift", component("PhaseShift")) {
+                for (ch in 0 until ChannelLayout.OUTPUT_COUNT) value("Channels", if (preset.phase.isInverted(ch)) 1 else 0)
+            }
+            element("Mixer-Settings") { mixer(preset.mixer) }
         }
-        return LevelSettings(rawLevels = raw, mutes = mute)
-    }
+    }.toString()
 
-    private fun parsePhase(node: Element): PhaseSettings =
-        PhaseSettings(invertMask = node.intAttr("Mask"))
-
-    private fun parseFilters(node: Element): Preset.FilterBank {
-        val pairs = MutableList(Preset.FilterBank.PAIR_COUNT) { Preset.FilterBank.FilterPair() }
-        for (pairNode in node.elementChildren()) {
-            if (pairNode.tagName != "Pair") continue
-            val pairIndex = pairNode.intAttr("Index", default = -1)
-            if (pairIndex !in pairs.indices) continue
-            val workingA = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
-            val workingB = MutableList(Preset.FilterBank.FILTERS_PER_PAIR) { BiQuadFilter() }
-            for (channelNode in pairNode.elementChildren()) {
-                if (channelNode.tagName != "Channel") continue
-                val side = channelNode.getAttribute("Name")
-                val target = if (side == "A") workingA else workingB
-                for (filterNode in channelNode.elementChildren()) {
-                    if (filterNode.tagName != "Filter") continue
-                    val idx = filterNode.intAttr("Index", default = -1)
-                    if (idx in 0 until Preset.FilterBank.FILTERS_PER_PAIR) {
-                        target[idx] = parseFilter(filterNode)
+    private fun Writer.filters(preset: Preset) = element("FilterPairList") {
+        for (pair in 0 until ChannelLayout.OUTPUT_PAIR_COUNT) element("DataFilterChannelPairs") {
+            element("ChannelFilterPair") {
+                for (side in 0..1) element("DataFilterSet") {
+                    element("SingleChannelFilterList") {
+                        repeat(LISTED_FILTERS) { section("DataSingleBiQuad", preset.filters(pair, side).getOrNull(it)) }
                     }
                 }
             }
-            pairs[pairIndex] = Preset.FilterBank.FilterPair(workingA.toList(), workingB.toList())
         }
-        return Preset.FilterBank(pairs)
     }
 
-    private fun parseFilter(node: Element): BiQuadFilter = BiQuadFilter(
-        enabled = node.boolAttr("Enabled"),
-        type = node.enumAttr("Type", BiQuadFilter.FilterType.HighPass),
-        slewRate = node.enumAttr("SlewRate", BiQuadFilter.SlewRate.Undefined),
-        qSelection = node.enumAttr("QSelection", BiQuadFilter.QSelection.Undefined),
-        frequencyHz = node.intAttr("FilterFrequence", default = 1000),
-        q = node.doubleAttr("Q-Factor", default = 0.707),
-        gainDb = node.floatAttr("Gain", default = 0f),
-    )
-
-    private fun parseEqs(node: Element): Preset.EqBank {
-        val pairs = MutableList(Preset.EqBank.PAIR_COUNT) { Preset.EqBank.EqPair() }
-        for (pairNode in node.elementChildren()) {
-            if (pairNode.tagName != "Pair") continue
-            val pairIndex = pairNode.intAttr("Index", default = -1)
-            if (pairIndex !in pairs.indices) continue
-            val workingA = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
-            val workingB = MutableList(Preset.EqBank.BANDS_PER_PAIR) { EqBand() }
-            for (channelNode in pairNode.elementChildren()) {
-                if (channelNode.tagName != "Channel") continue
-                val side = channelNode.getAttribute("Name")
-                val target = if (side == "A") workingA else workingB
-                for (bandNode in channelNode.elementChildren()) {
-                    if (bandNode.tagName != "Band") continue
-                    val idx = bandNode.intAttr("Index", default = -1)
-                    if (idx in 0 until Preset.EqBank.BANDS_PER_PAIR) {
-                        target[idx] = EqBand(
-                            enabled = bandNode.boolAttr("Enabled"),
-                            frequencyHz = bandNode.intAttr("FilterFrequence", default = 1000),
-                            q = bandNode.doubleAttr("Q-Factor", default = 1.0),
-                            gainDb = bandNode.floatAttr("Gain", default = 0f),
-                        )
+    private fun Writer.equalizers(preset: Preset) = element("ChannelsByPair") {
+        for (pair in 0 until ChannelLayout.EQ_PAIR_COUNT) element("DataEQChannelPair") {
+            element("ChannelPair") {
+                for (side in 0..1) element("DataEQBands") {
+                    val bands = (if (side in ChannelLayout.sides(pair)) preset else Preset()).eq(pair, side)
+                    element("EQBandSettings") {
+                        repeat(LISTED_BANDS) { section("DataSingleEQ", (bands.getOrNull(it) ?: UNUSED_BAND).toBiQuad()) }
                     }
                 }
             }
-            pairs[pairIndex] = Preset.EqBank.EqPair(workingA.toList(), workingB.toList())
         }
-        return Preset.EqBank(pairs)
     }
 
-    private fun parseMixer(node: Element): MixerSettings {
-        val inputs = MutableList(MixerSettings.INPUT_COUNT) { MixerSettings.MixerInput() }
-        val volumeAdaption = node.boolAttr("VolumeAdaption")
-        val delay = node.intAttr("Delay", default = 0)
-        for (inputNode in node.elementChildren()) {
-            if (inputNode.tagName != "Input") continue
-            val idx = inputNode.intAttr("Index", default = -1)
-            if (idx !in inputs.indices) continue
-            val threshold = inputNode.intAttr("Threshold", default = 0)
-            val enabled = inputNode.boolAttr("Enabled")
-            var matrix = IntArray(MixerSettings.MATRIX_CELLS)
-            for (matrixNode in inputNode.elementChildren()) {
-                if (matrixNode.tagName == "Matrix") {
-                    val parsed =
-                        matrixNode.textContent.split(',').mapNotNull { it.trim().toIntOrNull() }
-                    if (parsed.size == MixerSettings.MATRIX_CELLS) matrix = parsed.toIntArray()
+    private fun Writer.section(tag: String, filter: BiQuadFilter?) = element(tag, component("BiQuad")) {
+        // An equalizer band keeps its settings while off; the Windows app has no such state for filters.
+        val used = filter?.takeIf { it.enabled || it.type == FilterType.EQ }
+        value("Enabled", used?.enabled ?: false)
+        value("FilterType", used?.type ?: "None")
+        value(
+            "SlewRate",
+            when (used?.slewRate) {
+                SlewRate.SR6dB -> "SR6DB"
+                SlewRate.SR12dB -> "SR12DB"
+                SlewRate.Undefined, null -> "SRUndefined"
+            },
+        )
+        value("FilterFrequence", used?.frequencyHz ?: 0)
+        value("Q-Factor", used?.q ?: 0)
+        value("Gain", used?.gainDb ?: 0)
+        value("Predefined-Q", used?.qSelection ?: QSelection.Undefined)
+    }
+
+    private fun Writer.mixer(mixer: MixerSettings) {
+        mixer.inputs.forEachIndexed { source, input ->
+            element("MixerMatrix") {
+                for (from in 0 until MixerSettings.MATRIX_DIM) element("DataMatrix") {
+                    for (to in 0 until MixerSettings.MATRIX_DIM) value("MatrixData", input.matrix[MixerSettings.cell(to, from)])
                 }
+                value("Enabled", input.enabled)
+                value(
+                    "Threshold",
+                    when {
+                        source == 0 -> 0
+                        input.enabled -> input.threshold
+                        else -> THRESHOLD_OFF
+                    },
+                )
             }
-            inputs[idx] =
-                MixerSettings.MixerInput(matrix = matrix, threshold = threshold, enabled = enabled)
         }
-        return MixerSettings(inputs = inputs, volumeAdaption = volumeAdaption, delay = delay)
+        value("TriggerVolume", mixer.volumeAdaption)
+        value("SwitchingOffDelay", mixer.offDelaySteps)
     }
 
-    // ---- DOM helpers ----
+    private fun component(type: String) = """ ComponentIndex="0" ComponentType="$type""""
 
-    private fun Element.elementChildren(): Sequence<Element> = sequence {
-        val list: NodeList = childNodes
-        for (i in 0 until list.length) {
-            val n = list.item(i)
-            if (n.nodeType == Node.ELEMENT_NODE) yield(n as Element)
+    private class Writer {
+        private val out = StringBuilder("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
+        private var depth = 0
+
+        fun element(tag: String, attributes: String = "", content: Writer.() -> Unit) {
+            line("<$tag$attributes>")
+            depth++
+            content()
+            depth--
+            line("</$tag>")
         }
+
+        /** Only numbers, booleans and enum names are written, so nothing needs escaping. .NET omits a zero fraction. */
+        fun value(tag: String, value: Any) = line("<$tag>${value.toString().removeSuffix(".0")}</$tag>")
+
+        private fun line(text: String) {
+            repeat(depth) { out.append("  ") }
+            out.append(text).append('\n')
+        }
+
+        override fun toString() = out.toString()
     }
 
-    private fun Element.intAttr(name: String, default: Int = 0): Int =
-        getAttribute(name).takeIf { it.isNotEmpty() }?.toIntOrNull() ?: default
+    // endregion
 
-    private fun Element.doubleAttr(name: String, default: Double = 0.0): Double =
-        getAttribute(name).takeIf { it.isNotEmpty() }?.toDoubleOrNull() ?: default
-
-    private fun Element.floatAttr(name: String, default: Float = 0f): Float =
-        getAttribute(name).takeIf { it.isNotEmpty() }?.toFloatOrNull() ?: default
-
-    private fun Element.boolAttr(name: String): Boolean =
-        getAttribute(name).equals("true", ignoreCase = true)
-
-    private inline fun <reified E : Enum<E>> Element.enumAttr(name: String, default: E): E {
-        val value = getAttribute(name).takeIf { it.isNotEmpty() } ?: return default
-        return runCatching { enumValueOf<E>(value) }.getOrDefault(default)
-    }
-
-    companion object {
-        const val MIME_TYPE = "application/xml"
-        const val FILE_EXTENSION = "xml"
+    private companion object {
+        const val BOM = "\uFEFF"
+        const val MUTE_FLAG = 0xFF00
+        const val THRESHOLD_OFF = 255
+        const val LISTED_FILTERS = 5
+        const val LISTED_BANDS = 30
+        val UNUSED_BAND = EqBand(frequencyHz = 0)
     }
 }

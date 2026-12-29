@@ -1,0 +1,3325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PresetSettings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Section-TimeDelay ComponentIndex="0" ComponentType="Delay">
+    <Channels>1</Channels>
+    <Channels>38</Channels>
+    <Channels>75</Channels>
+    <Channels>112</Channels>
+    <Channels>149</Channels>
+    <Channels>186</Channels>
+    <Channels>223</Channels>
+    <Channels>260</Channels>
+  </Section-TimeDelay>
+  <Section-GainLevel ComponentIndex="0" ComponentType="Gain">
+    <Channels>0</Channels>
+    <Channels>5</Channels>
+    <Channels>10</Channels>
+    <Channels>15</Channels>
+    <Channels>20</Channels>
+    <Channels>65305</Channels>
+    <Channels>30</Channels>
+    <Channels>35</Channels>
+  </Section-GainLevel>
+  <Section-Filters>
+    <FilterPairList>
+      <DataFilterChannelPairs>
+        <ChannelFilterPair>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>HighPass</FilterType>
+                <SlewRate>SR12DB</SlewRate>
+                <FilterFrequence>2500</FilterFrequence>
+                <Q-Factor>0.5</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Linkwitz</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>HighPass</FilterType>
+                <SlewRate>SR6DB</SlewRate>
+                <FilterFrequence>3000</FilterFrequence>
+                <Q-Factor>0.7071067811865476</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Butterworth</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+        </ChannelFilterPair>
+      </DataFilterChannelPairs>
+      <DataFilterChannelPairs>
+        <ChannelFilterPair>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>LowPass</FilterType>
+                <SlewRate>SR12DB</SlewRate>
+                <FilterFrequence>120</FilterFrequence>
+                <Q-Factor>1.25</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>Notch</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1000</FilterFrequence>
+                <Q-Factor>20</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+        </ChannelFilterPair>
+      </DataFilterChannelPairs>
+      <DataFilterChannelPairs>
+        <ChannelFilterPair>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>HighShelf</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>8000</FilterFrequence>
+                <Q-Factor>0.7071067811865476</Q-Factor>
+                <Gain>4.5</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+        </ChannelFilterPair>
+      </DataFilterChannelPairs>
+      <DataFilterChannelPairs>
+        <ChannelFilterPair>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+          <DataFilterSet>
+            <SingleChannelFilterList>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>LowShelf</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>60</FilterFrequence>
+                <Q-Factor>0.7071067811865476</Q-Factor>
+                <Gain>-6</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+              <DataSingleBiQuad ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>false</Enabled>
+                <FilterType>None</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>0</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>Undefined</Predefined-Q>
+              </DataSingleBiQuad>
+            </SingleChannelFilterList>
+          </DataFilterSet>
+        </ChannelFilterPair>
+      </DataFilterChannelPairs>
+    </FilterPairList>
+  </Section-Filters>
+  <Section-EQ>
+    <ChannelsByPair>
+      <DataEQChannelPair>
+        <ChannelPair>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>25</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>31</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>40</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>63</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>80</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>125</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>160</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>315</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>630</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3150</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>4000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>5000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6300</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>8000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>10000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>16000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>20000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>25</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>31</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>40</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>63</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>80</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>130</FilterFrequence>
+                <Q-Factor>2.5</Q-Factor>
+                <Gain>-4.3</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>160</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>315</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>630</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3150</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>4000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>5000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6300</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>8000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>10000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>16000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>20000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+        </ChannelPair>
+      </DataEQChannelPair>
+      <DataEQChannelPair>
+        <ChannelPair>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>63</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>80</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>125</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>160</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>315</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>630</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3150</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>4000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>5000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6300</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>8000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>10000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>63</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>80</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>125</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>160</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>315</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>630</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1250</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>2500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3150</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>4000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>5000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6300</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>8000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>10000</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12500</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+        </ChannelPair>
+      </DataEQChannelPair>
+      <DataEQChannelPair>
+        <ChannelPair>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>6</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+        </ChannelPair>
+      </DataEQChannelPair>
+      <DataEQChannelPair>
+        <ChannelPair>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+        </ChannelPair>
+      </DataEQChannelPair>
+      <DataEQChannelPair>
+        <ChannelPair>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>3.2</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+          <DataEQBands>
+            <EQBandSettings>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>50</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>100</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>1600</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>3200</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>6400</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>12800</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+              <DataSingleEQ ComponentIndex="0" ComponentType="BiQuad">
+                <Enabled>true</Enabled>
+                <FilterType>EQ</FilterType>
+                <SlewRate>SRUndefined</SlewRate>
+                <FilterFrequence>0</FilterFrequence>
+                <Q-Factor>4</Q-Factor>
+                <Gain>0</Gain>
+                <Predefined-Q>VariableQ</Predefined-Q>
+              </DataSingleEQ>
+            </EQBandSettings>
+          </DataEQBands>
+        </ChannelPair>
+      </DataEQChannelPair>
+    </ChannelsByPair>
+  </Section-EQ>
+  <Section-Phaseshift ComponentIndex="0" ComponentType="PhaseShift">
+    <Channels>0</Channels>
+    <Channels>1</Channels>
+    <Channels>0</Channels>
+    <Channels>0</Channels>
+    <Channels>1</Channels>
+    <Channels>0</Channels>
+    <Channels>0</Channels>
+    <Channels>1</Channels>
+  </Section-Phaseshift>
+  <Mixer-Settings>
+    <MixerMatrix>
+      <DataMatrix>
+        <MatrixData>100</MatrixData>
+        <MatrixData>100</MatrixData>
+        <MatrixData>100</MatrixData>
+        <MatrixData>100</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <Enabled>true</Enabled>
+      <Threshold>0</Threshold>
+    </MixerMatrix>
+    <MixerMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>55</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <Enabled>true</Enabled>
+      <Threshold>100</Threshold>
+    </MixerMatrix>
+    <MixerMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <Enabled>false</Enabled>
+      <Threshold>255</Threshold>
+    </MixerMatrix>
+    <MixerMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <DataMatrix>
+        <MatrixData>80</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+        <MatrixData>0</MatrixData>
+      </DataMatrix>
+      <Enabled>false</Enabled>
+      <Threshold>255</Threshold>
+    </MixerMatrix>
+    <TriggerVolume>true</TriggerVolume>
+    <SwitchingOffDelay>12</SwitchingOffDelay>
+  </Mixer-Settings>
+</PresetSettings>

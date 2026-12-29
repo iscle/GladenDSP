@@ -7,18 +7,13 @@ class ChecksumTest {
 
     // ---- CRC-8, poly 0xD5 (mixer password) ----
 
-    @Test fun `crc8 poly 0xD5 zero-length is zero`() {
-        assertEquals(0.toByte(), Checksum.crc8Of(byteArrayOf()))
+    @Test fun `crc8 matches the published check value`() {
+        // CRC-8/DVB-S2 has the same parameters; its check value is 0xBC.
+        assertEquals(0xBC.toByte(), Checksum.crc8("123456789".encodeToByteArray()))
     }
 
-    @Test fun `crc8 of a single zero byte is zero`() {
-        assertEquals(0.toByte(), Checksum.crc8(0x00.toByte()))
-    }
-
-    @Test fun `crc8 is deterministic`() {
-        val first = Checksum.crc8(0x47.toByte(), 0x4C.toByte(), 0x44.toByte(), 0x4E.toByte())
-        val second = Checksum.crc8(0x47.toByte(), 0x4C.toByte(), 0x44.toByte(), 0x4E.toByte())
-        assertEquals(first, second)
+    @Test fun `crc8 of nothing is zero`() {
+        assertEquals(0.toByte(), Checksum.crc8(byteArrayOf()))
     }
 
     // ---- SimpleCheck (every frame) — verified against Softics.Core.Encoding.ByteEncoder ----

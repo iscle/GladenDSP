@@ -3,24 +3,19 @@ package com.github.iscle.gladendsp.data.protocol.codec
 import com.github.iscle.gladendsp.data.protocol.Frame
 import com.github.iscle.gladendsp.data.protocol.Opcodes
 import com.github.iscle.gladendsp.data.protocol.StatusByte
-import com.github.iscle.gladendsp.data.protocol.biquad.BiQuadCalculator
 import com.github.iscle.gladendsp.domain.model.BiQuadFilter
+import com.github.iscle.gladendsp.domain.model.CrossoverAlignment
 import com.github.iscle.gladendsp.domain.model.PresetSlot
+import com.github.iscle.gladendsp.domain.repository.UninitializedDeviceException
 
 /**
- * Opcode 0x62 / 0xE2 — per-section biquad filter (used for both crossovers and EQ bands).
+ * Opcode 0x62 / 0xE2: one filter section, used for crossovers and equalizer bands.
+ * `port` is the section's [FilterComponentIndex].
  *
- * The PC source (`SerialCom.SendFilter` + `DataExchanger.SendSingleFilter`) always sends
- * a write as a 29-byte payload: **20 bytes of fixed-point coefficients** (B0, B1, B2,
- * A1, A2 packed as 5.23 big-endian) followed by **9 bytes of the "real values" form**
- * (`type|enabled, slew, qSel, freq_hi, freq_lo, q_hi, q_lo, gain_hi, gain_lo`).
- *
- * Reads request a 12-byte payload reply; only the first 9 bytes (the real-values form)
- * carry data — the trailing 3 are firmware bookkeeping the PC source ignores.
- *
- * `port` is the *component index* — see `DataExchanger.GetComponentNumber4Filter` and
- * `GetComponentNumber4EQ` for the mapping from `(preset, channelPair, pairSelection,
- * filterIndex)` to wire index.
+ * A write carries the coefficients the signal path runs on, followed by nine bytes
+ * with the parameters behind them (type and on flag, slew rate, Q selection,
+ * frequency, Q, gain). A read returns only the parameters, plus three bytes of
+ * padding the Windows app ignores.
  */
 object FilterCodec {
 
@@ -34,96 +29,82 @@ object FilterCodec {
         filter: BiQuadFilter,
         sampleRateHz: Double,
     ): Frame {
-        val calc = BiQuadCalculator(sampleRateHz)
-        val coefficients = calc.encodeBiQuad(
-            type = BiQuadCalculator.resolveCalculatorType(filter.type, filter.slewRate),
-            gainDb = filter.gainDb,
-            frequencyHz = filter.frequencyHz.toDouble(),
-            q = filter.q,
-            enabled = filter.enabled,
-        )
-        val realValues = calc.encodeRealValues(
-            filterTypeOrdinal = filter.type.wireOrdinal(),
-            enabled = filter.enabled,
-            slewRateOrdinal = filter.slewRate.wireOrdinal(),
-            qSelectionOrdinal = filter.qSelection.wireOrdinal(),
-            frequencyHz = filter.frequencyHz,
-            q = filter.q,
-            gainDb = filter.gainDb,
-        )
-        val payload = ByteArray(WRITE_PAYLOAD_BYTES)
-        System.arraycopy(coefficients, 0, payload, 0, COEFFICIENT_BYTES)
-        System.arraycopy(realValues, 0, payload, COEFFICIENT_BYTES, REAL_VALUES_BYTES)
         return Frame(
             cmd = Opcodes.FILTER_TX,
             port = componentIndex.toByte(),
             status = StatusByte(preset),
-            payload = payload,
+            payload = BiQuadEncoder.encodeCoefficients(filter, sampleRateHz) + encodeRealValues(filter),
         )
+    }
+
+    private fun encodeRealValues(filter: BiQuadFilter): ByteArray {
+        // A notch may have a Q the 6.10 format cannot hold; the device stores Q/1000.
+        val q = if (filter.type == BiQuadFilter.FilterType.Notch) filter.q / NOTCH_Q_SCALE else filter.q
+        return byteArrayOf(
+            (filter.type.wireOrdinal() or (if (filter.enabled) 0x80 else 0)).toByte(),
+            filter.slewRate.wireOrdinal().toByte(),
+            filter.qSelection.wireOrdinal().toByte(),
+            (filter.frequencyHz shr 8).toByte(),
+            filter.frequencyHz.toByte(),
+        ) + BiQuadEncoder.encode6p10(q) + BiQuadEncoder.encode6p10(filter.gainDb.toDouble())
     }
 
     fun encodeRead(preset: PresetSlot, componentIndex: Int): Frame =
         Frame(
             cmd = Opcodes.FILTER_TX,
             port = componentIndex.toByte(),
-            status = StatusByte(preset).withReadRequest(true),
+            status = StatusByte(preset).asReadRequest(),
             payload = ByteArray(0),
         )
 
     /**
-     * Decode the read-reply payload — only the first 9 bytes (real-values form) are
-     * meaningful; the remaining 3 bytes are firmware-internal padding.
+     * Decodes the parameters of a section. The Windows app turns a filter off by
+     * wiping its slot, so an off slot without a usable type reads as a blank one.
      */
     fun decodeReply(reply: Frame): BiQuadFilter? {
-        if (reply.cmd != Opcodes.FILTER_RX) return null
-        if (reply.payload.size < REAL_VALUES_BYTES) return null
         val data = reply.payload
+        if (data.size < REAL_VALUES_BYTES) return null
+        if (data.take(REAL_VALUES_BYTES).all { it == ERASED }) throw UninitializedDeviceException()
+
         val typeByte = data[0].toInt() and 0xFF
         val enabled = (typeByte and 0x80) != 0
-        val type = when (typeByte and 0x7F) {
-            0 -> BiQuadFilter.FilterType.HighPass
-            1 -> BiQuadFilter.FilterType.LowPass
-            2 -> BiQuadFilter.FilterType.BandPass
-            3 -> BiQuadFilter.FilterType.Notch
-            4 -> BiQuadFilter.FilterType.HighShelf
-            5 -> BiQuadFilter.FilterType.LowShelf
-            6 -> BiQuadFilter.FilterType.EQ
-            // The device sometimes sends an "unset" type byte (e.g. 0x7F from
-            // the PC app's disabled state). Fall back to a sensible default so
-            // the slot can be enabled and edited without showing an empty type.
-            else -> BiQuadFilter.FilterType.HighPass
-        }
-        val slew = when (data[1].toInt() and 0xFF) {
-            0 -> BiQuadFilter.SlewRate.SR6dB
-            1 -> BiQuadFilter.SlewRate.SR12dB
-            2 -> BiQuadFilter.SlewRate.SR18dB
-            3 -> BiQuadFilter.SlewRate.SR24dB
-            else -> BiQuadFilter.SlewRate.Undefined
-        }
-        val qSel = when (data[2].toInt() and 0xFF) {
-            0 -> BiQuadFilter.QSelection.Linkwitz
-            1 -> BiQuadFilter.QSelection.Bessel
-            2 -> BiQuadFilter.QSelection.Butterworth
-            3 -> BiQuadFilter.QSelection.Tschebyscheff
-            4 -> BiQuadFilter.QSelection.VariableQ
-            else -> BiQuadFilter.QSelection.Undefined
-        }
-        val freq = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
-        // q and gain use 1.10 fixed-point; the sample rate doesn't affect decoding.
-        val helper = BiQuadCalculator(48_000.0)
-        val q = helper.decodeFixed1p10(byteArrayOf(data[5], data[6]), supportsNegative = false)
-            .toDouble()
-        val gain = helper.decodeFixed1p10(byteArrayOf(data[7], data[8]), supportsNegative = true)
+        val type = BiQuadFilter.FilterType.entries.getOrNull(TYPES.indexOf(typeByte and 0x7F))
+        val frequency = ((data[3].toInt() and 0xFF) shl 8) or (data[4].toInt() and 0xFF)
+        if (!enabled && (type == null || frequency == 0)) return BiQuadFilter()
+        if (type == null) return null
+
+        val storedQ = BiQuadEncoder.decode6p10(data[5], data[6], signed = false)
         return BiQuadFilter(
             enabled = enabled,
             type = type,
-            slewRate = slew,
-            frequencyHz = freq,
-            q = q,
-            gainDb = gain,
-            qSelection = qSel,
-        )
+            slewRate = when (data[1].toInt()) {
+                0 -> BiQuadFilter.SlewRate.SR6dB
+                // The Windows app also defines 18 and 24 dB but calculates them as 12.
+                1, 2, 3 -> BiQuadFilter.SlewRate.SR12dB
+                else -> BiQuadFilter.SlewRate.Undefined
+            },
+            frequencyHz = frequency,
+            q = if (type == BiQuadFilter.FilterType.Notch) storedQ * NOTCH_Q_SCALE else storedQ,
+            gainDb = BiQuadEncoder.decode6p10(data[7], data[8], signed = true).toFloat(),
+            qSelection = when (data[2].toInt()) {
+                0 -> BiQuadFilter.QSelection.Linkwitz
+                1 -> BiQuadFilter.QSelection.Bessel
+                2 -> BiQuadFilter.QSelection.Butterworth
+                3 -> BiQuadFilter.QSelection.Tschebyscheff
+                4 -> BiQuadFilter.QSelection.VariableQ
+                else -> BiQuadFilter.QSelection.Undefined
+            },
+        ).withExactQ().coerced()
     }
+
+    /** Named alignments have an irrational Q that 1/1024 steps only approximate. */
+    private fun BiQuadFilter.withExactQ(): BiQuadFilter {
+        val named = alignment?.takeIf { it != CrossoverAlignment.VariableQ } ?: return this
+        return withAlignment(named)
+    }
+
+    /** Wire code of each filter type, by enum ordinal. */
+    private val TYPES = BiQuadFilter.FilterType.entries.map { it.wireOrdinal() }
 
     private fun BiQuadFilter.FilterType.wireOrdinal(): Int = when (this) {
         BiQuadFilter.FilterType.HighPass -> 0
@@ -138,9 +119,7 @@ object FilterCodec {
     private fun BiQuadFilter.SlewRate.wireOrdinal(): Int = when (this) {
         BiQuadFilter.SlewRate.SR6dB -> 0
         BiQuadFilter.SlewRate.SR12dB -> 1
-        BiQuadFilter.SlewRate.SR18dB -> 2
-        BiQuadFilter.SlewRate.SR24dB -> 3
-        BiQuadFilter.SlewRate.Undefined -> -1
+        BiQuadFilter.SlewRate.Undefined -> 0xFE
     }
 
     private fun BiQuadFilter.QSelection.wireOrdinal(): Int = when (this) {
@@ -149,13 +128,13 @@ object FilterCodec {
         BiQuadFilter.QSelection.Butterworth -> 2
         BiQuadFilter.QSelection.Tschebyscheff -> 3
         BiQuadFilter.QSelection.VariableQ -> 4
-        BiQuadFilter.QSelection.Undefined -> -1
+        BiQuadFilter.QSelection.Undefined -> 0xFF
     }
 
-    const val COEFFICIENT_BYTES = 20
-    const val REAL_VALUES_BYTES = 9
-    const val WRITE_PAYLOAD_BYTES = COEFFICIENT_BYTES + REAL_VALUES_BYTES // 29
+    private const val REAL_VALUES_BYTES = 9
 
-    /** Total bytes in a read reply — payload is 12 bytes, only first 9 used. */
-    const val READ_REPLY_BYTES = 12
+    /** Nine bytes of parameters plus three of padding the Windows app ignores. */
+    const val REPLY_LENGTH = 18
+    private const val NOTCH_Q_SCALE = 1000.0
+    private const val ERASED: Byte = 0xFF.toByte()
 }

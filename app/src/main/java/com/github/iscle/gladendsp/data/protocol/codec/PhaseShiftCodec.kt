@@ -25,13 +25,15 @@ object PhaseShiftCodec {
         Frame(
             cmd = Opcodes.PHASE_SHIFT_TX,
             port = 1,
-            status = StatusByte(preset).withReadRequest(true),
-            payload = ByteArray(0),
+            status = StatusByte(preset).asReadRequest(),
+            // Unlike every other read, the Windows app keeps the value byte here.
+            payload = byteArrayOf(0),
         )
 
     fun decodeRead(reply: Frame): PhaseSettings? {
-        if (reply.cmd != Opcodes.PHASE_SHIFT_RX) return null
         if (reply.payload.isEmpty()) return null
         return PhaseSettings(invertMask = reply.payload[0].toInt() and 0xFF)
     }
+
+    const val REPLY_LENGTH = 7
 }

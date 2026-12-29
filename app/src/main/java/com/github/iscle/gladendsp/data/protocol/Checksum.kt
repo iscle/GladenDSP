@@ -37,12 +37,10 @@ object Checksum {
     }
 
     /**
-     * CRC-8 with polynomial 0xD5, MSB-first, init=0, xorout=0, no reflection.
+     * Protects the PIN: CRC-8 with polynomial 0xD5, MSB-first, init=0, xorout=0, no reflection.
      * Bit-by-bit implementation matching the PC app's `CRC8Calc.Checksum(b0..b3)`.
      */
-    fun crc8(vararg bytes: Byte): Byte = crc8Of(bytes)
-
-    fun crc8Of(bytes: ByteArray): Byte {
+    fun crc8(bytes: ByteArray): Byte {
         var crc = 0
         for (b in bytes) {
             crc = crc xor (b.toInt() and 0xFF)
@@ -54,6 +52,5 @@ object Checksum {
         return crc.toByte()
     }
 
-    /** The Gladen mixer-password CRC8 polynomial. */
-    const val CRC8_POLY: Int = 0xD5
+    private const val CRC8_POLY: Int = 0xD5
 }

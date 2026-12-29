@@ -39,47 +39,24 @@ object IdentificationCodec {
         )
     }
 
-    sealed interface DecodedReply {
-        data class Ok(val deviceInfo: DeviceInfo) : DecodedReply
-        data class MismatchedIdent(val received: String) : DecodedReply
-        data class Malformed(val reason: String) : DecodedReply
-    }
-
-    /**
-     * Decode the 9-byte payload of a 0x81 reply against the expected model.
-     * Returns a typed result rather than throwing — the connection layer
-     * iterates over [DspModel.ALL] looking for a matching response.
-     */
-    fun decodeReply(reply: Frame, expected: DspModel): DecodedReply {
-        if (reply.cmd != Opcodes.IDENTIFICATION_RX) {
-            return DecodedReply.Malformed("unexpected opcode 0x${reply.cmd.toUByte().toString(16)}")
-        }
-        if (reply.payload.size < IDENT_LEN + 2) {
-            return DecodedReply.Malformed("payload too short: ${reply.payload.size}")
-        }
+    /** Describes the device that answered, or null for a tag no supported model uses. */
+    fun decodeReply(reply: Frame): DeviceInfo? {
+        if (reply.payload.size < IDENT_LEN + 2) return null
         val ident = reply.payload.copyOfRange(0, IDENT_LEN).toString(Charsets.US_ASCII)
-        if (ident != expected.identRx) {
-            return DecodedReply.MismatchedIdent(ident)
-        }
-
-        val fwByte = reply.payload[IDENT_LEN].toInt() and 0xFF
-        val firmwareVersion = (fwByte ushr 4) + ((fwByte and 0x0F) / 10.0)
-
-        val sfByte = reply.payload[IDENT_LEN + 1].toInt() and 0xFF
-        val sampleRateHz = SampleRate.fromWireByte(sfByte).hz
-        val is8V = (sfByte and 0x80) != 0
-        val effectiveModel =
-            if (is8V && expected is DspModel.Mode6to8) DspModel.Mode6to8V8 else expected
-
-        return DecodedReply.Ok(
-            DeviceInfo(
-                model = effectiveModel,
-                firmwareVersion = firmwareVersion,
-                sampleRateHz = sampleRateHz,
-                is8VVersion = is8V,
-            ),
+        val firmware = reply.payload[IDENT_LEN].toInt() and 0xFF
+        val output = reply.payload[IDENT_LEN + 1].toInt() and 0xFF
+        val model = DspModel.fromIdent(ident, is8V = (output and FLAG_8V) != 0) ?: return null
+        return DeviceInfo(
+            model = model,
+            firmwareVersion = (firmware ushr 4) + (firmware and 0x0F) / 10.0,
+            sampleRateHz = SampleRate.fromWireByte(output).hz,
+            activePreset = reply.status.preset(),
+            volumeAdaption = reply.status.isMixerVolume(),
         )
     }
+
+    const val REPLY_LENGTH = 12
+    private const val FLAG_8V = 0x80
 
     /** Length of the 4-byte reply identifier (decoder always expects 4 bytes). */
     const val IDENT_LEN = 4

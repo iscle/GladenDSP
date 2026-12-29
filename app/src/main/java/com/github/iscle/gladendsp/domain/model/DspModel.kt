@@ -1,148 +1,93 @@
 package com.github.iscle.gladendsp.domain.model
 
-import kotlinx.serialization.Serializable
-
 /**
- * One of the eight DSP variants supported by the Windows app
- * (port of `Gladen.Six2Eight.RunningMode`).
+ * One of the eight processors supported by the Windows app
+ * (`Gladen.Six2Eight.RunningMode`).
  *
- * `identTx` is the 4-byte ASCII tag the host sends in opcode 0x80;
- * `identRx` is the tag the device echoes back when [identTx] differs (only D26).
+ * [identTx] is the ASCII tag the host sends in the identification request and
+ * [identRx] the one the device answers with; they only differ on the D2-80.6.
  *
- * Channel counts come from the Windows app's per-mode UI logic. They are
- * the maximum addressable channels on the device — features like 8V or
- * "D24 skips ch 4/5" are encoded in [capabilities].
+ * Every model accepts the full preset on the wire. The flags below describe
+ * what its hardware can actually use, i.e. what the Windows app leaves enabled.
+ *
+ * @property outputChannels channels the user can tune.
+ * @property hasFullInputs whether inputs 5+6 and the input equalizer exist.
+ * @property levelOffsetDb added to the attenuation when a level is shown; the
+ *   8 V output stages have 6 dB of headroom above the nominal 0 dB.
  */
-@Serializable
-sealed class DspModel(
+enum class DspModel(
     val key: String,
     val displayName: String,
     val identTx: String,
     val identRx: String = identTx,
-    val outputChannels: Int,
-    val inputChannels: Int,
-    val capabilities: Capabilities,
+    val outputChannels: Int = ChannelLayout.OUTPUT_COUNT,
+    val hasFullInputs: Boolean = true,
+    val hasOptical: Boolean = true,
+    val levelOffsetDb: Int = 0,
 ) {
+    Mode4to6("4to6", "4to6", "4to6", outputChannels = 6, hasFullInputs = false),
+    Mode6to8("6to8", "6to8", "6to8"),
+    Mode6to8V8("6to8v8", "6to8 V8", "6to8", levelOffsetDb = 6),
+    ModeD24(
+        "d24", "D2-100.4", "D2-4",
+        outputChannels = 6, hasFullInputs = false, levelOffsetDb = 6,
+    ),
+    ModeD26("d26", "D2-80.6", "D2T", identRx = "D2-6"),
+    ModeD21304(
+        "d21304", "One 130.4 DSP", "1304",
+        outputChannels = 6, hasFullInputs = false, hasOptical = false,
+    ),
+    ModeD608("d608", "One 60.8 DSP", "60-8", hasOptical = false),
+    Mode6to8Pro("6t8p", "6to8 Pro", "6t8P", hasOptical = false);
 
-    @Serializable
-    data object Mode4to6 : DspModel(
-        key = "4to6",
-        displayName = "4to6",
-        identTx = "4to6",
-        outputChannels = 6,
-        inputChannels = 4,
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
-    )
+    val outputs: IntRange get() = 0 until outputChannels
+    val outputPairs: IntRange get() = 0 until outputChannels / 2
+    val hasInputEq: Boolean get() = hasFullInputs
 
-    @Serializable
-    data object Mode6to8 : DspModel(
-        key = "6to8",
-        displayName = "6to8",
-        identTx = "6to8",
-        outputChannels = 8,
-        inputChannels = 6,
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
-    )
+    /** Pairs that own equalizer bands, including the input equalizer where fitted. */
+    val eqPairs: List<Int>
+        get() = outputPairs.toList() + listOfNotNull(ChannelLayout.INPUT_EQ_PAIR.takeIf { hasInputEq })
 
-    @Serializable
-    data object Mode6to8V8 : DspModel(
-        key = "6to8v8",
-        displayName = "6to8 V8",
-        identTx = "6to8",
-        outputChannels = 8,
-        inputChannels = 6,
-        capabilities = Capabilities(supportsMixer = true, is8V = true, channelsToHide = emptySet()),
-    )
+    /** Mixer sources with their own routing matrix. */
+    val mixerSources: List<MixerSource>
+        get() = MixerSource.entries.filter { it != MixerSource.Optical || hasOptical }
 
-    @Serializable
-    data object ModeD24 : DspModel(
-        key = "d24",
-        displayName = "D2-100.4",
-        identTx = "D2-4",
-        outputChannels = 6,
-        inputChannels = 4,
-        // The PC app hides outputs 4/5 (zero-indexed) on this variant and
-        // disables a couple of the mixer matrix cells, but the mixer feature
-        // itself is still accessible.
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = setOf(4, 5)),
-    )
+    /** Physical input pairs that can feed the matrix, as matrix input indices. */
+    val matrixInputs: List<Int>
+        get() = (0 until MixerSettings.MATRIX_DIM).filter { input ->
+            when (input) {
+                MixerSettings.INPUT_56 -> hasFullInputs
+                MixerSettings.INPUT_OPTICAL -> hasOptical
+                else -> true
+            }
+        }
 
-    @Serializable
-    data object ModeD26 : DspModel(
-        key = "d26",
-        displayName = "D2-80.6",
-        identTx = "D2T",
-        identRx = "D2-6",
-        outputChannels = 6,
-        inputChannels = 4,
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
-    )
+    fun levelDb(raw: Int): Double = levelOffsetDb - raw / 2.0
 
-    @Serializable
-    data object ModeD21304 : DspModel(
-        key = "d21304",
-        displayName = "One 130.4 DSP",
-        identTx = "1304",
-        outputChannels = 4,
-        inputChannels = 4,
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
-    )
+    fun levelRaw(db: Double): Int =
+        Math.round((levelOffsetDb - db) * 2.0).toInt().coerceIn(LevelSettings.RAW_RANGE)
 
-    @Serializable
-    data object ModeD608 : DspModel(
-        key = "d608",
-        displayName = "One 60.8 DSP",
-        identTx = "60-8",
-        outputChannels = 8,
-        inputChannels = 6,
-        capabilities = Capabilities(supportsMixer = true, channelsToHide = emptySet()),
-    )
-
-    @Serializable
-    data object Mode6to8Pro : DspModel(
-        key = "6t8p",
-        displayName = "6to8 Pro",
-        identTx = "6t8P",
-        outputChannels = 8,
-        inputChannels = 6,
-        capabilities = Capabilities(
-            supportsMixer = true,
-            isPro = true,
-            channelsToHide = emptySet()
-        ),
-    )
-
-    @Serializable
-    data class Capabilities(
-        val supportsMixer: Boolean,
-        val is8V: Boolean = false,
-        val isPro: Boolean = false,
-        val channelsToHide: Set<Int> = emptySet(),
-    )
+    /**
+     * Factory level. Models with headroom start at 0 dB rather than wide open,
+     * except the two line outputs of the D2-100.4.
+     */
+    fun defaultLevelRaw(channel: Int): Int = when {
+        this == ModeD24 && channel in 4..5 -> 0
+        else -> levelOffsetDb * 2
+    }
 
     companion object {
-        /**
-         * Deferred via [lazy] because `data object` subclasses of a sealed
-         * class aren't initialized when the companion's static initializer
-         * runs — accessing them eagerly there yields null.
-         */
-        val ALL: List<DspModel> by lazy {
-            listOf(
-                Mode4to6, Mode6to8, Mode6to8V8, ModeD24, ModeD26,
-                ModeD21304, ModeD608, Mode6to8Pro,
-            )
-        }
-
-        fun byKey(key: String): DspModel? = ALL.firstOrNull { it.key == key }
+        fun byKey(key: String): DspModel? = entries.firstOrNull { it.key == key }
 
         /**
-         * The PC handshake sends [identTx] and matches the reply against
-         * [identRx]; this returns the model whose RX matches the bytes
-         * just received (or null if no match).
+         * The 6to8 and the 6to8 V8 share an identity tag; the device tells them
+         * apart with the 8 V flag of the identification reply.
          */
-        fun fromIdentRx(rxBytes: ByteArray): DspModel? {
-            val rxString = rxBytes.toString(Charsets.US_ASCII)
-            return ALL.firstOrNull { it.identRx == rxString }
-        }
+        fun fromIdent(ident: String, is8V: Boolean): DspModel? =
+            if (ident == Mode6to8.identRx) {
+                if (is8V) Mode6to8V8 else Mode6to8
+            } else {
+                entries.firstOrNull { it.identRx == ident }
+            }
     }
 }

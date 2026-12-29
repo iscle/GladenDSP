@@ -61,7 +61,7 @@ class FrameTest {
         val frame = Frame(
             cmd = Opcodes.TIME_DELAY_TX,
             port = 1.toByte(),
-            status = StatusByte(PresetSlot.Preset2).withReadRequest(true),
+            status = StatusByte(PresetSlot.Preset2).asReadRequest(),
             payload = ByteArray(16) { (it * 7 + 3).toByte() },
         )
 

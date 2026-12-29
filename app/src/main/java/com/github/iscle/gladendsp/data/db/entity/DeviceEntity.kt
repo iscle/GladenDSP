@@ -4,13 +4,10 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 
 /**
- * A remembered Bluetooth target — populated when we successfully handshake
- * with a DSP. We keep enough fields to do offline edits and reconnect
- * automatically.
+ * A processor the phone knows, or an offline setup standing in for one.
  *
- * `btAddress` is the canonical MAC address (e.g. `AA:BB:CC:DD:EE:FF`).
- * `alias` is the user-chosen friendly name; nullable so we can show the
- * raw BT name as a fallback when the user hasn't set one.
+ * @property btAddress Bluetooth MAC, `usb:<vid>:<pid>` or `offline:<model>`.
+ * @property alias name shown to the user.
  */
 @Entity(tableName = "device")
 data class DeviceEntity(
@@ -20,6 +17,4 @@ data class DeviceEntity(
     val lastConnectedAt: Long,
     val firmwareVersion: Double,
     val sampleRateHz: Int,
-    val is8VVersion: Boolean,
-    val guid: String?,
 )

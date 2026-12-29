@@ -1,8 +1,5 @@
 package com.github.iscle.gladendsp.data.protocol
 
-import com.github.iscle.gladendsp.data.protocol.Frame.Companion.decode
-
-
 /**
  * One wire frame for the Gladen / Mosconi DSP protocol.
  *
@@ -26,9 +23,8 @@ import com.github.iscle.gladendsp.data.protocol.Frame.Companion.decode
  *   except the checksum byte itself).
  *
  * **Decoding from a byte stream.** Because byte 0 is constant, callers can't
- * use it to delimit frames. The transport layer instead consults
- * [FrameLengths.replyLengthFor] — which uses `(cmd, status, port)` to pick the
- * expected total length — then calls [decode] with that exact length.
+ * use it to delimit frames. [ReplyAssembler] knows how long the reply to the
+ * current request must be and calls [decode] with that exact length.
  */
 data class Frame(
     val cmd: Byte,
@@ -87,7 +83,7 @@ data class Frame(
     sealed interface DecodeResult {
         data class Ok(val frame: Frame) : DecodeResult
         data object Incomplete : DecodeResult
-        data class Invalid(val reason: String, val bytesToSkip: Int) : DecodeResult
+        data class Invalid(val reason: String) : DecodeResult
     }
 
     companion object {
@@ -102,14 +98,12 @@ data class Frame(
 
         /**
          * Parse exactly [length] bytes from [buf] starting at [offset] as one
-         * standard-format frame. Caller must already know the expected length
-         * (see [FrameLengths] for the lookup).
+         * standard-format frame. The caller must already know the expected length.
          */
         fun decode(buf: ByteArray, length: Int = buf.size, offset: Int = 0): DecodeResult {
             if (length < MIN_FRAME_BYTES) {
                 return DecodeResult.Invalid(
-                    "frame length=$length below min $MIN_FRAME_BYTES",
-                    bytesToSkip = 1
+                    "frame length=$length below min $MIN_FRAME_BYTES"
                 )
             }
             if (buf.size - offset < length) return DecodeResult.Incomplete
@@ -118,11 +112,11 @@ data class Frame(
                 return DecodeResult.Invalid(
                     "missing 0x07 SOF (got 0x${
                         buf[offset].toUByte().toString(16)
-                    })", bytesToSkip = 1
+                    })"
                 )
             }
             if (buf[offset + length - 2] != FRAME_TERMINATOR) {
-                return DecodeResult.Invalid("missing 0x0D terminator", bytesToSkip = 1)
+                return DecodeResult.Invalid("missing 0x0D terminator")
             }
             val expectedCsum = Checksum.simpleCheck(
                 buf.copyOfRange(offset, offset + length - 1),
@@ -134,8 +128,7 @@ data class Frame(
                     reason = "checksum mismatch (expected 0x${
                         expectedCsum.toUByte().toString(16)
                     }, " +
-                            "got 0x${actualCsum.toUByte().toString(16)})",
-                    bytesToSkip = 1,
+                            "got 0x${actualCsum.toUByte().toString(16)})"
                 )
             }
 

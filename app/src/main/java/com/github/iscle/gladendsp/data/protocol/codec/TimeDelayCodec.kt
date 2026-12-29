@@ -8,21 +8,10 @@ import com.github.iscle.gladendsp.domain.model.PresetSlot
 import com.github.iscle.gladendsp.domain.model.TimeDelaySettings
 
 /**
- * Opcode 0x64 / 0xE4 — time alignment.
+ * Opcode 0x64 / 0xE4: time alignment, eight big-endian 16-bit values.
  *
- * Wire layout: 16 bytes — 8 channels × big-endian unsigned 16-bit values.
- * Each per-channel value is **`storedUnits × sampleRateOrdinal`**, where:
- *
- *  - `storedUnits` is the integer kept in [TimeDelaySettings.unitsPerChannel]
- *    — approximately *samples at 48 kHz* (1 unit ≈ 20.83 µs).
- *  - `sampleRateOrdinal` is the [SampleRate]'s enum ordinal: 1 for SF48, 2
- *    for SF96, 3 for SF144, 4 for SF192. So the units are "samples at the
- *    actual rate" by the time they reach the device.
- *
- * Important: the PC source casts `_myCom.GetSampleFrequence()` (the enum) to
- * `int` and multiplies — so it really does use the ordinal, not the rate in
- * Hz. Multiplying by 48000 would overflow the 16-bit wire field for any
- * realistic delay.
+ * The wire value is the stored unit times the ordinal of the [SampleRate] enum
+ * (1 for 48 kHz to 4 for 192 kHz), which turns it into samples at the actual rate.
  */
 object TimeDelayCodec {
 
@@ -49,23 +38,22 @@ object TimeDelayCodec {
         Frame(
             cmd = Opcodes.TIME_DELAY_TX,
             port = 1,
-            status = StatusByte(preset).withReadRequest(true),
+            status = StatusByte(preset).asReadRequest(),
             payload = ByteArray(0),
         )
 
     fun decodeRead(reply: Frame, sampleRate: SampleRate): TimeDelaySettings? {
-        if (reply.cmd != Opcodes.TIME_DELAY_RX) return null
         if (reply.payload.size < PAYLOAD_BYTES) return null
-        val ordinal = sampleRate.ordinal8Bit.coerceAtLeast(1)
         val units = IntArray(TimeDelaySettings.CHANNEL_COUNT)
         for (ch in 0 until TimeDelaySettings.CHANNEL_COUNT) {
             val hi = reply.payload[ch * 2].toInt() and 0xFF
             val lo = reply.payload[ch * 2 + 1].toInt() and 0xFF
             val wire = (hi shl 8) or lo
-            units[ch] = wire / ordinal
+            units[ch] = (wire / sampleRate.ordinal8Bit).coerceIn(TimeDelaySettings.UNIT_RANGE)
         }
         return TimeDelaySettings(units)
     }
 
-    const val PAYLOAD_BYTES = 16
+    const val REPLY_LENGTH = 22
+    private const val PAYLOAD_BYTES = 16
 }

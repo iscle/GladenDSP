@@ -3,88 +3,61 @@ package com.github.iscle.gladendsp.data.protocol.codec
 import com.github.iscle.gladendsp.data.protocol.Frame
 import com.github.iscle.gladendsp.data.protocol.Opcodes
 import com.github.iscle.gladendsp.data.protocol.StatusByte
+import com.github.iscle.gladendsp.domain.model.MixerSettings
 import com.github.iscle.gladendsp.domain.model.PresetSlot
 
 /**
- * Opcode 0x4F / 0xCF — mixer master delay + per-aux-input thresholds.
+ * Opcode 0x4F / 0xCF: when the mixer switches source.
  *
- * Wire layout (4-byte payload, matches `DataExchanger.SendMixerThresholdSettings`):
- *   byte 0: master delay (also mirrored into `MixerMatrix[0].Threshold` by the PC source,
- *           since input 0 has no separate threshold field on the wire)
- *   byte 1: input 1 threshold (or `0xFF` if disabled)
- *   byte 2: input 2 threshold (or `0xFF` if disabled)
- *   byte 3: input 3 threshold (or `0xFF` if disabled)
- *
- * The read reply is a 12-byte frame (6-byte payload, but only the first 4 are
- * meaningful — the trailing 2 bytes are firmware padding the PC source ignores).
- * Input 0 is always enabled.
+ * Byte 0 is the off delay; bytes 1 to 3 are the trigger thresholds of the three
+ * auxiliary sources, 0xFF meaning the source is disabled. The main source has no
+ * threshold because it always plays. Replies are padded with two unused bytes.
  */
 object MixerThresholdCodec {
 
     fun encodeRead(preset: PresetSlot): Frame =
-        Frame(
-            cmd = Opcodes.MIXER_THRESHOLD_TX,
-            port = 0,
-            status = StatusByte(preset).withReadRequest(true),
-            payload = ByteArray(0),
-        )
+        Frame(Opcodes.MIXER_THRESHOLD_TX, port = 0, StatusByte(preset).asReadRequest())
 
-    /**
-     * Encode a write. [channelThresholds] / [channelEnabled] are indexed 0..3
-     * mirroring the four mixer inputs; index 0 is ignored on the wire (input 0
-     * is always enabled and its slot carries the master delay).
-     */
-    fun encodeWrite(
-        preset: PresetSlot,
-        delay: Int,
-        channelThresholds: IntArray,
-        channelEnabled: BooleanArray
-    ): Frame {
-        require(channelThresholds.size == 4 && channelEnabled.size == 4)
-        val payload = ByteArray(PAYLOAD_BYTES)
-        payload[0] = (delay and 0xFF).toByte()
-        for (i in 1 until 4) {
-            payload[i] =
-                if (channelEnabled[i]) (channelThresholds[i] and 0xFF).toByte() else 0xFF.toByte()
+    fun encodeWrite(preset: PresetSlot, mixer: MixerSettings): Frame {
+        val payload = ByteArray(PAYLOAD_BYTES) { i ->
+            val input = mixer.inputs[i]
+            when {
+                i == 0 -> mixer.offDelaySteps.toByte()
+                input.enabled -> input.threshold.toByte()
+                else -> DISABLED.toByte()
+            }
         }
-        return Frame(
-            cmd = Opcodes.MIXER_THRESHOLD_TX,
-            port = 0,
-            status = StatusByte(preset),
-            payload = payload,
-        )
+        return Frame(Opcodes.MIXER_THRESHOLD_TX, port = 0, StatusByte(preset), payload)
     }
 
-    data class Decoded(
-        val delay: Int,
-        val channelThresholds: IntArray,
-        val channelEnabled: BooleanArray,
-    ) {
-        override fun equals(other: Any?): Boolean = other is Decoded &&
-                delay == other.delay &&
-                channelThresholds.contentEquals(other.channelThresholds) &&
-                channelEnabled.contentEquals(other.channelEnabled)
+    /** @property thresholds by mixer source; null when the source is disabled or is the main one. */
+    data class Decoded(val offDelaySteps: Int, val thresholds: List<Int?>) {
 
-        override fun hashCode(): Int = (delay * 31 + channelThresholds.contentHashCode()) * 31 +
-                channelEnabled.contentHashCode()
+        /** Disabled sources lose their threshold on the wire and restart from the default. */
+        fun applyTo(mixer: MixerSettings): MixerSettings = mixer.copy(
+            offDelaySteps = offDelaySteps,
+            inputs = mixer.inputs.mapIndexed { i, input ->
+                val threshold = thresholds[i]
+                input.copy(
+                    enabled = i == 0 || threshold != null,
+                    threshold = threshold ?: MixerSettings.THRESHOLD_DEFAULT,
+                )
+            },
+        )
     }
 
     fun decodeRead(reply: Frame): Decoded? {
-        if (reply.cmd != Opcodes.MIXER_THRESHOLD_RX) return null
         if (reply.payload.size < PAYLOAD_BYTES) return null
-        val delay = reply.payload[0].toInt() and 0xFF
-        val thresholds = IntArray(4)
-        val enabled = BooleanArray(4)
-        // Input 0 is always enabled; its threshold mirrors the master delay.
-        enabled[0] = true
-        thresholds[0] = delay
-        for (i in 1 until 4) {
-            val v = reply.payload[i].toInt() and 0xFF
-            enabled[i] = v != 0xFF
-            thresholds[i] = if (enabled[i]) v else 0
-        }
-        return Decoded(delay, thresholds, enabled)
+        val values = reply.payload.take(PAYLOAD_BYTES).map { it.toInt() and 0xFF }
+        return Decoded(
+            offDelaySteps = values[0].coerceIn(MixerSettings.OFF_DELAY_RANGE),
+            thresholds = values.mapIndexed { i, value ->
+                value.takeIf { i > 0 && it != DISABLED }?.coerceIn(MixerSettings.THRESHOLD_RANGE)
+            },
+        )
     }
 
-    const val PAYLOAD_BYTES = 4
+    const val REPLY_LENGTH = 12
+    private const val PAYLOAD_BYTES = 4
+    private const val DISABLED = 0xFF
 }
